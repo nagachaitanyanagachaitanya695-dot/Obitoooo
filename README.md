@@ -7,12 +7,15 @@ A dark, cinematic, scroll-driven WebGL experience.
 
 ## The experience
 
+A scroll story in four chapters, played over one continuous WebGL scene.
+
 - **Preloader.** A counter runs while the 3D scene loads, then "eyelids" open on a red seam.
-- **The Void Eye.** An original real-time 3D eye that follows the visitor's cursor. It has a glowing iris, rotating lens rings and wet highlights.
-- **Scroll to awaken.** As you scroll, the iris morphs into a spiral, the camera rolls, and the eye gets pulled into a swirling vortex of particles. It then reappears at the screen edge and keeps watching, and returns centre-stage for the Contact section.
-- **Film-grade post-processing.** Bloom, chromatic aberration that reacts to scroll speed, film grain and vignette.
-- **Premium interactions.** Lenis smooth scrolling, a custom cursor with hover labels, magnetic buttons, letter-roll links, masked text reveals, a word-by-word scrubbed manifesto, a pinned sideways project gallery, and a velocity-reactive marquee.
-- **Responsive.** It works on phones: fewer particles, a stacked gallery, a full-screen menu and native touch scrolling. It also respects `prefers-reduced-motion`.
+- **Hero.** An original real-time 3D eye that follows the cursor, the OBITO.DEV wordmark, and a status line: *404 — boring websites not found*.
+- **CH.01 Manifesto.** The screen pins while each line takes over in turn. Meanwhile the eye is pulled into a particle vortex, then reappears at the edge and keeps watching.
+- **CH.02 Work.** A 3D flythrough. Each project is a floating screen in a tunnel that bends and splits into RGB with scroll speed. A sticky overlay names the screen in focus.
+- **CH.03 Services.** An interactive terminal. It types out `whoami`, `ls services` and more on its own, and visitors can click a file or type commands (`help`).
+- **CH.04 Contact.** The eye returns centre-stage: *Your website called. It's tired of being forgettable.* The "Summon me" button opens an Instagram DM.
+- **Polish.** Bloom, chromatic aberration, film grain, Lenis smooth scroll, custom cursor, magnetic buttons, mobile layout, and `prefers-reduced-motion` support.
 
 ## Stack
 
@@ -37,14 +40,16 @@ Everything editable is in **`src/content/site.ts`**:
 
 - **`avatar`**: your logo or profile photo. Put the image in `public/` (for example `public/avatar.jpg`) and set `avatar: "/avatar.jpg"`. Until then the site uses its built-in eye mark.
 - **`email`**: set it to show an email link in Contact. It stays hidden while empty.
-- **`projects`**: the "Work & Lab" cards are concept pieces for now. Replace them with your real projects.
-- **`services`**, **`process`**, **`stack`**, **`tagline`**: all plain text.
+- **`manifesto`**: the lines of the pinned manifesto. `accent` marks a word to show in red.
+- **`projects`**: the Work screens are concept pieces for now. Replace them with your real projects. Their mock screenshots are drawn in `src/components/three/screens.ts`.
+- **`services`**, **`stack`**, **`processSteps`**: what the terminal prints.
 
 Visual tuning:
 
 - Colors and fonts: `src/app/globals.css` (`@theme`)
 - Eye, vortex and particle shaders: `src/components/three/shaders.ts`
 - 3D choreography (where the eye goes as you scroll): `src/components/three/Eye.tsx`
+- Work flythrough: `src/components/three/WorkGallery.tsx`
 
 ## Deploy
 

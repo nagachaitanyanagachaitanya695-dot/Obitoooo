@@ -61,37 +61,6 @@ body {
   transform: translateY(-100%);
 }
 
-/* Service rows: blood fill sweeps up on hover */
-.svc-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-blood);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
-  z-index: 0;
-}
-.svc-row:hover::before {
-  transform: scaleY(1);
-  transform-origin: top;
-}
-.svc-row > :not(.svc-line) {
-  position: relative;
-  z-index: 1;
-  transition: color 0.4s ease;
-}
-.svc-row:hover > * {
-  color: var(--color-ink);
-}
-.svc-title {
-  display: inline-block;
-  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
-}
-.svc-row:hover .svc-title {
-  transform: translateX(1.5rem);
-}
-
 /* Mobile menu reveal */
 .menu {
   clip-path: circle(0% at calc(100% - 2.75rem) 2.5rem);

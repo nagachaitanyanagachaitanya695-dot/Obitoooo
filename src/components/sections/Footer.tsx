@@ -7,9 +7,9 @@ import { site } from "@/content/site";
 import RollText from "../RollText";
 
 const LINKS = [
+  { label: "Manifesto", href: "#manifesto" },
   { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Process", href: "#process" },
   { label: "Contact", href: "#contact" },
 ];
 

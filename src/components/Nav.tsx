@@ -9,9 +9,9 @@ import Logo from "./Logo";
 import RollText from "./RollText";
 
 const LINKS = [
+  { label: "Manifesto", href: "#manifesto" },
   { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Process", href: "#process" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -91,7 +91,7 @@ export default function Nav() {
             onClick={(e) => go(e, "#contact")}
             className="hidden rounded-full border border-bone/20 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-blood hover:bg-blood hover:text-ink md:inline-block"
           >
-            <RollText>Let&apos;s talk</RollText>
+            <RollText>Summon me</RollText>
           </a>
 
           <button

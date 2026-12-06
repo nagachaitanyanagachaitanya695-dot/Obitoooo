@@ -10,12 +10,14 @@ import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
 import Vortex from "./Vortex";
+import WorkGallery from "./WorkGallery";
 
 const damp = THREE.MathUtils.damp;
 
 /** Samples page scroll once per frame, before anything else updates. */
 function ScrollSampler() {
   const frames = useRef(0);
+  const els = useRef<{ contact: HTMLElement | null; work: HTMLElement | null }>({ contact: null, work: null });
   useFrame((_, dt) => {
     const s = sceneState;
     const y = window.scrollY;
@@ -28,9 +30,20 @@ function ScrollSampler() {
     s.end = y / max;
     s.suck = smoothstep(0.25, 0.85, s.h) * (1 - smoothstep(0.9, 1.35, s.h));
     // The eye returns centre-stage as the Contact section scrolls into view
-    const contact = document.getElementById("contact");
-    const c = contact ? (vh - contact.getBoundingClientRect().top) / vh : 0;
+    const e = els.current;
+    if (!e.contact?.isConnected) e.contact = document.getElementById("contact");
+    if (!e.work?.isConnected) e.work = document.getElementById("work");
+    const c = e.contact ? (vh - e.contact.getBoundingClientRect().top) / vh : 0;
     s.outro = smoothstep(0.45, 0.95, c);
+    // Work flythrough progress (the section is tall; its content is sticky)
+    if (e.work) {
+      const r = e.work.getBoundingClientRect();
+      s.workRaw = -r.top / Math.max(1, r.height - vh);
+      s.work = Math.min(1, Math.max(0, s.workRaw));
+      const enter = (vh - r.top) / vh; // 0 → top at bottom edge, 1 → top at top edge
+      const leave = r.bottom / vh; // 1 → bottom at bottom edge, 0 → bottom at top edge
+      s.workVis = smoothstep(0.15, 0.85, enter) * smoothstep(0.1, 0.75, leave);
+    }
 
     if (!appState.sceneReady && ++frames.current > 4) {
       appState.sceneReady = true;
@@ -67,7 +80,7 @@ function Effects() {
   });
   return (
     <EffectComposer multisampling={4}>
-      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.22} luminanceSmoothing={0.25} radius={0.78} />
+      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.3} luminanceSmoothing={0.25} radius={0.78} />
       <ChromaticAberration
         ref={ca}
         offset={offset.current}
@@ -95,6 +108,7 @@ export default function Scene() {
       <Vortex />
       <Particles />
       <Eye />
+      <WorkGallery />
       <Effects />
     </Canvas>
   );

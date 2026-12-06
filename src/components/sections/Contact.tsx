@@ -5,8 +5,9 @@ import { gsap } from "@/lib/gsap";
 import { site } from "@/content/site";
 import Magnetic from "../Magnetic";
 import RollText from "../RollText";
+import Chapter from "./Chapter";
 
-const LINES = ["Have an idea?", "Let's make it", "legendary."];
+const LINES = ["Your website called.", "It's tired of being", "forgettable."];
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
@@ -27,11 +28,11 @@ export default function Contact() {
       id="contact"
       className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 py-32 text-center sm:px-10"
     >
-      <div className="c-meta mb-8 font-mono text-[11px] uppercase tracking-[0.3em] text-ash">
-        <span className="text-blood">( 05 )</span> Contact
+      <div className="c-meta mb-8">
+        <Chapter n={4} name="Contact" />
       </div>
 
-      <h2 className="font-display text-[clamp(3.4rem,11vw,11.5rem)] uppercase leading-[0.88] [text-shadow:0_0_40px_rgba(5,3,5,0.9)]">
+      <h2 className="font-display text-[clamp(2.6rem,9vw,9.5rem)] uppercase leading-[0.88] [text-shadow:0_0_40px_rgba(5,3,5,0.9)]">
         {LINES.map((l, i) => (
           <span key={l} className="block overflow-hidden">
             <span className={`c-line block ${i === 2 ? "text-blood" : ""}`}>{l}</span>
@@ -40,7 +41,8 @@ export default function Contact() {
       </h2>
 
       <p className="c-meta mx-auto mt-8 max-w-md text-bone/70">
-        Websites, web apps, 3D experiences. Tell me what you&apos;re building and let&apos;s bring it to life.
+        Tell me what you&apos;re building. I reply to every DM, usually within a day, with honest thoughts
+        on scope, timeline and price.
       </p>
 
       <div className="mt-12">
@@ -53,9 +55,9 @@ export default function Contact() {
             className="c-btn grid h-40 w-40 place-items-center rounded-full bg-blood font-display text-2xl uppercase leading-tight text-ink shadow-[0_0_80px_rgba(255,30,45,0.45)] transition-shadow hover:shadow-[0_0_120px_rgba(255,30,45,0.8)] sm:h-48 sm:w-48"
           >
             <span>
-              Let&apos;s
+              Summon
               <br />
-              talk ↗
+              me ↗
             </span>
           </a>
         </Magnetic>

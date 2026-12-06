@@ -175,3 +175,42 @@ export const particlesFragment = /* glsl */ `
     gl_FragColor = vec4(vColor * a * vAlpha, 1.0);
   }
 `;
+
+/* Project "screens" in the Work flythrough: bend + RGB split driven by scroll velocity */
+export const screenVertex = /* glsl */ `
+  uniform float uBend;
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    p.z += sin(uv.x * 3.14159) * uBend;
+    p.z += sin(uv.y * 3.14159) * uBend * 0.35;
+    p.z += sin(uv.x * 5.0 + uTime * 1.2) * 0.015;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`;
+
+export const screenFragment = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uShift;
+  uniform float uOpacity;
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    vec2 uv = vUv;
+    float r = texture2D(uMap, uv + vec2(uShift, 0.0)).r;
+    vec2 gb = texture2D(uMap, uv).gb;
+    float b = texture2D(uMap, uv - vec2(uShift, 0.0)).b;
+    vec3 c = vec3(r, gb.x, b) * 0.78;
+    // faint scanlines + a moving sheen
+    c *= 0.94 + 0.06 * sin(uv.y * 900.0);
+    float sheen = smoothstep(0.08, 0.0, abs(uv.x + uv.y * 0.4 - fract(uTime * 0.08) * 2.4 + 0.4));
+    c += vec3(0.08, 0.02, 0.02) * sheen;
+    // glowing red rim
+    vec2 d = min(uv, 1.0 - uv);
+    float rim = 1.0 - smoothstep(0.0, 0.006, min(d.x, d.y * 1.6));
+    c = mix(c, vec3(1.4, 0.05, 0.06), rim);
+    gl_FragColor = vec4(c, uOpacity);
+  }
+`;

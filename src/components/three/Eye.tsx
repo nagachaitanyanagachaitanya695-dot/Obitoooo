@@ -93,6 +93,7 @@ export default function Eye() {
     ty = lerp(ty, outro.y, s.outro);
     tz = lerp(tz, outro.z, s.outro);
     ts = lerp(ts, outro.s, s.outro);
+    ts *= 1 - s.workVis; // step aside for the Work flythrough
 
     const sc = damp(g.scale.x, ts, 5, dt);
     g.scale.setScalar(Math.max(sc, 0.0001));

@@ -4,8 +4,11 @@ export const sceneState = {
   vel: 0, // smoothed scroll velocity (px/s)
   h: 0, // scroll in viewport heights
   end: 0, // 0..1 progress of whole page
-  suck: 0, // 0..1 how strongly the vortex is pulling (hero → about)
+  suck: 0, // 0..1 how strongly the vortex is pulling (hero → manifesto)
   outro: 0, // 0..1 approaching the contact section
+  work: 0, // 0..1 progress through the Work flythrough
+  workRaw: -1, // unclamped work progress (negative = not reached yet)
+  workVis: 0, // 0..1 visibility of the 3D gallery
 };
 
 export const smoothstep = (a: number, b: number, x: number) => {
