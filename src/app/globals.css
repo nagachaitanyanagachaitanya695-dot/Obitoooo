@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #05050a;
+  --color-surface: #0b0b14;
+  --color-foreground: #ededf2;
+  --color-muted: #9a9ab0;
+
+  --color-violet: #7c5cff;
+  --color-cyan: #22d3ee;
+  --color-magenta: #ff4fd8;
+  --color-ember: #ff5a3c;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: color-mix(in oklch, var(--color-foreground) 10%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Ambient animated aurora background */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 40rem at 15% 10%, color-mix(in oklch, var(--color-violet) 22%, transparent), transparent 60%),
+    radial-gradient(44rem 44rem at 85% 20%, color-mix(in oklch, var(--color-cyan) 16%, transparent), transparent 60%),
+    radial-gradient(50rem 50rem at 60% 90%, color-mix(in oklch, var(--color-magenta) 14%, transparent), transparent 60%);
+  filter: blur(10px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--color-foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--color-foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 50% 0%, black, transparent 80%);
+}
+
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, -4%, 0) scale(1.08); }
+}
+
+/* Text gradient */
+.text-gradient {
+  background: linear-gradient(110deg, var(--color-violet), var(--color-cyan) 45%, var(--color-magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glass card */
+.glass {
+  background: color-mix(in oklch, var(--color-surface) 70%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklch, var(--color-foreground) 8%, transparent);
+}
+
+/* Glow ring on hover */
+.glow-hover {
+  transition: box-shadow 0.4s ease, transform 0.4s ease, border-color 0.4s ease;
+}
+.glow-hover:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--color-violet) 50%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-violet) 30%, transparent),
+    0 20px 60px -20px color-mix(in oklch, var(--color-violet) 60%, transparent);
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-background); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-violet), var(--color-magenta));
+  border-radius: 99px;
+  border: 2px solid var(--color-background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
