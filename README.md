@@ -1,70 +1,51 @@
-# Obitoooo
+# obito.dev
 
-An immersive **3D digital studio** website built with Next.js, React Three Fiber, and Motion.
+Personal business site for **Obito**, a freelance developer building websites, web apps and 3D experiences.
+Instagram: [@obito.dev_404](https://www.instagram.com/obito.dev_404/)
 
-🔮 Dark, neon-accented design · real-time WebGL hero · scroll-driven animations · fully responsive.
+A dark, cinematic, scroll-driven WebGL experience.
 
-## Features
+## The experience
 
-- **Animated 3D hero** — a morphing distorted mesh with orbiting neon rings, sparkles, and cursor parallax (React Three Fiber + drei).
-- **Motion everywhere** — scroll-reveal sections, animated navbar, magnetic buttons, page transitions (Motion / Framer Motion).
-- **Multi-page** — Home (landing), About (studio + portfolio + team), Blog (list + article pages), Contact (interactive form).
-- **Fast & static** — every page is prerendered; the 3D canvas loads client-side only.
-- **Themeable** — all colors and fonts live as CSS tokens in `src/app/globals.css`.
+- **Preloader.** A counter runs while the 3D scene loads, then "eyelids" open on a red seam.
+- **The Void Eye.** An original real-time 3D eye that follows the visitor's cursor. It has a glowing iris, rotating lens rings and wet highlights.
+- **Scroll to awaken.** As you scroll, the iris morphs into a spiral, the camera rolls, and the eye gets pulled into a swirling vortex of particles. It then reappears at the screen edge and keeps watching, and returns centre-stage for the Contact section.
+- **Film-grade post-processing.** Bloom, chromatic aberration that reacts to scroll speed, film grain and vignette.
+- **Premium interactions.** Lenis smooth scrolling, a custom cursor with hover labels, magnetic buttons, letter-roll links, masked text reveals, a word-by-word scrubbed manifesto, a pinned sideways project gallery, and a velocity-reactive marquee.
+- **Responsive.** It works on phones: fewer particles, a stacked gallery, a full-screen menu and native touch scrolling. It also respects `prefers-reduced-motion`.
 
-## Tech stack
+## Stack
 
 | | |
 |---|---|
-| Framework | Next.js 16 (App Router, TypeScript) |
+| Framework | Next.js 16 (App Router, TypeScript), fully static |
 | Styling | Tailwind CSS v4 |
-| 3D | three · @react-three/fiber · @react-three/drei |
-| Motion | motion (Framer Motion) |
+| 3D | three.js · @react-three/fiber · @react-three/postprocessing · custom GLSL |
+| Motion | GSAP + ScrollTrigger · Lenis |
 
-## Getting started
+## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
+npm run build && npm run start
 ```
 
-Build for production:
+## Make it yours
 
-```bash
-npm run build
-npm run start
-```
+Everything editable is in **`src/content/site.ts`**:
 
-## Project structure
+- **`avatar`**: your logo or profile photo. Put the image in `public/` (for example `public/avatar.jpg`) and set `avatar: "/avatar.jpg"`. Until then the site uses its built-in eye mark.
+- **`email`**: set it to show an email link in Contact. It stays hidden while empty.
+- **`projects`**: the "Work & Lab" cards are concept pieces for now. Replace them with your real projects.
+- **`services`**, **`process`**, **`stack`**, **`tagline`**: all plain text.
 
-```
-src/
-  app/
-    layout.tsx          # root layout, navbar/footer, backgrounds
-    page.tsx            # home / landing
-    about/page.tsx      # studio, portfolio, team
-    blog/page.tsx       # blog index
-    blog/[slug]/page.tsx# blog article
-    contact/page.tsx    # interactive contact form
-    globals.css         # theme tokens + utilities
-  components/
-    Navbar.tsx  Footer.tsx
-    three/              # Scene (Canvas) + Hero3D loader
-    ui/                 # Reveal, MagneticButton
-  content/
-    site.ts  posts.ts   # editable data for pages & posts
-```
+Visual tuning:
 
-## Customizing
-
-- **Brand colors / fonts** → `src/app/globals.css` (`@theme` block).
-- **Projects, services, stats, testimonials** → `src/content/site.ts`.
-- **Blog posts** → `src/content/posts.ts`.
-- **The 3D scene** → `src/components/three/Scene.tsx`.
+- Colors and fonts: `src/app/globals.css` (`@theme`)
+- Eye, vortex and particle shaders: `src/components/three/shaders.ts`
+- 3D choreography (where the eye goes as you scroll): `src/components/three/Eye.tsx`
 
 ## Deploy
 
-Deploys to [Vercel](https://vercel.com) with zero config — push this repo and import it, or run `vercel`.
-
-The contact form is a front-end demo. To receive real submissions, wire the
-`handleSubmit` in `src/app/contact/page.tsx` to an API route or a service like Resend.
+Zero-config on Vercel: import this repo, or run `vercel`.

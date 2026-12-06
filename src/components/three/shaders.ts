@@ -1,0 +1,177 @@
+/* ---------------------------------------------------------------
+ *  VOID EYE — original design: glowing iris, rotating segmented
+ *  lens ring, counter-rotating tick dial; "awakens" into a
+ *  logarithmic-spiral vortex iris.
+ * ------------------------------------------------------------- */
+
+export const eyeVertex = /* glsl */ `
+  varying vec3 vLocal;
+  varying vec3 vNormalV;
+  varying vec3 vViewPos;
+  void main() {
+    vLocal = position;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = mv.xyz;
+    vNormalV = normalize(normalMatrix * normal);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+export const eyeFragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uSpin;
+  uniform float uMorph;
+  uniform float uReveal;
+  uniform float uGlow;
+  varying vec3 vLocal;
+  varying vec3 vNormalV;
+  varying vec3 vViewPos;
+
+  #define TAU 6.28318530718
+
+  float band(float x, float c, float w, float soft) {
+    return 1.0 - smoothstep(w - soft, w, abs(x - c));
+  }
+
+  void main() {
+    vec3 p = normalize(vLocal);
+    float theta = acos(clamp(p.z, -1.0, 1.0));
+    float phi = atan(p.y, p.x);
+    float irisAng = 0.62 * uReveal + 0.0001;
+    float r = theta / irisAng;          // 0 = pupil centre, 1 = iris edge
+
+    vec3 V = normalize(-vViewPos);
+    vec3 N = normalize(vNormalV);
+    float ndv = max(dot(N, V), 0.0);
+    float fres = pow(1.0 - ndv, 3.0);
+
+    // --- sclera: obsidian with faint red veins + rim light
+    float veins = smoothstep(0.93, 1.0, sin(phi * 23.0 + sin(theta * 9.0) * 2.0))
+                * smoothstep(1.2, 3.0, r) * 0.3;
+    vec3 col = vec3(0.004, 0.0012, 0.0016) + vec3(0.25, 0.0, 0.015) * veins;
+    col += vec3(0.32, 0.01, 0.03) * fres;
+
+    // --- iris base: hot core -> deep crimson edge, with fibres
+    vec3 irisCol = mix(vec3(2.3, 0.07, 0.05), vec3(0.4, 0.0, 0.012), smoothstep(0.05, 1.0, r));
+    float fib = 0.8 + 0.2 * sin(phi * 70.0 + sin(phi * 9.0 + uTime * 0.3) * 3.0);
+    irisCol *= mix(1.0, fib, smoothstep(0.25, 0.9, r));
+    irisCol *= uGlow;
+
+    float black = 0.0;
+    black = max(black, smoothstep(0.9, 0.94, r));                         // limbal ring
+    float pupilR = mix(0.15, 0.11, uMorph);
+    black = max(black, 1.0 - smoothstep(pupilR - 0.015, pupilR + 0.005, r)); // pupil
+
+    // --- STATE A: lens rings
+    float ringA = band(r, 0.38, 0.012, 0.006);
+    float seg = step(0.2, fract((phi + uSpin) / TAU * 12.0));
+    float ringB = band(r, 0.6, 0.04, 0.01) * seg;
+    float ticks = step(0.72, fract((phi - uSpin * 0.6) / TAU * 40.0));
+    float ringC = band(r, 0.78, 0.028, 0.006) * ticks;
+    float patA = max(max(ringA, ringB), ringC);
+
+    // --- STATE B: spiral vortex iris
+    float lr = log(max(r, 0.001));
+    float arms = sin(phi * 5.0 - lr * 6.5 - uSpin * 2.5);
+    float spiral = smoothstep(0.5, 0.85, arms)
+                 * smoothstep(0.17, 0.3, r) * (1.0 - smoothstep(0.84, 0.9, r));
+    float inner = band(r, 0.23, 0.02, 0.008);
+    float patB = max(spiral, inner);
+
+    black = max(black, mix(patA, patB, uMorph));
+
+    float inIris = 1.0 - smoothstep(0.98, 1.0, r);
+    vec3 iris = mix(irisCol, vec3(0.0), clamp(black, 0.0, 1.0));
+    col = mix(col, iris, inIris);
+
+    // halo bleeding onto the sclera
+    float halo = exp(-max(r - 1.0, 0.0) * 5.0) * (1.0 - inIris);
+    col += vec3(0.9, 0.02, 0.03) * halo * 0.3 * uGlow * uReveal;
+
+    // wet specular highlights
+    vec3 L = normalize(vec3(-0.45, 0.55, 1.0));
+    col += vec3(0.9) * pow(max(dot(N, normalize(L + V)), 0.0), 900.0);
+    vec3 L2 = normalize(vec3(0.6, -0.3, 1.0));
+    col += vec3(0.25) * pow(max(dot(N, normalize(L2 + V)), 0.0), 1400.0);
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+/* Soft additive aura behind the eye */
+export const auraVertex = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const auraFragment = /* glsl */ `
+  uniform float uOpacity;
+  varying vec2 vUv;
+  void main() {
+    float d = length(vUv - 0.5) * 2.0;
+    float a = pow(1.0 - smoothstep(0.0, 1.0, d), 2.2);
+    gl_FragColor = vec4(vec3(1.1, 0.03, 0.05) * a * uOpacity, 1.0);
+  }
+`;
+
+/* Logarithmic-spiral vortex backdrop */
+export const vortexFragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uIntensity;
+  varying vec2 vUv;
+  void main() {
+    vec2 uv = (vUv - 0.5) * 10.0;
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+    float lr = log(r + 0.0001);
+    float s1 = sin(a * 3.0 + lr * 7.0 - uTime * 2.2);
+    float s2 = sin(a * 5.0 + lr * 11.0 - uTime * 3.4 + 1.3);
+    float bands = pow(smoothstep(0.2, 1.0, s1), 2.0) + 0.5 * pow(smoothstep(0.5, 1.0, s2), 3.0);
+    float hole = smoothstep(0.08, 0.6, r);
+    float fade = 1.0 - smoothstep(1.2, 4.6, r);
+    vec3 c = mix(vec3(0.3, 0.0, 0.015), vec3(1.1, 0.03, 0.03), smoothstep(0.6, 1.4, bands));
+    gl_FragColor = vec4(c * bands * hole * fade * uIntensity, 1.0);
+  }
+`;
+
+/* Particle accretion disc */
+export const particlesVertex = /* glsl */ `
+  uniform float uTime;
+  uniform float uSuck;
+  uniform float uPixelRatio;
+  uniform float uSize;
+  attribute float aRadius;
+  attribute float aAngle;
+  attribute float aHeight;
+  attribute float aScale;
+  attribute float aRand;
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float pull = uSuck * 0.8;
+    float r = aRadius * (1.0 - pull) + 0.15;
+    float omega = 0.08 + 0.9 / (aRadius + 0.6);
+    float ang = aAngle + uTime * omega;
+    vec3 pos = vec3(cos(ang) * r, aHeight * (1.0 - pull), sin(ang) * r);
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * aScale * uPixelRatio / -mv.z;
+    float heat = 1.0 - smoothstep(1.2, 7.0, aRadius);
+    vColor = mix(vec3(0.35, 0.01, 0.03), vec3(2.0, 0.5, 0.35), heat * heat);
+    vColor = mix(vColor, vec3(1.4), step(0.985, aRand) * 0.8);
+    vAlpha = 0.35 + 0.65 * aRand;
+  }
+`;
+
+export const particlesFragment = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.05, d);
+    gl_FragColor = vec4(vColor * a * vAlpha, 1.0);
+  }
+`;

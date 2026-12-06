@@ -1,46 +1,52 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Anton, Geist, Geist_Mono, Noto_Serif_JP } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SmoothScroll from "@/components/SmoothScroll";
+import Preloader from "@/components/Preloader";
+import Cursor from "@/components/Cursor";
+import Experience from "@/components/three/Experience";
+import Nav from "@/components/Nav";
+import { site } from "@/content/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
+const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const notoJp = Noto_Serif_JP({
+  weight: "900",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-noto-jp",
+  preload: false,
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Obitoooo — Immersive Digital Studio",
-    template: "%s · Obitoooo",
-  },
-  description:
-    "Obitoooo is a creative studio crafting immersive 3D websites, bold brands, and products that move. Design, build, launch.",
-  keywords: ["3D website", "creative studio", "web design", "Next.js", "WebGL", "Obitoooo"],
+  title: `${site.name} — Developer | Websites, Web Apps & 3D Experiences`,
+  description: site.tagline,
+  keywords: ["developer", "web developer", "3D website", "WebGL", "Next.js", "freelance", "obito.dev"],
   openGraph: {
-    title: "Obitoooo — Immersive Digital Studio",
-    description: "Immersive 3D websites, bold brands, and products that move.",
+    title: `${site.name} — Developer`,
+    description: site.tagline,
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050305",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${anton.variable} ${geistSans.variable} ${geistMono.variable} ${notoJp.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <div className="aurora" aria-hidden />
-        <div className="grid-overlay" aria-hidden />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body>
+        <SmoothScroll />
+        <Preloader />
+        <Cursor />
+        <Experience />
+        <Nav />
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );

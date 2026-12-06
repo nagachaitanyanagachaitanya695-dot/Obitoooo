@@ -1,118 +1,127 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #05050a;
-  --color-surface: #0b0b14;
-  --color-foreground: #ededf2;
-  --color-muted: #9a9ab0;
+  --color-ink: #050305;
+  --color-ink-2: #0d0709;
+  --color-bone: #efe9e4;
+  --color-ash: #8b8187;
+  --color-blood: #ff1e2d;
+  --color-crimson: #9b0a14;
 
-  --color-violet: #7c5cff;
-  --color-cyan: #22d3ee;
-  --color-magenta: #ff4fd8;
-  --color-ember: #ff5a3c;
-
+  --font-display: var(--font-anton);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-jp: var(--font-noto-jp);
 }
 
 :root {
   color-scheme: dark;
 }
 
-* {
-  border-color: color-mix(in oklch, var(--color-foreground) 10%, transparent);
-}
-
 html {
-  scroll-behavior: smooth;
+  background: var(--color-ink);
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background:
+    radial-gradient(60rem 40rem at 50% 30%, rgb(255 30 45 / 0.08), transparent 70%),
+    var(--color-ink);
+  color: var(--color-bone);
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Ambient animated aurora background */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(40rem 40rem at 15% 10%, color-mix(in oklch, var(--color-violet) 22%, transparent), transparent 60%),
-    radial-gradient(44rem 44rem at 85% 20%, color-mix(in oklch, var(--color-cyan) 16%, transparent), transparent 60%),
-    radial-gradient(50rem 50rem at 60% 90%, color-mix(in oklch, var(--color-magenta) 14%, transparent), transparent 60%);
-  filter: blur(10px);
-  animation: drift 18s ease-in-out infinite alternate;
+::selection {
+  background: var(--color-blood);
+  color: var(--color-ink);
 }
 
-.grid-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--color-foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--color-foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(circle at 50% 0%, black, transparent 80%);
+/* Custom cursor (desktop only — toggled by <Cursor />) */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
 }
 
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(0, -4%, 0) scale(1.08); }
-}
-
-/* Text gradient */
-.text-gradient {
-  background: linear-gradient(110deg, var(--color-violet), var(--color-cyan) 45%, var(--color-magenta));
-  -webkit-background-clip: text;
-  background-clip: text;
+/* Outlined display text */
+.text-outline {
   color: transparent;
+  -webkit-text-stroke: max(1px, 0.12vw) var(--color-bone);
+}
+.text-outline-blood {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.16vw) var(--color-blood);
 }
 
-/* Glass card */
-.glass {
-  background: color-mix(in oklch, var(--color-surface) 70%, transparent);
-  backdrop-filter: blur(14px);
-  border: 1px solid color-mix(in oklch, var(--color-foreground) 8%, transparent);
+/* Hover "roll" text */
+.roll > span {
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+:is(a, button):hover .roll > span {
+  transform: translateY(-100%);
 }
 
-/* Glow ring on hover */
-.glow-hover {
-  transition: box-shadow 0.4s ease, transform 0.4s ease, border-color 0.4s ease;
+/* Service rows: blood fill sweeps up on hover */
+.svc-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-blood);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+  z-index: 0;
 }
-.glow-hover:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklch, var(--color-violet) 50%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-violet) 30%, transparent),
-    0 20px 60px -20px color-mix(in oklch, var(--color-violet) 60%, transparent);
+.svc-row:hover::before {
+  transform: scaleY(1);
+  transform-origin: top;
+}
+.svc-row > :not(.svc-line) {
+  position: relative;
+  z-index: 1;
+  transition: color 0.4s ease;
+}
+.svc-row:hover > * {
+  color: var(--color-ink);
+}
+.svc-title {
+  display: inline-block;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.svc-row:hover .svc-title {
+  transform: translateX(1.5rem);
 }
 
-/* Marquee */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* Mobile menu reveal */
+.menu {
+  clip-path: circle(0% at calc(100% - 2.75rem) 2.5rem);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 28s linear infinite;
+.menu.open {
+  clip-path: circle(150% at calc(100% - 2.75rem) 2.5rem);
+}
+.menu .menu-link {
+  transform: translateY(110%);
+  transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.menu.open .menu-link {
+  transform: translateY(0);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--color-background); }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--color-violet), var(--color-magenta));
-  border-radius: 99px;
-  border: 2px solid var(--color-background);
+/* Slow spin for marks */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 14s linear infinite;
+}
+.spin-fast {
+  animation: spin-slow 1.4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

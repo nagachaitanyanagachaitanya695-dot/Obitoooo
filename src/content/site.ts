@@ -1,105 +1,90 @@
+/**
+ * All editable site content lives here.
+ */
+
+export const site = {
+  name: "Obito",
+  domain: "obito.dev",
+  handle: "obito.dev_404",
+  role: "Freelance Developer",
+  tagline:
+    "I design & build immersive websites, web apps and 3D experiences that make brands impossible to ignore.",
+
+  // Your logo / profile picture. Drop the image into /public (e.g. public/avatar.jpg)
+  // and set: avatar: "/avatar.jpg". Leave empty to use the built-in eye mark.
+  avatar: "",
+
+  // Contact email shown in the Contact section. Leave empty to hide it.
+  email: "",
+
+  instagram: "https://www.instagram.com/obito.dev_404/",
+  instagramDM: "https://ig.me/m/obito.dev_404",
+};
+
 export const services = [
   {
-    title: "3D & WebGL",
-    desc: "Real-time 3D, shaders, and interactive scenes that run buttery-smooth in the browser.",
-    icon: "◈",
-    tags: ["Three.js", "R3F", "GLSL"],
-  },
-  {
-    title: "Brand & Identity",
-    desc: "Distinct visual systems — logos, type, color, motion — that make you unmistakable.",
-    icon: "✦",
-    tags: ["Identity", "Design System", "Motion"],
-  },
-  {
-    title: "Product Design",
-    desc: "End-to-end UX/UI for web apps and platforms, from wireframe to shipped product.",
-    icon: "❖",
-    tags: ["UX", "UI", "Prototyping"],
-  },
-  {
     title: "Web Development",
-    desc: "Fast, accessible, SEO-ready sites on modern stacks like Next.js and Vercel.",
-    icon: "⬡",
-    tags: ["Next.js", "TypeScript", "Vercel"],
+    desc: "Blazing-fast, SEO-ready websites built with Next.js and React.",
+    tags: ["Next.js", "React", "TypeScript"],
+  },
+  {
+    title: "3D & WebGL",
+    desc: "Immersive Three.js worlds, custom shaders and interactive scenes.",
+    tags: ["Three.js", "GLSL", "R3F"],
+  },
+  {
+    title: "UI / UX Design",
+    desc: "Interfaces with intent, from wireframes to pixel-perfect design systems.",
+    tags: ["Figma", "Prototyping", "Design Systems"],
+  },
+  {
+    title: "Web Apps & SaaS",
+    desc: "Full-stack products with dashboards, auth, databases and APIs.",
+    tags: ["Node.js", "Databases", "APIs"],
+  },
+  {
+    title: "E-commerce",
+    desc: "Custom storefronts, checkout and payments, built to sell.",
+    tags: ["Stores", "Payments", "CMS"],
+  },
+  {
+    title: "Motion & Branding",
+    desc: "Logos, identities and motion that make a brand unforgettable.",
+    tags: ["Identity", "Animation", "GSAP"],
   },
 ];
 
-export const stats = [
-  { value: "120+", label: "Projects shipped" },
-  { value: "40+", label: "Happy clients" },
-  { value: "15", label: "Design awards" },
-  { value: "60fps", label: "Everything we build" },
+/**
+ * Concept pieces shown in "Selected Work".
+ * Replace these with your real projects (title, category, year, link).
+ */
+export const projects = [
+  { title: "Void Portal", category: "WebGL Experience", year: "2026", link: "" },
+  { title: "Ember Store", category: "E-commerce", year: "2026", link: "" },
+  { title: "Nightfall", category: "SaaS Dashboard", year: "2026", link: "" },
+  { title: "Red Signal", category: "Brand & Motion", year: "2026", link: "" },
 ];
 
 export const process = [
-  { step: "01", title: "Discover", desc: "We dig into your goals, users, and brand to define what success looks like." },
-  { step: "02", title: "Design", desc: "Concepts, systems, and prototypes — refined until the vision clicks." },
-  { step: "03", title: "Build", desc: "Production engineering with motion, 3D, and performance baked in." },
-  { step: "04", title: "Launch", desc: "Ship, measure, iterate. We stay close long after go-live." },
-];
-
-export type Project = {
-  slug: string;
-  title: string;
-  category: string;
-  year: string;
-  blurb: string;
-  gradient: string;
-};
-
-export const projects: Project[] = [
   {
-    slug: "nebula-commerce",
-    title: "Nebula Commerce",
-    category: "3D Storefront",
-    year: "2026",
-    blurb: "An immersive product configurator with real-time 3D and instant checkout.",
-    gradient: "from-violet to-cyan",
+    title: "Discover",
+    desc: "We talk goals, audience and vision. I map out what success looks like before a single line of code.",
   },
   {
-    slug: "pulse-brand",
-    title: "Pulse",
-    category: "Brand System",
-    year: "2026",
-    blurb: "A kinetic identity for a music-tech startup, built to move across every surface.",
-    gradient: "from-magenta to-ember",
+    title: "Design",
+    desc: "Moodboards, wireframes and high-fidelity designs. Motion and 3D get planned from day one.",
   },
   {
-    slug: "orbit-dashboard",
-    title: "Orbit",
-    category: "Product Design",
-    year: "2025",
-    blurb: "A data platform dashboard that turns complexity into clarity.",
-    gradient: "from-cyan to-violet",
+    title: "Develop",
+    desc: "Clean, fast, scalable code. Animations, 3D and integrations are built to run smoothly on every device.",
   },
   {
-    slug: "monolith-site",
-    title: "Monolith",
-    category: "WebGL Site",
-    year: "2025",
-    blurb: "An award-winning scrollytelling experience for an architecture firm.",
-    gradient: "from-ember to-magenta",
+    title: "Launch & Beyond",
+    desc: "Deploy, test, optimise. I stay on after launch for updates, fixes and growth.",
   },
 ];
 
-export const testimonials = [
-  {
-    quote:
-      "Obitoooo turned our launch into an event. The 3D experience had people sharing it everywhere.",
-    name: "Aria Novak",
-    role: "CMO, Nebula",
-  },
-  {
-    quote:
-      "Fast, thoughtful, and genuinely creative. The best studio we've worked with.",
-    name: "Devon Park",
-    role: "Founder, Pulse",
-  },
-  {
-    quote:
-      "They sweat the details others skip — performance, accessibility, motion. Flawless.",
-    name: "Lina Osei",
-    role: "Head of Product, Orbit",
-  },
+export const stack = [
+  "Next.js", "React", "TypeScript", "Three.js", "WebGL", "GSAP",
+  "Node.js", "Tailwind", "Figma", "Blender", "Vercel", "MongoDB",
 ];
