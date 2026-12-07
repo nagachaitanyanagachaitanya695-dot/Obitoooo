@@ -132,7 +132,7 @@ export const vortexFragment = /* glsl */ `
     float bands = pow(smoothstep(0.2, 1.0, s1), 2.0) + 0.5 * pow(smoothstep(0.5, 1.0, s2), 3.0);
     float hole = smoothstep(0.08, 0.6, r);
     float fade = 1.0 - smoothstep(1.2, 4.6, r);
-    vec3 c = mix(vec3(0.16, 0.0, 0.008), vec3(1.7, 0.16, 0.06), smoothstep(0.6, 1.4, bands));
+    vec3 c = mix(vec3(0.06, 0.0, 0.003), vec3(0.9, 0.06, 0.02), smoothstep(0.6, 1.4, bands));
     gl_FragColor = vec4(c * bands * hole * fade * uIntensity, 1.0);
   }
 `;
@@ -160,7 +160,7 @@ export const particlesVertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aScale * uPixelRatio / -mv.z;
     float heat = 1.0 - smoothstep(1.2, 7.0, aRadius);
-    vColor = mix(vec3(0.28, 0.008, 0.025), vec3(2.8, 0.75, 0.3), heat * heat);
+    vColor = mix(vec3(0.14, 0.004, 0.012), vec3(1.6, 0.35, 0.12), heat * heat);
     vColor = mix(vColor, vec3(1.4), step(0.985, aRand) * 0.8);
     vAlpha = 0.35 + 0.65 * aRand;
   }

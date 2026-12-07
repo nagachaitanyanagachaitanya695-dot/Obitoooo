@@ -29,7 +29,7 @@ export default function Vortex() {
     const u = material.uniforms;
     time.current += dt * (1 + s.suck * 4);
     u.uTime.value = time.current;
-    const target = (0.09 + s.suck * 0.6 + s.outro * 0.03) * (1 - s.workVis * 0.5);
+    const target = (0.05 + s.suck * 0.4 + s.outro * 0.02) * (1 - s.workVis * 0.5);
     u.uIntensity.value = THREE.MathUtils.damp(u.uIntensity.value, target, 4, dt);
   });
 

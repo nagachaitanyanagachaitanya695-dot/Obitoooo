@@ -12,7 +12,6 @@ import Particles from "./Particles";
 import Vortex from "./Vortex";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
-import Mist from "./Mist";
 import Shards from "./Shards";
 
 const damp = THREE.MathUtils.damp;
@@ -110,7 +109,6 @@ export default function Scene() {
       <Rig />
       <Vortex />
       <Particles />
-      <Mist />
       <Shards />
       <Katana />
       <Eye />

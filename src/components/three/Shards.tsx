@@ -146,9 +146,9 @@ export default function Shards() {
     const c = new THREE.Color();
     for (let i = 0; i < near.length; i++) {
       const k = i % 5;
-      if (k === 4) c.setRGB(3, 1.6, 1.2);
-      else if (k % 2) c.setRGB(3.2, 0.75, 0.2);
-      else c.setRGB(3.4, 0.12, 0.18);
+      if (k === 4) c.setRGB(1.8, 0.8, 0.5);
+      else if (k % 2) c.setRGB(1.8, 0.35, 0.08);
+      else c.setRGB(2.0, 0.06, 0.1);
       m.setColorAt(i, c);
     }
     m.instanceColor!.needsUpdate = true;

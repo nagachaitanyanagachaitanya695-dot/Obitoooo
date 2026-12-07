@@ -26,9 +26,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(60rem 40rem at 50% 20%, rgb(255 43 63 / 0.06), transparent 70%),
-    var(--color-ink);
+  background: var(--color-ink);
   color: var(--color-bone);
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
