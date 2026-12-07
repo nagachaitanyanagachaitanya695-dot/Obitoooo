@@ -13,6 +13,7 @@ import Vortex from "./Vortex";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
 import Mist from "./Mist";
+import Shards from "./Shards";
 
 const damp = THREE.MathUtils.damp;
 
@@ -82,7 +83,7 @@ function Effects() {
   });
   return (
     <EffectComposer multisampling={4}>
-      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.3} luminanceSmoothing={0.25} radius={0.78} />
+      <Bloom mipmapBlur intensity={1.5} luminanceThreshold={0.42} luminanceSmoothing={0.25} radius={0.82} />
       <ChromaticAberration
         ref={ca}
         offset={offset.current}
@@ -90,7 +91,7 @@ function Effects() {
         modulationOffset={0}
       />
       <Noise opacity={0.035} blendFunction={BlendFunction.SCREEN} />
-      <Vignette darkness={0.78} offset={0.22} />
+      <Vignette darkness={1} offset={0.16} />
     </EffectComposer>
   );
 }
@@ -103,13 +104,14 @@ export default function Scene() {
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
       eventPrefix="client"
-      onCreated={({ gl }) => gl.setClearColor("#050305")}
+      onCreated={({ gl }) => gl.setClearColor("#000000")}
     >
       <ScrollSampler />
       <Rig />
       <Vortex />
       <Particles />
       <Mist />
+      <Shards />
       <Katana />
       <Eye />
       <WorkGallery />

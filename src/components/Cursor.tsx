@@ -41,14 +41,14 @@ export default function Cursor() {
         l.textContent = text;
         gsap.to(r, {
           scale: text ? 2.6 : 1.8,
-          backgroundColor: text ? "rgba(255,30,45,1)" : "rgba(255,30,45,0.12)",
-          borderColor: "rgba(255,30,45,1)",
+          backgroundColor: text ? "rgba(255,43,63,1)" : "rgba(255,43,63,0.12)",
+          borderColor: "rgba(255,43,63,1)",
           duration: 0.4,
         });
         gsap.to(d, { scale: 0, duration: 0.3 });
         gsap.to(l, { opacity: text ? 1 : 0, duration: 0.3 });
       } else {
-        gsap.to(r, { scale: 1, backgroundColor: "rgba(255,30,45,0)", borderColor: "rgba(255,30,45,0.7)", duration: 0.4 });
+        gsap.to(r, { scale: 1, backgroundColor: "rgba(255,43,63,0)", borderColor: "rgba(255,43,63,0.7)", duration: 0.4 });
         gsap.to(d, { scale: 1, duration: 0.3 });
         gsap.to(l, { opacity: 0, duration: 0.2 });
       }

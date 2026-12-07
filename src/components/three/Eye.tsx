@@ -70,7 +70,7 @@ export default function Eye() {
     u.uSpin.value = spin.current;
     const morphTarget = (s.h > 0.4 && s.h < 1.15) || s.outro > 0.5 ? 1 : 0;
     u.uMorph.value = damp(u.uMorph.value, morphTarget, 3.5, dt);
-    const glowTarget = s.h < 1 ? 1 : lerp(0.75, 0.6, s.outro);
+    const glowTarget = s.h < 1 ? 1 : lerp(0.75, 0.4, s.outro);
     u.uGlow.value = damp(u.uGlow.value, glowTarget, 3, dt);
     auraMat.uniforms.uOpacity.value = u.uReveal.value * u.uGlow.value * (0.75 + Math.sin(t * 1.6) * 0.08);
 
@@ -79,7 +79,7 @@ export default function Eye() {
     const side = mobile
       ? { x: vw * 0.44, y: vh * 0.42, z: -1, s: 0.26 }
       : { x: vw * 0.5 - 0.35, y: vh * 0.04, z: -0.5, s: 0.55 };
-    const outro = { x: 0, y: vh * 0.02, z: -0.8, s: mobile ? 0.8 : 1.2 };
+    const outro = { x: 0, y: vh * 0.2, z: -2.6, s: mobile ? 0.65 : 0.95 };
 
     let tx: number, ty: number, tz: number, ts: number;
     if (s.h < 0.95) {

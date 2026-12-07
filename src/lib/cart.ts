@@ -57,7 +57,7 @@ const EMPTY: Cart = {};
 export const useCart = () => useSyncExternalStore(cartStore.subscribe, () => cart, () => EMPTY);
 export const useCartOpen = () => useSyncExternalStore(cartStore.subscribe, () => open, () => false);
 
-export const money = (n: number) => `${currency}${n.toLocaleString("en-US")}`;
+export const money = (n: number) => `${currency}${n.toLocaleString("en-IN")}`;
 
 export function cartLines(c: Cart) {
   return Object.entries(c)
@@ -81,4 +81,10 @@ export async function sendViaInstagram(message: string) {
   window.open(site.instagramDM, "_blank", "noopener");
   toast(copied ? "Message copied — paste it in the DM to send" : "Opening Instagram — tell me what you'd like");
   return copied;
+}
+
+/** WhatsApp can prefill a message, so orders & bookings open the chat with everything written. */
+export function sendViaWhatsApp(message: string) {
+  window.open(`${site.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+  toast("Opening WhatsApp — just hit send");
 }

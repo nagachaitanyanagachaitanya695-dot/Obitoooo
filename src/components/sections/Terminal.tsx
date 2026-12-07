@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { processSteps, services, site, stack } from "@/content/site";
 import Chapter from "./Chapter";
+import { channels } from "@/lib/contact";
 
 type Line =
   | { kind: "cmd"; text: string }
@@ -28,6 +29,7 @@ function run(raw: string): Line[] | "clear" {
         { kind: "out", text: "  cat <service>     details, e.g. cat 3d-webgl" },
         { kind: "out", text: "  cat stack.txt     tools I use" },
         { kind: "out", text: "  ./process         how we'd work together" },
+        { kind: "out", text: "  contact           whatsapp, instagram & email" },
         { kind: "out", text: "  ./hire-me         start a project" },
         { kind: "out", text: "  clear             wipe the screen" },
       ];
@@ -40,7 +42,7 @@ function run(raw: string): Line[] | "clear" {
     case "ls": {
       if (arg && !arg.startsWith("services")) return [{ kind: "out", text: `ls: ${arg}: no such directory`, tone: "dim" }];
       if (!arg)
-        return [{ kind: "out", text: "services/   stack.txt   process   hire-me", tone: "bone" }];
+        return [{ kind: "out", text: "services/   stack.txt   process   hire-me   contact", tone: "bone" }];
       return services.map((s) => ({ kind: "out", text: `${s.file}.md`, tone: "bone" }) as Line);
     }
     case "cat": {
@@ -65,7 +67,13 @@ function run(raw: string): Line[] | "clear" {
     case "hire":
       return [
         { kind: "out", text: "opening a channel…", tone: "dim" },
-        { kind: "link", text: `→ DM @${site.handle} on Instagram`, href: site.instagramDM },
+        ...channels.map((c) => ({ kind: "link", text: `→ ${c.label.toLowerCase()} — ${c.line.toLowerCase()}`, href: c.href }) as Line),
+      ];
+    case "contact":
+    case "cat contact":
+      return [
+        { kind: "out", text: "pick a channel:", tone: "dim" },
+        ...channels.map((c) => ({ kind: "link", text: `→ ${c.label.toLowerCase()} — ${c.line.toLowerCase()}`, href: c.href }) as Line),
       ];
     case "sudo":
       return [{ kind: "out", text: "nice try. but you can hire me instead: ./hire-me", tone: "accent" }];
@@ -76,7 +84,7 @@ function run(raw: string): Line[] | "clear" {
   }
 }
 
-const INTRO = ["whoami", "ls services", "cat stack.txt", "./process", "./hire-me --via instagram"];
+const INTRO = ["whoami", "ls services", "cat stack.txt", "./process", "contact"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function Terminal() {
@@ -217,7 +225,7 @@ export default function Terminal() {
 
         <div className="[perspective:1200px]">
           <div
-            className="t-window overflow-hidden rounded-2xl border border-bone/10 bg-ink-2/85 shadow-[0_40px_120px_-30px_rgba(255,30,45,0.35)] backdrop-blur-md"
+            className="t-window overflow-hidden rounded-2xl border border-bone/10 bg-ink-2/85 shadow-[0_40px_120px_-30px_rgba(255,43,63,0.35)] backdrop-blur-md"
             onClick={() => inputRef.current?.focus({ preventScroll: true })}
           >
             <div className="flex items-center gap-2 border-b border-bone/10 px-4 py-3">

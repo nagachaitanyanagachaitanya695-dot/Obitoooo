@@ -253,7 +253,7 @@ export default function Katana() {
       clearcoatRoughness: 0.08,
       emissive: new THREE.Color("#ffffff"),
       emissiveMap: tx.emissiveMap,
-      emissiveIntensity: 2.2,
+      emissiveIntensity: 2.8,
       envMapIntensity: 1.25,
     });
     const iron = new THREE.MeshStandardMaterial({ color: "#1a1416", metalness: 0.9, roughness: 0.42, envMapIntensity: 1.2 });
@@ -349,7 +349,8 @@ export default function Katana() {
       </group>
       <ambientLight intensity={0.05} />
       <directionalLight position={[-3, 4, 5]} intensity={1.2} color="#ffe9e6" />
-      <directionalLight position={[4, -1, -3]} intensity={2.5} color="#ff2030" />
+      <directionalLight position={[4, -1, -3]} intensity={3.4} color="#ff2b3f" />
+      <pointLight position={[-2.5, -1.5, 2]} intensity={6} distance={7} color="#ff7a2f" />
     </group>
   );
 }

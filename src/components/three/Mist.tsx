@@ -7,9 +7,9 @@ import { sceneState, smoothstep } from "./sceneState";
 import { auraVertex, mistFragment } from "./shaders";
 
 const LAYERS = [
-  { z: -3.5, y: -0.6, scale: [22, 9], color: [0.34, 0.03, 0.05], seed: 1.7, speed: 1 },
-  { z: -1.2, y: -1.6, scale: [16, 6], color: [0.16, 0.13, 0.15], seed: 5.3, speed: 1.6 },
-  { z: 1.8, y: -1.9, scale: [12, 4], color: [0.11, 0.1, 0.11], seed: 9.1, speed: 2.2 },
+  { z: -3.5, y: -0.6, scale: [22, 9], color: [0.28, 0.006, 0.028], seed: 1.7, speed: 1 },
+  { z: -1.2, y: -1.6, scale: [16, 6], color: [0.07, 0.01, 0.015], seed: 5.3, speed: 1.6 },
+  { z: 1.8, y: -1.9, scale: [12, 4], color: [0.035, 0.01, 0.016], seed: 9.1, speed: 2.2 },
 ];
 
 /** Layers of drifting fog for depth — dense in the hero, thinning as you scroll. */
@@ -38,7 +38,7 @@ export default function Mist() {
 
   useFrame((state, dt) => {
     const s = sceneState;
-    const target = (1 - smoothstep(0.3, 1.1, s.h)) * 1 + s.outro * 0.6;
+    const target = (1 - smoothstep(0.3, 1.1, s.h)) * 1 + s.outro * 0.3;
     mats.forEach((m, i) => {
       m.uniforms.uTime.value = state.clock.elapsedTime * LAYERS[i].speed;
       m.uniforms.uOpacity.value = THREE.MathUtils.damp(m.uniforms.uOpacity.value, target, 3, dt);

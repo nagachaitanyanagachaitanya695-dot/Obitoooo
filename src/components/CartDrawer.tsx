@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
-import { cartLines, cartStore, money, sendViaInstagram, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
+import { cartLines, cartStore, money, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
 import { getLenis } from "@/lib/lenis";
-import ProductArt from "./sections/ProductArt";
+import ProductBox from "./ProductBox";
 
 export default function CartDrawer() {
   const cart = useCart();
@@ -38,14 +38,12 @@ export default function CartDrawer() {
     };
   }, []);
 
-  const checkout = async () => {
-    const msg = [
+  const orderMessage = () =>
+    [
       `Hi ${site.name}! I'd like to buy:`,
       ...lines.map((l) => `• ${l.product.name} (${l.product.kind}) × ${l.qty} — ${money(l.product.price * l.qty)}`),
       `Total: ${money(total)}`,
     ].join("\n");
-    await sendViaInstagram(msg);
-  };
 
   return (
     <>
@@ -67,11 +65,11 @@ export default function CartDrawer() {
           </button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6" data-lenis-prevent>
-          {lines.length === 0 && <p className="text-bone/50">Your cart is empty. The Armory is waiting.</p>}
+          {lines.length === 0 && <p className="text-bone/50">Your cart is empty. The store is waiting.</p>}
           {lines.map(({ product: p, qty }) => (
             <div key={p.id} className="flex gap-4">
-              <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl">
-                <ProductArt i={p.art} />
+              <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle,#2a0509,#010001_75%)]">
+                <ProductBox p={p} interactive={false} size={34} />
               </div>
               <div className="flex flex-1 flex-col">
                 <div className="font-serif text-2xl italic leading-none">{p.name}</div>
@@ -95,12 +93,19 @@ export default function CartDrawer() {
           </div>
           <button
             disabled={!lines.length}
-            onClick={checkout}
-            className="mt-5 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
+            onClick={() => sendViaWhatsApp(orderMessage())}
+            className="btn-glow mt-5 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
           >
-            Checkout via Instagram ↗
+            Checkout on WhatsApp ↗
           </button>
-          <p className="mt-3 text-center text-xs text-bone/45">Your order is copied. Paste it into the DM and I&apos;ll send payment details.</p>
+          <button
+            disabled={!lines.length}
+            onClick={() => sendViaInstagram(orderMessage())}
+            className="mt-3 w-full rounded-full border border-bone/20 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
+          >
+            Or via Instagram DM ↗
+          </button>
+          <p className="mt-3 text-center text-xs text-bone/45">Your order is sent as a message. I&apos;ll reply with payment details.</p>
         </div>
       </aside>
 

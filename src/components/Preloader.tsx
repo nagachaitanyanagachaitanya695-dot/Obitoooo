@@ -78,10 +78,10 @@ export default function Preloader() {
     <div ref={root} className="fixed inset-0 z-[100]" aria-hidden>
       <div className="pl-top absolute inset-x-0 top-0 h-1/2 bg-ink" />
       <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-ink" />
-      <div className="pl-line absolute inset-x-0 top-1/2 h-px -translate-y-1/2 scale-x-0 bg-blood shadow-[0_0_30px_4px_rgba(255,30,45,0.8)]" />
+      <div className="pl-line absolute inset-x-0 top-1/2 h-px -translate-y-1/2 scale-x-0 bg-blood shadow-[0_0_30px_4px_rgba(255,43,63,0.8)]" />
 
       <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-6">
-        <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,30,45,0.7)]" />
+        <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
         <div className="font-mono text-[10px] tracking-[0.5em] text-bone/50">AWAKENING</div>
         <div className="pl-count font-display text-7xl leading-none text-bone sm:text-8xl">000</div>
       </div>

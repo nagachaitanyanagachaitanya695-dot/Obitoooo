@@ -66,7 +66,7 @@ export default function Ads() {
             <span className="a-line block font-display text-[clamp(3.2rem,8.5vw,8.5rem)] uppercase">Ads that don&apos;t</span>
           </span>
           <span className="block overflow-hidden pb-[0.1em]">
-            <span className="a-line block font-serif text-[clamp(3rem,8vw,8rem)] italic text-blood">feel like ads.</span>
+            <span className="a-line block font-serif text-[clamp(3rem,8vw,8rem)] italic"><span className="text-gradient pr-[0.08em]">feel like ads.</span></span>
           </span>
         </h2>
         <p className="max-w-sm text-bone/65">
@@ -77,7 +77,7 @@ export default function Ads() {
       {/* showreel */}
       <div className="a-reel mt-16 grid items-center gap-5 md:grid-cols-[0.55fr_1.4fr_0.8fr]">
         <Frame label="REEL · 9:16" ratio="aspect-[9/16] mx-auto w-full max-w-[230px] md:max-w-[320px]">
-          <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 50% at 50% 40%, #5a0a14, #050305 70%)" }}>
+          <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 50% at 50% 40%, #5a0a14, #020103 70%)" }}>
             <div className="text-center">
               <div className="font-display text-6xl uppercase leading-[0.85] text-bone" style={{ animation: "zoom-in-out 4s cubic-bezier(.2,.8,.2,1) infinite" }}>
                 New
@@ -103,7 +103,7 @@ export default function Ads() {
         </Frame>
 
         <Frame label="PRODUCT · 1:1" ratio="aspect-square">
-          <div className="absolute inset-0 grid place-items-center [perspective:600px]" style={{ background: "radial-gradient(60% 60% at 50% 55%, #4a0a12, #050305 70%)" }}>
+          <div className="absolute inset-0 grid place-items-center [perspective:600px]" style={{ background: "radial-gradient(60% 60% at 50% 55%, #4a0a12, #020103 70%)" }}>
             <div className="relative h-24 w-24 [transform-style:preserve-3d]" style={{ animation: "cube 6s linear infinite" }}>
               {[
                 "rotateY(0deg)",
@@ -116,7 +116,7 @@ export default function Ads() {
                 <div
                   key={k}
                   className="absolute inset-0 grid place-items-center border border-blood/60 font-display text-sm uppercase text-bone"
-                  style={{ transform: `${r} translateZ(48px)`, background: k % 2 ? "linear-gradient(135deg,#ff1e2d,#7a0710)" : "linear-gradient(135deg,#1a0c10,#3a0710)" }}
+                  style={{ transform: `${r} translateZ(48px)`, background: k % 2 ? "linear-gradient(135deg,#ff2b3f,#7a0710)" : "linear-gradient(135deg,#1a0c10,#3a0710)" }}
                 >
                   {k % 2 ? "" : "BRAND"}
                 </div>

@@ -7,6 +7,8 @@ import Booking from "@/components/sections/Booking";
 import Terminal from "@/components/sections/Terminal";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
+import Band from "@/components/fx/Band";
+import ScrollFX from "@/components/fx/ScrollFX";
 
 export default function Home() {
   return (
@@ -15,13 +17,32 @@ export default function Home() {
         <Hero />
         <Manifesto />
         <Work />
-        <Shop />
-        <Ads />
-        <Booking />
-        <Terminal />
+        <Band />
+        <div data-fx className="overflow-x-clip">
+          <div>
+            <Shop />
+          </div>
+        </div>
+        <div data-fx className="overflow-x-clip">
+          <div>
+            <Ads />
+          </div>
+        </div>
+        <Band reverse />
+        <div data-fx className="overflow-x-clip">
+          <div>
+            <Booking />
+          </div>
+        </div>
+        <div data-fx className="overflow-x-clip">
+          <div>
+            <Terminal />
+          </div>
+        </div>
         <Contact />
       </main>
       <Footer />
+      <ScrollFX />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
+import { openContact } from "@/lib/contact";
 import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
 import Logo from "./Logo";
@@ -14,7 +15,7 @@ const LINKS = [
   { label: "Shop", href: "#shop" },
   { label: "Ads", href: "#ads" },
   { label: "Book", href: "#book" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact us", href: "#contact" },
 ];
 
 export default function Nav() {
@@ -56,14 +57,15 @@ export default function Nav() {
   const go = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
     setOpen(false);
-    scrollToTarget(href);
+    if (href === "#contact") openContact();
+    else scrollToTarget(href);
   };
 
   return (
     <>
       <div
         ref={bar}
-        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-blood shadow-[0_0_12px_rgba(255,30,45,0.9)]"
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-blood shadow-[0_0_12px_rgba(255,43,63,0.9)]"
       />
 
       <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 sm:px-10">

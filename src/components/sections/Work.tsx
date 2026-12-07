@@ -74,7 +74,7 @@ export default function Work() {
               {String(active + 1).padStart(2, "0")} — {p.category}
             </span>
           </div>
-          <h3 className="font-display text-[clamp(3.4rem,8vw,8rem)] uppercase leading-[0.88] [text-shadow:0_0_30px_rgba(5,3,5,0.9)]">
+          <h3 className="font-display text-[clamp(3.4rem,8vw,8rem)] uppercase leading-[0.88] [text-shadow:0_0_30px_rgba(2,1,3,0.9)]">
             {p.title.split(" ").map((w, i) => (
               <span key={`${active}-${i}`} className="block overflow-hidden">
                 <span className="w-swap block">{w}</span>
@@ -82,7 +82,7 @@ export default function Work() {
             ))}
           </h3>
           <div className="overflow-hidden">
-            <p className="w-swap max-w-sm text-bone/70 [text-shadow:0_0_20px_rgba(5,3,5,1)]">{p.desc}</p>
+            <p className="w-swap max-w-sm text-bone/70 [text-shadow:0_0_20px_rgba(2,1,3,1)]">{p.desc}</p>
           </div>
           <div className="overflow-hidden">
             <span className="w-swap inline-block rounded-full border border-bone/20 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/60">

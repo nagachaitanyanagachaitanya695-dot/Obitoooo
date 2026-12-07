@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
 import { site } from "@/content/site";
 import RollText from "../RollText";
+import { channels } from "@/lib/contact";
 
 const LINKS = [
   { label: "Work", href: "#work" },
@@ -54,9 +55,17 @@ export default function Footer() {
           ))}
         </ul>
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <a href={site.instagram} target="_blank" rel="noreferrer" className="text-bone/70 hover:text-blood">
-            <RollText>Instagram ↗</RollText>
-          </a>
+          {channels.map((c) => (
+            <a
+              key={c.id}
+              href={c.href}
+              target={c.external ? "_blank" : undefined}
+              rel={c.external ? "noreferrer" : undefined}
+              className="text-bone/70 hover:text-blood"
+            >
+              <RollText>{`${c.label} ↗`}</RollText>
+            </a>
+          ))}
           <button onClick={() => scrollToTarget(0)} className="uppercase text-bone/70 hover:text-bone">
             <RollText>Back to top ↑</RollText>
           </button>

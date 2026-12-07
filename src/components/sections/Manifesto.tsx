@@ -57,7 +57,7 @@ export default function Manifesto() {
           {manifesto.map((l, i) => (
             <p
               key={i}
-              className={`m-line absolute text-center [text-shadow:0_0_40px_rgba(5,3,5,0.95)] ${
+              className={`m-line absolute text-center [text-shadow:0_0_40px_rgba(2,1,3,0.95)] ${
                 l.big
                   ? "max-w-[min(16ch,74vw)] font-display text-[clamp(3rem,8.6vw,8.6rem)] uppercase leading-[0.92]"
                   : "max-w-[min(26ch,74vw)] text-[clamp(1.7rem,4.2vw,3.6rem)] font-medium leading-[1.12] tracking-tight text-bone/90"

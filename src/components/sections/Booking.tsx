@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { packages, projectTypes, site, timelines } from "@/content/site";
-import { money, sendViaInstagram } from "@/lib/cart";
+import { money, sendViaInstagram, sendViaWhatsApp } from "@/lib/cart";
 import { BOOK_EVENT } from "./Ads";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
@@ -64,9 +64,8 @@ export default function Booking() {
 
   const chosen = packages.find((p) => p.id === pkg)!;
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const msg = [
+  const bookingMessage = () =>
+    [
       `Hi ${site.name}! I'd like to book a project.`,
       `Package: ${chosen.name} (from ${money(chosen.from)})`,
       `Project: ${type}`,
@@ -78,7 +77,10 @@ export default function Booking() {
       .filter(Boolean)
       .join("\n")
       .replace("project.\n", "project.\n\n");
-    await sendViaInstagram(msg);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendViaWhatsApp(bookingMessage());
     setSent(true);
   };
 
@@ -91,7 +93,7 @@ export default function Booking() {
         </span>
         <span className="block overflow-hidden pb-[0.1em]">
           <span className="b-line block font-serif text-[clamp(3rem,8vw,8rem)] italic">
-            3D website<span className="text-blood">.</span>
+            <span className="text-gradient pr-[0.08em]">3D website.</span>
           </span>
         </span>
       </h2>
@@ -142,7 +144,7 @@ export default function Booking() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <input className={field} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
-            <input className={field} placeholder="Instagram @ or email" value={contact} onChange={(e) => setContact(e.target.value)} aria-label="Instagram handle or email" />
+            <input className={field} placeholder="Your Instagram @ or email" value={contact} onChange={(e) => setContact(e.target.value)} aria-label="Your Instagram handle or email" />
           </div>
         </div>
         <div className="flex flex-col gap-4">
@@ -157,15 +159,19 @@ export default function Booking() {
           <button
             type="submit"
             data-cursor="SEND"
-            className="rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink shadow-[0_0_40px_rgba(255,30,45,0.4)] transition-transform hover:scale-[1.02]"
+            className="btn-glow rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink transition-transform hover:scale-[1.02]"
           >
-            {sent ? "Sent — open Instagram again ↗" : `Book ${chosen.name} via Instagram ↗`}
+            {sent ? "Sent — open WhatsApp again ↗" : `Book ${chosen.name} on WhatsApp ↗`}
+          </button>
+          <button
+            type="button"
+            onClick={() => sendViaInstagram(bookingMessage())}
+            className="rounded-full border border-bone/20 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 transition-colors hover:border-blood hover:text-bone"
+          >
+            Or via Instagram DM ↗
           </button>
           <p className="text-center text-xs text-bone/45">
-            {sent
-              ? "Your request is copied. Paste it into the DM and hit send."
-              : `Opens a DM to @${site.handle} with your request copied, ready to paste.`}
-          </p>
+            WhatsApp opens with your request already written. Just hit send.          </p>
         </div>
       </form>
     </section>

@@ -9,9 +9,9 @@ export const SCREEN_H = 1000;
 
 type Ctx = CanvasRenderingContext2D;
 
-const INK = "#050305";
+const INK = "#020103";
 const BONE = "#efe9e4";
-const BLOOD = "#ff1e2d";
+const BLOOD = "#ff2b3f";
 const ASH = "#8b8187";
 
 function fontFamily(varName: string, fallback: string) {
@@ -75,7 +75,7 @@ function voidPortal(c: Ctx, display: string, mono: string) {
   g.addColorStop(0.18, "#000");
   g.addColorStop(0.2, "#ff3a30");
   g.addColorStop(0.45, "#7a0710");
-  g.addColorStop(1, "rgba(5,3,5,0)");
+  g.addColorStop(1, "rgba(2,1,3,0)");
   c.fillStyle = g;
   c.fillRect(0, 0, SCREEN_W, SCREEN_H);
   // spiral arms
@@ -183,7 +183,7 @@ function nightfall(c: Ctx, display: string, mono: string) {
   c.font = `500 16px ${mono}`;
   ["Overview", "Revenue", "Users", "Funnels", "Settings"].forEach((t, i) => {
     if (i === 0) {
-      c.fillStyle = "rgba(255,30,45,0.14)";
+      c.fillStyle = "rgba(255,43,63,0.14)";
       roundRect(c, 20, 165, 220, 44, 10);
       c.fill();
     }
@@ -229,8 +229,8 @@ function nightfall(c: Ctx, display: string, mono: string) {
     pts.push([x, y]);
   }
   const grad = c.createLinearGradient(0, 400, 0, 920);
-  grad.addColorStop(0, "rgba(255,30,45,0.35)");
-  grad.addColorStop(1, "rgba(255,30,45,0)");
+  grad.addColorStop(0, "rgba(255,43,63,0.35)");
+  grad.addColorStop(1, "rgba(255,43,63,0)");
   c.beginPath();
   pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.lineTo(1100, 930);

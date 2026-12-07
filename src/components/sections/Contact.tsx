@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { site } from "@/content/site";
+import { channels, openContact } from "@/lib/contact";
+import ChannelIcon from "../ChannelIcon";
 import Magnetic from "../Magnetic";
-import RollText from "../RollText";
 import Chapter from "./Chapter";
 
 const LINES = ["Your website called.", "It's tired of being", "forgettable."];
+
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
@@ -17,7 +18,8 @@ export default function Contact() {
       const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 55%" } });
       tl.from(".c-line", { yPercent: 115, duration: 1.4, ease: "expo.out", stagger: 0.1 })
         .from(".c-btn", { scale: 0, rotate: -90, duration: 1.2, ease: "back.out(1.6)" }, "-=0.9")
-        .from(".c-meta", { y: 30, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08 }, "-=0.8");
+        .from(".c-meta", { y: 30, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08 }, "-=0.8")
+        .from(".c-card", { y: 90, rotateX: -50, opacity: 0, duration: 1.3, ease: "expo.out", stagger: 0.09 }, "-=0.9");
     }, root);
     return () => ctx.revert();
   }, []);
@@ -32,46 +34,54 @@ export default function Contact() {
         <Chapter n={7} name="Contact" />
       </div>
 
-      <h2 className="font-display text-[clamp(2.6rem,9vw,9.5rem)] uppercase leading-[0.88] [text-shadow:0_0_40px_rgba(5,3,5,0.9)]">
+      <h2 className="font-display text-[clamp(2.6rem,9vw,9.5rem)] uppercase leading-[0.88] [text-shadow:0_0_40px_rgba(2,1,3,0.9)]">
         {LINES.map((l, i) => (
           <span key={l} className="block overflow-hidden">
-            <span className={`c-line block ${i === 2 ? "text-blood" : ""}`}>{l}</span>
+            <span className={`c-line block ${i === 2 ? "text-gradient" : ""}`}>{l}</span>
           </span>
         ))}
       </h2>
 
       <p className="c-meta mx-auto mt-8 max-w-md text-bone/70">
-        Tell me what you&apos;re building. I reply to every DM, usually within a day, with honest thoughts
-        on scope, timeline and price.
+        Tell me what you&apos;re building. Tap the orb, pick WhatsApp, Instagram or email. I reply to every message, usually within a day, with honest
+        thoughts on scope, timeline and price.
       </p>
 
       <div className="mt-12">
         <Magnetic strength={0.45}>
-          <a
-            href={site.instagramDM}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor="DM"
-            className="c-btn grid h-40 w-40 place-items-center rounded-full bg-blood font-display text-2xl uppercase leading-tight text-ink shadow-[0_0_80px_rgba(255,30,45,0.45)] transition-shadow hover:shadow-[0_0_120px_rgba(255,30,45,0.8)] sm:h-48 sm:w-48"
+          <button
+            onClick={openContact}
+            data-cursor="TALK"
+            className="c-btn btn-orb relative grid h-40 w-40 place-items-center rounded-full font-display text-2xl uppercase leading-tight text-ink sm:h-48 sm:w-48"
           >
             <span>
-              Summon
+              Contact
               <br />
-              me ↗
+              us ↗
             </span>
-          </a>
+          </button>
         </Magnetic>
       </div>
 
-      <div className="mt-14 flex flex-col items-center gap-3 font-mono text-sm uppercase tracking-[0.2em] sm:flex-row sm:gap-10">
-        <a href={site.instagram} target="_blank" rel="noreferrer" className="c-meta text-bone/80 hover:text-blood">
-          <RollText>{`Instagram — @${site.handle}`}</RollText>
-        </a>
-        {site.email && (
-          <a href={`mailto:${site.email}`} className="c-meta text-bone/80 hover:text-blood">
-            <RollText>{site.email}</RollText>
+      <div className="mt-14 flex items-start justify-center gap-6 [perspective:900px] sm:gap-10">
+        {channels.map((c) => (
+          <a
+            key={c.id}
+            href={c.href}
+            target={c.external ? "_blank" : undefined}
+            rel={c.external ? "noreferrer" : undefined}
+            data-cursor="OPEN"
+            aria-label={c.label}
+            className="c-card group flex flex-col items-center gap-3"
+          >
+            <span className="relative grid h-16 w-16 place-items-center rounded-2xl border border-blood/40 bg-ink-2/80 text-blood shadow-[0_0_30px_-5px_rgba(255,43,63,0.5)] backdrop-blur-md transition-all duration-700 group-hover:-translate-y-2 group-hover:rotate-y-[360deg] group-hover:bg-blood group-hover:text-ink sm:h-20 sm:w-20">
+              <ChannelIcon id={c.id} className="h-7 w-7 sm:h-9 sm:w-9" />
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-bone/60 transition-colors group-hover:text-bone">
+              {c.label}
+            </span>
           </a>
-        )}
+        ))}
       </div>
     </section>
   );

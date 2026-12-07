@@ -8,6 +8,7 @@ import Cursor from "@/components/Cursor";
 import Experience from "@/components/three/Experience";
 import Nav from "@/components/Nav";
 import CartDrawer from "@/components/CartDrawer";
+import ContactSheet from "@/components/ContactSheet";
 import { site } from "@/content/site";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -22,7 +23,7 @@ const notoJp = Noto_Serif_JP({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} — Cinematic 3D Websites, Templates & Ads`,
+  title: `${site.name} — Cinematic 3D Websites, Ads & Store`,
   description: site.tagline,
   keywords: ["developer", "web developer", "3D website", "WebGL", "Next.js", "freelance", "obito.dev"],
   openGraph: {
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050305",
+  themeColor: "#020103",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         <div className="relative z-10">{children}</div>
         <CartDrawer />
+        <ContactSheet />
       </body>
     </html>
   );

@@ -52,7 +52,7 @@ export const eyeFragment = /* glsl */ `
     col += vec3(0.32, 0.01, 0.03) * fres;
 
     // --- iris base: hot core -> deep crimson edge, with fibres
-    vec3 irisCol = mix(vec3(2.3, 0.07, 0.05), vec3(0.4, 0.0, 0.012), smoothstep(0.05, 1.0, r));
+    vec3 irisCol = mix(vec3(2.9, 0.1, 0.06), vec3(0.4, 0.0, 0.012), smoothstep(0.05, 1.0, r));
     float fib = 0.8 + 0.2 * sin(phi * 70.0 + sin(phi * 9.0 + uTime * 0.3) * 3.0);
     irisCol *= mix(1.0, fib, smoothstep(0.25, 0.9, r));
     irisCol *= uGlow;
@@ -132,7 +132,7 @@ export const vortexFragment = /* glsl */ `
     float bands = pow(smoothstep(0.2, 1.0, s1), 2.0) + 0.5 * pow(smoothstep(0.5, 1.0, s2), 3.0);
     float hole = smoothstep(0.08, 0.6, r);
     float fade = 1.0 - smoothstep(1.2, 4.6, r);
-    vec3 c = mix(vec3(0.3, 0.0, 0.015), vec3(1.1, 0.03, 0.03), smoothstep(0.6, 1.4, bands));
+    vec3 c = mix(vec3(0.16, 0.0, 0.008), vec3(1.7, 0.16, 0.06), smoothstep(0.6, 1.4, bands));
     gl_FragColor = vec4(c * bands * hole * fade * uIntensity, 1.0);
   }
 `;
@@ -160,7 +160,7 @@ export const particlesVertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * aScale * uPixelRatio / -mv.z;
     float heat = 1.0 - smoothstep(1.2, 7.0, aRadius);
-    vColor = mix(vec3(0.35, 0.01, 0.03), vec3(2.0, 0.5, 0.35), heat * heat);
+    vColor = mix(vec3(0.28, 0.008, 0.025), vec3(2.8, 0.75, 0.3), heat * heat);
     vColor = mix(vColor, vec3(1.4), step(0.985, aRand) * 0.8);
     vAlpha = 0.35 + 0.65 * aRand;
   }

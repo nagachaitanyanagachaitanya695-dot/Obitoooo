@@ -47,13 +47,13 @@ export default function Hero() {
       {/* the cut: a red line slices diagonally across the hero */}
       <div className="slash-svg pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden>
         <div className="absolute left-[-10%] top-[70%] w-[130%]" style={{ transform: "rotate(-17deg)", transformOrigin: "0 50%" }}>
-          <div className="slash-line h-[3px] w-full origin-left scale-x-0 bg-blood shadow-[0_0_18px_4px_rgba(255,30,45,0.8)]" />
+          <div className="slash-line h-[3px] w-full origin-left scale-x-0 bg-blood shadow-[0_0_18px_4px_rgba(255,43,63,0.8)]" />
         </div>
       </div>
 
       <div className="h-top absolute inset-x-0 top-0 px-5 pt-24 sm:px-10 sm:pt-28">
         <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/60 sm:text-xs">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff1e2d]" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff2b3f]" />
           <span className="hidden sm:inline">status:</span>
           <span className="h-type inline-block whitespace-nowrap text-bone">
             <span className="text-blood">404</span> — boring websites not found
@@ -66,7 +66,7 @@ export default function Hero() {
           </span>
           <span className="block overflow-hidden pb-[0.1em]">
             <span className="h-line block font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
-              the <span className="text-blood">noise.</span>
+              the <span className="text-gradient pr-[0.08em]">noise.</span>
             </span>
           </span>
         </h1>
@@ -75,7 +75,7 @@ export default function Hero() {
       <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 md:flex-row md:items-end md:justify-between">
         <div className="max-w-md">
           <p className="h-fade text-base leading-relaxed text-bone/70 sm:text-lg">
-            Cinematic 3D websites, ready-made templates and ads that stop the scroll — designed &amp; built by {site.name}.
+            Cinematic 3D websites, ads that stop the scroll and a store full of drops — designed &amp; built by {site.name}.
           </p>
           <div className="h-fade mt-6 flex flex-wrap items-center gap-3">
             <Magnetic strength={0.3}>
@@ -85,7 +85,7 @@ export default function Hero() {
                   e.preventDefault();
                   scrollToTarget("#book");
                 }}
-                className="inline-block rounded-full bg-blood px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,30,45,0.45)]"
+                className="inline-block rounded-full bg-blood px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,43,63,0.45)]"
               >
                 Book a 3D site →
               </a>
@@ -105,7 +105,7 @@ export default function Hero() {
 
         <div className="hidden gap-3 md:flex">
           {[
-            { k: "Shop", v: "Templates", d: "3D heroes, kits & full sites", href: "#shop" },
+            { k: "Store", v: "New drops", d: "Order straight on WhatsApp", href: "#shop" },
             { k: "Ads", v: "Cinematic", d: "Reels, product & launch ads", href: "#ads" },
             { k: "Build", v: "Custom 3D", d: "Websites made to order", href: "#book" },
           ].map((c) => (

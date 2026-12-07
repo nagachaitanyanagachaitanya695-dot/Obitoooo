@@ -5,7 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { products } from "@/content/site";
 import { cartStore, money, toast, useCart } from "@/lib/cart";
 import Chapter from "./Chapter";
-import ProductArt from "./ProductArt";
+import ProductBox from "../ProductBox";
 import Tilt from "../Tilt";
 
 export default function Shop() {
@@ -42,17 +42,17 @@ export default function Shop() {
           <Chapter n={3} name="Shop" className="mb-8" />
           <h2 className="leading-[0.88]">
             <span className="block overflow-hidden">
-              <span className="s-line block font-display text-[clamp(3.4rem,9vw,9rem)] uppercase">The Armory</span>
+              <span className="s-line block font-display text-[clamp(3.4rem,9vw,9rem)] uppercase">The Store</span>
             </span>
             <span className="block overflow-hidden pb-[0.1em]">
               <span className="s-line block font-serif text-[clamp(2.2rem,5vw,5rem)] italic text-bone/85">
-                templates, kits &amp; <span className="text-blood">3D heroes</span>
+                fresh drops, <span className="text-gradient pr-[0.08em]">made to stand out</span>
               </span>
             </span>
           </h2>
         </div>
         <p className="max-w-sm text-bone/65">
-          Ready-made, production-grade code from the same toolkit behind this site. Buy once, own it, ship it this week.
+          Spin every piece in 3D, drag it, flick it. Add what you like to the cart and order straight on WhatsApp.
         </p>
       </div>
 
@@ -62,25 +62,21 @@ export default function Shop() {
           return (
             <div key={p.id} className="s-card">
               <Tilt className="glass overflow-hidden rounded-3xl">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-t-3xl">
-                  <ProductArt i={p.art} />
+                <div
+                  className="relative aspect-[4/3] overflow-hidden rounded-t-3xl"
+                  style={{ background: `radial-gradient(70% 70% at 50% 45%, hsl(${p.hue} 90% 14% / 0.9), #010001 75%)` }}
+                >
+                  <ProductBox p={p} />
                   {p.badge && (
-                    <span className="absolute left-4 top-4 rounded-full bg-bone px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ink">
+                    <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-bone px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ink">
                       {p.badge}
                     </span>
                   )}
-                  <span className="glass absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{money(p.price)}</span>
+                  <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{money(p.price)}</span>
                 </div>
                 <div className="p-6 [transform:translateZ(30px)]">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
                   <h3 className="mt-2 font-serif text-4xl italic leading-none">{p.name}</h3>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {p.tags.map((t) => (
-                      <span key={t} className="rounded-full border border-bone/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-bone/60">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
                   <div className="mt-6 flex items-center gap-3">
                     <button
                       onClick={() => add(p.id, p.name)}

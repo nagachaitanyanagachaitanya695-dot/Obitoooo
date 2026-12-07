@@ -7,10 +7,10 @@
     </radialGradient>
   </defs>
   <circle cx="50" cy="50" r="47" fill="url(#g)"/>
-  <circle cx="50" cy="50" r="47" fill="none" stroke="#050305" stroke-width="4"/>
-  <circle cx="50" cy="50" r="31" fill="none" stroke="#050305" stroke-width="5" stroke-dasharray="13 3.23"/>
-  <circle cx="50" cy="50" r="40" fill="none" stroke="#050305" stroke-width="2" stroke-dasharray="1.5 5.48" opacity="0.85"/>
-  <circle cx="50" cy="50" r="20" fill="none" stroke="#050305" stroke-width="1.5"/>
-  <circle cx="50" cy="50" r="10" fill="#050305"/>
+  <circle cx="50" cy="50" r="47" fill="none" stroke="#020103" stroke-width="4"/>
+  <circle cx="50" cy="50" r="31" fill="none" stroke="#020103" stroke-width="5" stroke-dasharray="13 3.23"/>
+  <circle cx="50" cy="50" r="40" fill="none" stroke="#020103" stroke-width="2" stroke-dasharray="1.5 5.48" opacity="0.85"/>
+  <circle cx="50" cy="50" r="20" fill="none" stroke="#020103" stroke-width="1.5"/>
+  <circle cx="50" cy="50" r="10" fill="#020103"/>
   <circle cx="44" cy="40" r="3.2" fill="#fff" opacity="0.85"/>
 </svg>
