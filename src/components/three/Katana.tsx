@@ -331,8 +331,10 @@ export default function Katana() {
       const cyc = (t * 0.28) % 1;
       const k = smoothstep(0, 0.35, cyc) * (1 - smoothstep(0.35, 0.5, cyc));
       glint.current.position.set(0.3, -0.3 + smoothstep(0, 0.5, cyc) * (L + 0.8), 0.6);
-      glint.current.intensity = 6 * k * e;
+      glint.current.intensity = (6 * k + s.pulse * 14) * e;
     }
+    // the edge flares on every click
+    parts.bladeMat.emissiveIntensity = 2.8 + s.pulse * 5;
   });
 
   return (

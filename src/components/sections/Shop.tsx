@@ -7,6 +7,7 @@ import { cartStore, money, toast, useCart } from "@/lib/cart";
 import Chapter from "./Chapter";
 import ProductBox from "../ProductBox";
 import Tilt from "../Tilt";
+import Magnetic from "../Magnetic";
 
 export default function Shop() {
   const root = useRef<HTMLElement>(null);
@@ -78,13 +79,15 @@ export default function Shop() {
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
                   <h3 className="mt-2 font-serif text-4xl italic leading-none">{p.name}</h3>
                   <div className="mt-6 flex items-center gap-3">
-                    <button
-                      onClick={() => add(p.id, p.name)}
-                      data-cursor="ADD"
-                      className="flex-1 rounded-full bg-bone py-3 font-mono text-xs uppercase tracking-[0.18em] text-ink transition-colors hover:bg-blood"
-                    >
-                      {inCart ? `Add another (${inCart})` : "Add to cart"}
-                    </button>
+                    <Magnetic strength={0.2} className="flex-1">
+                      <button
+                        onClick={() => add(p.id, p.name)}
+                        data-cursor="ADD"
+                        className="w-full rounded-full bg-bone py-3 font-mono text-xs uppercase tracking-[0.18em] text-ink transition-colors hover:bg-blood"
+                      >
+                        {inCart ? `Add another (${inCart})` : "Add to cart"}
+                      </button>
+                    </Magnetic>
                     {inCart > 0 && (
                       <button
                         onClick={() => cartStore.setOpen(true)}
