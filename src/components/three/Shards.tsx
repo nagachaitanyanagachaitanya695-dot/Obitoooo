@@ -127,7 +127,7 @@ export default function Shards() {
     const glowGeo = new THREE.OctahedronGeometry(1, 0);
     glowGeo.scale(0.7, 1.8, 0.7);
     const solidMat = new THREE.MeshPhysicalMaterial({
-      color: "#16070a",
+      color: "#2a0c12",
       metalness: 0.85,
       roughness: 0.14,
       clearcoat: 1,
@@ -146,9 +146,9 @@ export default function Shards() {
     const c = new THREE.Color();
     for (let i = 0; i < near.length; i++) {
       const k = i % 5;
-      if (k === 4) c.setRGB(1.8, 0.8, 0.5);
-      else if (k % 2) c.setRGB(1.8, 0.35, 0.08);
-      else c.setRGB(2.0, 0.06, 0.1);
+      if (k === 4) c.setRGB(3.2, 1.5, 0.9);
+      else if (k % 2) c.setRGB(3.4, 0.55, 0.15);
+      else c.setRGB(3.6, 0.14, 0.22);
       m.setColorAt(i, c);
     }
     m.instanceColor!.needsUpdate = true;

@@ -2,13 +2,13 @@
 
 @theme {
   --color-ink: #000000;
-  --color-ink-2: #060103;
+  --color-ink-2: #000000;
   --color-bone: #f6f1ec;
-  --color-ash: #8a7f85;
-  --color-blood: #ff2b3f;
-  --color-crimson: #b80c1f;
-  --color-ember: #ff7a2f;
-  --color-rose: #ff4d7d;
+  --color-ash: #b9aeb4;
+  --color-blood: #ff4a5a;
+  --color-crimson: #e0152b;
+  --color-ember: #ff9a45;
+  --color-rose: #ff6b95;
 
   --font-display: var(--font-anton);
   --font-sans: var(--font-geist-sans);

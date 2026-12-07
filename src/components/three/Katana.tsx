@@ -200,7 +200,7 @@ function useStudioEnvironment() {
   const scene = useThree((s) => s.scene);
   useEffect(() => {
     const env = new THREE.Scene();
-    env.background = new THREE.Color("#030203");
+    env.background = new THREE.Color("#000000");
     const panel = (w: number, h: number, color: THREE.Color, p: [number, number, number], lookAt = true) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
       m.position.set(...p);
@@ -349,8 +349,8 @@ export default function Katana() {
       </group>
       <ambientLight intensity={0.05} />
       <directionalLight position={[-3, 4, 5]} intensity={1.2} color="#ffe9e6" />
-      <directionalLight position={[4, -1, -3]} intensity={3.4} color="#ff2b3f" />
-      <pointLight position={[-2.5, -1.5, 2]} intensity={6} distance={7} color="#ff7a2f" />
+      <directionalLight position={[4, -1, -3]} intensity={5} color="#ff4a5a" />
+      <pointLight position={[-2.5, -1.5, 2]} intensity={8} distance={7} color="#ff9a45" />
     </group>
   );
 }

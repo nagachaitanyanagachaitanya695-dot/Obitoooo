@@ -66,11 +66,11 @@ export default function Eye() {
     // ---------- shader state
     u.uTime.value = t;
     u.uReveal.value = damp(u.uReveal.value, appState.ready ? 1 : 0, 1.8, dt);
-    spin.current += dt * (0.5 + s.suck * 7 + Math.min(Math.abs(s.vel) / 1500, 3));
+    spin.current += dt * (0.5 + s.suck * 7 + Math.min(Math.abs(s.vel) / 1500, 3) + s.pulse * 12);
     u.uSpin.value = spin.current;
     const morphTarget = (s.h > 0.4 && s.h < 1.15) || s.outro > 0.5 ? 1 : 0;
     u.uMorph.value = damp(u.uMorph.value, morphTarget, 3.5, dt);
-    const glowTarget = s.h < 1 ? 1 : lerp(0.75, 0.4, s.outro);
+    const glowTarget = (s.h < 1 ? 1 : lerp(0.75, 0.4, s.outro)) + s.pulse * 0.5;
     u.uGlow.value = damp(u.uGlow.value, glowTarget, 3, dt);
     auraMat.uniforms.uOpacity.value = u.uReveal.value * u.uGlow.value * (0.75 + Math.sin(t * 1.6) * 0.08);
 

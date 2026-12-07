@@ -9,6 +9,7 @@ export const sceneState = {
   work: 0, // 0..1 progress through the Work flythrough
   workRaw: -1, // unclamped work progress (negative = not reached yet)
   workVis: 0, // 0..1 visibility of the 3D gallery
+  pulse: 0, // 0..1 energy from the last click/tap, decays quickly
 };
 
 export const smoothstep = (a: number, b: number, x: number) => {

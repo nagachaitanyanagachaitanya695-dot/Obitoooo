@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
-import { BlendFunction, ChromaticAberrationEffect } from "postprocessing";
+import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
 import { appState, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
@@ -20,8 +20,14 @@ const damp = THREE.MathUtils.damp;
 function ScrollSampler() {
   const frames = useRef(0);
   const els = useRef<{ contact: HTMLElement | null; work: HTMLElement | null }>({ contact: null, work: null });
+  useEffect(() => {
+    const on = () => (sceneState.pulse = 1);
+    window.addEventListener("pointerdown", on);
+    return () => window.removeEventListener("pointerdown", on);
+  }, []);
   useFrame((_, dt) => {
     const s = sceneState;
+    s.pulse *= Math.exp(-2.6 * Math.min(dt, 0.05));
     const y = window.scrollY;
     const vh = window.innerHeight;
     const max = Math.max(1, document.documentElement.scrollHeight - vh);
@@ -82,14 +88,13 @@ function Effects() {
   });
   return (
     <EffectComposer multisampling={4}>
-      <Bloom mipmapBlur intensity={1.5} luminanceThreshold={0.42} luminanceSmoothing={0.25} radius={0.82} />
+      <Bloom mipmapBlur intensity={1.9} luminanceThreshold={0.38} luminanceSmoothing={0.25} radius={0.82} />
       <ChromaticAberration
         ref={ca}
         offset={offset.current}
         radialModulation={false}
         modulationOffset={0}
       />
-      <Noise opacity={0.035} blendFunction={BlendFunction.SCREEN} />
       <Vignette darkness={1} offset={0.16} />
     </EffectComposer>
   );

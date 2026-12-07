@@ -42,6 +42,28 @@ export default function Hero() {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    const h = root.current?.querySelector<HTMLElement>("h1");
+    if (!h || window.matchMedia("(pointer: coarse)").matches) return;
+    const rx = gsap.quickTo(h, "rotationX", { duration: 0.9, ease: "power3.out" });
+    const ry = gsap.quickTo(h, "rotationY", { duration: 0.9, ease: "power3.out" });
+    const move = (e: PointerEvent) => {
+      if (window.scrollY > window.innerHeight * 0.6) return;
+      rx((0.5 - e.clientY / window.innerHeight) * 16);
+      ry((e.clientX / window.innerWidth - 0.5) * 22);
+    };
+    const leave = () => {
+      rx(0);
+      ry(0);
+    };
+    window.addEventListener("pointermove", move);
+    document.documentElement.addEventListener("pointerleave", leave);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   return (
     <section ref={root} id="top" className="relative h-[100svh] min-h-[640px] w-full overflow-hidden [perspective:1200px]">
       {/* the cut: a red line slices diagonally across the hero */}
