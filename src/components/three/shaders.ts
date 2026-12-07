@@ -214,3 +214,59 @@ export const screenFragment = /* glsl */ `
     gl_FragColor = vec4(c, uOpacity);
   }
 `;
+
+/* Katana slash trail: an arc that streaks in behind the blade */
+export const slashVertex = /* glsl */ `
+  varying vec2 vPos;
+  void main() {
+    vPos = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const slashFragment = /* glsl */ `
+  uniform float uProgress;
+  uniform float uOpacity;
+  varying vec2 vPos;
+  #define PI 3.14159265
+  void main() {
+    float ang = mod(atan(vPos.y, vPos.x), 2.0 * PI) / (1.15 * PI); // 0..1 along the arc
+    float r = (length(vPos) - 2.2) / 1.7;                        // 0 inner .. 1 outer
+    float head = 1.0 - uProgress;                                  // the swing runs clockwise
+    float d = ang - head;
+    float trail = smoothstep(0.0, 0.02, d) * (1.0 - smoothstep(0.0, 0.5, d));
+    float core = pow(smoothstep(0.0, 1.0, r), 6.0);
+    float soft = smoothstep(0.0, 1.0, r) * 0.35;
+    float a = trail * (core * 0.9 + soft * 0.6) * uOpacity;
+    vec3 c = mix(vec3(1.0, 0.03, 0.05), vec3(1.5, 0.7, 0.65), core * trail);
+    gl_FragColor = vec4(c * a, 1.0);
+  }
+`;
+
+/* Drifting cinematic mist (fbm noise) */
+export const mistFragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform vec3 uColor;
+  uniform float uSeed;
+  varying vec2 vUv;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+  }
+  float fbm(vec2 p) {
+    float v = 0.0, a = 0.5;
+    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+    return v;
+  }
+  void main() {
+    vec2 p = vUv * vec2(3.0, 1.6) + uSeed;
+    float n = fbm(p + vec2(uTime * 0.035, uTime * 0.01));
+    n = fbm(p + n * 1.4 - vec2(uTime * 0.02, 0.0));
+    float m = smoothstep(0.35, 0.85, n);
+    float edge = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.55, vUv.y) * smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+    gl_FragColor = vec4(uColor * m * edge * uOpacity, 1.0);
+  }
+`;

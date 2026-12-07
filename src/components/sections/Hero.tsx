@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { scrollToTarget } from "@/lib/lenis";
 import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
-
-const WORD = "OBITO";
+import Magnetic from "../Magnetic";
+import EyeMark from "../EyeMark";
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -13,72 +14,124 @@ export default function Hero() {
   useEffect(() => {
     const el = root.current!;
     const ctx = gsap.context(() => {
-      gsap.set(".h-char", { yPercent: 115 });
-      gsap.set(".h-fade", { opacity: 0, y: 20 });
-      gsap.set(".h-type", { width: 0 });
+      gsap.set(".h-line", { yPercent: 115 });
+      gsap.set(".h-fade", { opacity: 0, y: 24 });
+      gsap.set(".h-card", { opacity: 0, y: 40, rotateX: -18 });
+      gsap.set(".h-type", { clipPath: "inset(0 100% 0 0)" });
 
       const play = () => {
         gsap
-          .timeline({ delay: 0.35 })
-          .to(".h-char", { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.07 })
+          .timeline({ delay: 0.5 })
+          .to(".h-line", { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.09 })
           .to(".h-fade", { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: 0.08 }, "-=1.0")
-          .to(".h-type", { width: "auto", duration: 1.2, ease: "steps(38)" }, "-=0.6");
+          .to(".h-card", { opacity: 1, y: 0, rotateX: 0, duration: 1.3, ease: "expo.out", stagger: 0.12 }, "-=0.9")
+          .to(".h-type", { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "steps(32)" }, "-=0.8");
       };
       if (appState.ready) play();
       else window.addEventListener(READY_EVENT, play, { once: true });
 
-      // Everything dissolves as the vortex pulls you in
-      gsap.to(".h-word", {
-        yPercent: -35,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "65% top", scrub: true },
+      // The katana slashes on scroll: a red cut draws across, and the hero splits along it
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
       });
-      gsap.to(".h-top", {
-        y: -80,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "50% top", scrub: true },
-      });
+      tl.to(".slash-line", { scaleX: 1, duration: 0.22, ease: "power2.in" }, 0.08)
+        .to(".h-top", { x: -60, y: -90, rotate: -2, opacity: 0, duration: 0.45, ease: "power2.in" }, 0.3)
+        .to(".h-bottom", { x: 60, y: 90, rotate: 2, opacity: 0, duration: 0.45, ease: "power2.in" }, 0.3)
+        .to(".slash-svg", { opacity: 0, duration: 0.2 }, 0.6);
     }, el);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={root} id="top" className="relative h-[100svh] min-h-[620px] w-full overflow-hidden">
-      {/* status line */}
-      <div className="h-top absolute inset-x-0 top-24 px-5 font-mono text-[11px] uppercase tracking-[0.22em] sm:top-28 sm:px-10 sm:text-xs">
-        <div className="h-fade flex items-center gap-2 text-bone/60">
+    <section ref={root} id="top" className="relative h-[100svh] min-h-[640px] w-full overflow-hidden [perspective:1200px]">
+      {/* the cut: a red line slices diagonally across the hero */}
+      <div className="slash-svg pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden>
+        <div className="absolute left-[-10%] top-[70%] w-[130%]" style={{ transform: "rotate(-17deg)", transformOrigin: "0 50%" }}>
+          <div className="slash-line h-[3px] w-full origin-left scale-x-0 bg-blood shadow-[0_0_18px_4px_rgba(255,30,45,0.8)]" />
+        </div>
+      </div>
+
+      <div className="h-top absolute inset-x-0 top-0 px-5 pt-24 sm:px-10 sm:pt-28">
+        <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/60 sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff1e2d]" />
-          status:
-          <span className="h-type inline-block overflow-hidden whitespace-nowrap align-bottom text-bone">
+          <span className="hidden sm:inline">status:</span>
+          <span className="h-type inline-block whitespace-nowrap text-bone">
             <span className="text-blood">404</span> — boring websites not found
           </span>
         </div>
-      </div>
 
-      {/* vertical side text */}
-      <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
-        覚醒
-      </div>
-
-      {/* wordmark */}
-      <div className="absolute inset-x-0 bottom-0 px-3 pb-3 sm:px-6 sm:pb-5">
-        <div className="h-fade flex items-end justify-between px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.25em] text-bone/50 sm:text-[11px]">
-          <span>{site.role}</span>
-          <span className="hidden sm:inline">( Scroll )</span>
-          <span>@{site.handle}</span>
-        </div>
-        <h1 className="h-word flex justify-between whitespace-nowrap font-display text-[22.5vw] uppercase leading-[0.86] text-bone" aria-label="Obito.dev — freelance developer">
-          {WORD.split("").map((c, i) => (
-            <span key={i} className="inline-block overflow-hidden">
-              <span className="h-char inline-block">{c}</span>
+        <h1 className="mt-10 sm:mt-[11vh]" aria-label="Cut through the noise.">
+          <span className="block overflow-hidden">
+            <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88]">Cut through</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.1em]">
+            <span className="h-line block font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
+              the <span className="text-blood">noise.</span>
             </span>
-          ))}
-          <span className="inline-block overflow-hidden">
-            <span className="h-char text-outline-blood inline-block">.DEV</span>
           </span>
         </h1>
+      </div>
+
+      <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-md">
+          <p className="h-fade text-base leading-relaxed text-bone/70 sm:text-lg">
+            Cinematic 3D websites, ready-made templates and ads that stop the scroll — designed &amp; built by {site.name}.
+          </p>
+          <div className="h-fade mt-6 flex flex-wrap items-center gap-3">
+            <Magnetic strength={0.3}>
+              <a
+                href="#book"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToTarget("#book");
+                }}
+                className="inline-block rounded-full bg-blood px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,30,45,0.45)]"
+              >
+                Book a 3D site →
+              </a>
+            </Magnetic>
+            <a
+              href="#shop"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTarget("#shop");
+              }}
+              className="rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
+            >
+              Visit the shop
+            </a>
+          </div>
+        </div>
+
+        <div className="hidden gap-3 md:flex">
+          {[
+            { k: "Shop", v: "Templates", d: "3D heroes, kits & full sites", href: "#shop" },
+            { k: "Ads", v: "Cinematic", d: "Reels, product & launch ads", href: "#ads" },
+            { k: "Build", v: "Custom 3D", d: "Websites made to order", href: "#book" },
+          ].map((c) => (
+            <a
+              key={c.k}
+              href={c.href}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTarget(c.href);
+              }}
+              data-cursor="GO"
+              className="h-card glass group w-44 rounded-2xl p-4 transition-transform duration-500 hover:-translate-y-2"
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ash">
+                {c.k}
+                <EyeMark className="h-4 w-4 opacity-70 transition-transform duration-700 group-hover:rotate-180" />
+              </div>
+              <div className="mt-6 font-serif text-3xl italic leading-none text-bone">{c.v}</div>
+              <div className="mt-2 text-xs leading-snug text-bone/55">{c.d}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
+        一閃
       </div>
     </section>
   );

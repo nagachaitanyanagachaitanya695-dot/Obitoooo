@@ -7,11 +7,13 @@ import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
 import Logo from "./Logo";
 import RollText from "./RollText";
+import { cartStore, useCart } from "@/lib/cart";
 
 const LINKS = [
-  { label: "Manifesto", href: "#manifesto" },
   { label: "Work", href: "#work" },
-  { label: "Services", href: "#services" },
+  { label: "Shop", href: "#shop" },
+  { label: "Ads", href: "#ads" },
+  { label: "Book", href: "#book" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -19,6 +21,8 @@ export default function Nav() {
   const header = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const cart = useCart();
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
 
   useEffect(() => {
     const h = header.current!;
@@ -86,23 +90,32 @@ export default function Nav() {
             ))}
           </ul>
 
-          <a
-            href="#contact"
-            onClick={(e) => go(e, "#contact")}
-            className="hidden rounded-full border border-bone/20 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-blood hover:bg-blood hover:text-ink md:inline-block"
-          >
-            <RollText>Summon me</RollText>
-          </a>
-
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => cartStore.setOpen(true)}
+              className="relative flex h-11 items-center gap-2 rounded-full border border-bone/20 px-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
+              aria-label={`Open cart (${count} items)`}
+            >
+              Cart
+              <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] ${count ? "bg-blood text-ink" : "bg-bone/10 text-bone/60"}`}>{count}</span>
+            </button>
+            <a
+              href="#book"
+              onClick={(e) => go(e, "#book")}
+              className="hidden rounded-full bg-bone px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] text-ink transition-colors hover:bg-blood md:inline-block"
+            >
+              <RollText>Book a site</RollText>
+            </a>
           <button
-            onClick={() => setOpen((v) => !v)}
-            className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/20 md:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={open}
-          >
-            <span className={`block h-px w-5 bg-bone transition-transform duration-500 ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
-            <span className={`block h-px w-5 bg-bone transition-transform duration-500 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
-          </button>
+              onClick={() => setOpen((v) => !v)}
+              className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/20 md:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={open}
+            >
+              <span className={`block h-px w-5 bg-bone transition-transform duration-500 ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
+              <span className={`block h-px w-5 bg-bone transition-transform duration-500 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
+            </button>
+          </div>
         </nav>
       </header>
 

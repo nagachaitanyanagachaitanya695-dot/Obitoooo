@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Geist, Geist_Mono, Noto_Serif_JP } from "next/font/google";
+import { Anton, Geist, Geist_Mono, Instrument_Serif, Noto_Serif_JP } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -7,10 +7,12 @@ import Preloader from "@/components/Preloader";
 import Cursor from "@/components/Cursor";
 import Experience from "@/components/three/Experience";
 import Nav from "@/components/Nav";
+import CartDrawer from "@/components/CartDrawer";
 import { site } from "@/content/site";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-instrument" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 const notoJp = Noto_Serif_JP({
   weight: "900",
@@ -20,7 +22,7 @@ const notoJp = Noto_Serif_JP({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} — Developer | Websites, Web Apps & 3D Experiences`,
+  title: `${site.name} — Cinematic 3D Websites, Templates & Ads`,
   description: site.tagline,
   keywords: ["developer", "web developer", "3D website", "WebGL", "Next.js", "freelance", "obito.dev"],
   openGraph: {
@@ -38,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${geistSans.variable} ${geistMono.variable} ${notoJp.variable} antialiased`}
+      className={`${anton.variable} ${geistSans.variable} ${geistMono.variable} ${notoJp.variable} ${serif.variable} antialiased`}
     >
       <body>
         <SmoothScroll />
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Experience />
         <Nav />
         <div className="relative z-10">{children}</div>
+        <CartDrawer />
       </body>
     </html>
   );

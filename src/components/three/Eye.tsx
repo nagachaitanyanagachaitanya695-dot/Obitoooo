@@ -84,7 +84,7 @@ export default function Eye() {
     let tx: number, ty: number, tz: number, ts: number;
     if (s.h < 0.95) {
       tx = hero.x; ty = hero.y; tz = hero.z;
-      ts = hero.s * (1 - smoothstep(0.3, 0.9, s.h));
+      ts = 0; // the katana owns the hero; the eye opens once the manifesto starts
     } else {
       tx = side.x; ty = side.y; tz = side.z;
       ts = side.s * smoothstep(1.0, 1.4, s.h);

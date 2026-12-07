@@ -189,7 +189,7 @@ export default function Terminal() {
     <section ref={root} id="services" className="relative px-5 py-32 sm:px-10 sm:py-40">
       <div className="grid items-start gap-14 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:sticky lg:top-32">
-          <Chapter n={3} name="Services" className="mb-8" />
+          <Chapter n={6} name="Terminal" className="mb-8" />
           <h2 className="font-display text-[clamp(3.4rem,8.5vw,8.5rem)] uppercase leading-[0.88]">
             {["No sales", "pitch.", "Just run it."].map((l, i) => (
               <span key={l} className="block overflow-hidden">
