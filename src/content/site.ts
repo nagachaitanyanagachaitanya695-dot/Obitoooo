@@ -131,6 +131,22 @@ export type Product = {
 };
 
 export const products: Product[] = [
+  {
+    id: "flipper-zero", name: "Flipper Zero", kind: "Pocket multi-tool", price: 60000, image: "", hue: 12,
+    desc: "A pocket-sized multi-tool for hardware tinkering and security research. One handheld that reads, emulates and analyses everyday radio, RFID, NFC and infrared signals, backed by a large open-source community.",
+    features: [
+      "Sub-GHz radio for garage-door, gate and sensor-style signals (usable frequencies depend on your region)",
+      "125 kHz RFID and NFC: read, save and emulate your own tags and cards",
+      "Infrared transmit and receive, handy as a universal remote",
+      "Bluetooth LE and USB HID emulation for keyboard-style automation scripts",
+      "GPIO pins for add-on modules such as Wi-Fi dev boards",
+      "Built-in LCD and directional pad: fully standalone, no phone needed",
+    ],
+    specs: [["Radios", "Sub-GHz, 125 kHz RFID, NFC, Infrared, Bluetooth"], ["Connectivity", "USB, GPIO header"], ["Display", "Built-in LCD"], ["Input", "Directional pad"], ["Firmware", "Open-source ecosystem"]],
+    inBox: ["Flipper Zero unit", "USB cable and quick-start (contents may vary by seller)"],
+    options: "Availability and delivery time are confirmed on WhatsApp after you order.",
+    note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
+  },
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
     id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1634, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
@@ -171,22 +187,6 @@ export const products: Product[] = [
     options: "Pick your flash size on the card: 4 MB ₹984, 8 MB ₹1,134, 16 MB ₹1,234.",
     maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/usb-d-byte" },
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
-  },
-  {
-    id: "flipper-zero", name: "Flipper Zero", kind: "Pocket multi-tool", price: 55999, image: "", hue: 12,
-    desc: "A pocket-sized multi-tool for hardware tinkering and security research. One handheld that reads, emulates and analyses everyday radio, RFID, NFC and infrared signals, backed by a large open-source community.",
-    features: [
-      "Sub-GHz radio for garage-door, gate and sensor-style signals (usable frequencies depend on your region)",
-      "125 kHz RFID and NFC: read, save and emulate your own tags and cards",
-      "Infrared transmit and receive, handy as a universal remote",
-      "Bluetooth LE and USB HID emulation for keyboard-style automation scripts",
-      "GPIO pins for add-on modules such as Wi-Fi dev boards",
-      "Built-in LCD and directional pad: fully standalone, no phone needed",
-    ],
-    specs: [["Radios", "Sub-GHz, 125 kHz RFID, NFC, Infrared, Bluetooth"], ["Connectivity", "USB, GPIO header"], ["Display", "Built-in LCD"], ["Input", "Directional pad"], ["Firmware", "Open-source ecosystem"]],
-    inBox: ["Flipper Zero unit", "USB cable and quick-start (contents may vary by seller)"],
-    options: "Availability and delivery time are confirmed on WhatsApp after you order.",
-    note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
     id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "", hue: 348,
