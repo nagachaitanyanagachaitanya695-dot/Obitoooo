@@ -189,7 +189,7 @@ export const products: Product[] = [
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },
   {
-    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "", hue: 348,
+    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "/products/t-embed-cc1101.jpg", hue: 348,
     desc: "A compact all-in-one wireless lab built around the ESP32-S3. Wi-Fi and BLE sit alongside Sub-GHz, 2.4 GHz, NFC/RFID and infrared in a single desktop-and-pocket device with a rotary encoder and colour screen.",
     features: [
       "ESP32-S3 with Wi-Fi and Bluetooth LE",
@@ -205,7 +205,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 4860, image: "", hue: 200,
+    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 4860, image: "/products/m5-cardputer.jpg", hue: 200,
     desc: "A credit-card-sized pocket computer built on the M5StampS3 (ESP32-S3), with a real 56-key QWERTY keyboard so you can type, code and run tools without a phone or laptop.",
     features: [
       "56-key physical QWERTY keyboard",
@@ -235,7 +235,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "rp2040-usb-dongle", name: "Waveshare RP2040-One (4 MB)", kind: "RP2040 USB board", price: 599, image: "", hue: 340,
+    id: "rp2040-usb-dongle", name: "Waveshare RP2040-One (4 MB)", kind: "RP2040 USB board", price: 599, image: "/products/rp2040-usb-dongle.jpg", hue: 340,
     desc: "A small, low-cost USB-A board that uses the same RP2040 chip as the USB D-Byte. It is a bare board, so you flash open-source CircuitPython or Pico-Ducky firmware yourself and it acts as a keyboard or mouse automation tool.",
     features: [
       "Dual-core Arm Cortex-M0+ RP2040 at up to 133 MHz",
@@ -249,7 +249,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "digispark-attiny85", name: "Digispark ATtiny85", kind: "Tiny USB dev board", price: 279, image: "", hue: 60,
+    id: "digispark-attiny85", name: "Digispark ATtiny85", kind: "Tiny USB dev board", price: 279, image: "/products/digispark-attiny85.jpg", hue: 60,
     desc: "An ultra-compact, very low-cost microcontroller board that plugs straight into USB. A long-time favourite for simple Arduino-based USB HID scripting and macro automation.",
     features: [
       "ATtiny85 8-bit AVR microcontroller",
@@ -290,7 +290,7 @@ export const packages = [
     id: "studio",
     name: "Studio",
     tagline: "A full 3D website",
-    from: 39999,
+    from: 22999,
     time: "3–4 weeks",
     features: ["Up to 6 pages", "Custom 3D hero (WebGL)", "CMS so you can edit content", "Analytics & speed tuning"],
     featured: true,
@@ -299,7 +299,7 @@ export const packages = [
     id: "legendary",
     name: "Legendary",
     tagline: "An experience like this one",
-    from: 99999,
+    from: 30000,
     time: "5–8 weeks",
     features: ["Fully custom 3D world", "Shaders, particles, scroll-driven camera", "Shop, booking or app features", "Priority support after launch"],
   },
