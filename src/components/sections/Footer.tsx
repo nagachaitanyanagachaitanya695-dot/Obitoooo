@@ -119,7 +119,7 @@ export default function Footer() {
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </span>
         <span>
-          Designed &amp; built by {site.name} <span className="font-jp text-blood">覚醒</span>
+          Designed &amp; built by {site.name}
         </span>
       </div>
     </footer>
