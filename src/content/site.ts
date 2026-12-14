@@ -133,7 +133,7 @@ export type Product = {
 export const products: Product[] = [
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
-    id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1499, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
+    id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1634, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
     desc: "Scan. Hop. Chat. Play. A pocket-sized 2.4 GHz RF research tool and robot eye companion, all in 48 × 40 × 22 mm.",
     features: [
       "Wi-Fi Hopper & BLE Sweeper: fast 2.4 GHz channel hopping (Wi-Fi 1-11, full-band CH 0-124) for authorized interference testing",
@@ -155,8 +155,8 @@ export const products: Product[] = [
     note: "For use only on networks and devices you own or have explicit written permission to test. Sold for educational and authorized RF research.",
   },
   {
-    id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 849, image: "/products/usb-d-byte.jpg", hue: 350,
-    variants: [{ id: "4mb", label: "4 MB", price: 849 }, { id: "8mb", label: "8 MB", price: 999 }, { id: "16mb", label: "16 MB", price: 1099 }],
+    id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 984, image: "/products/usb-d-byte.jpg", hue: 350,
+    variants: [{ id: "4mb", label: "4 MB", price: 984 }, { id: "8mb", label: "8 MB", price: 1134 }, { id: "16mb", label: "16 MB", price: 1234 }],
     desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
     features: [
       "Rapid microcontroller projects, classroom demos and compact automation tools",
@@ -168,16 +168,16 @@ export const products: Product[] = [
       ["Mode switch", "2-position (Attack & Setup)"], ["Connector", "USB-A plug"], ["Controls", "Reset & Boot buttons"],
     ],
     inBox: ["USB D-Byte board", "Quick-start reference for setup and flashing"],
-    options: "Pick your flash size on the card: 4 MB ₹849, 8 MB ₹999, 16 MB ₹1,099.",
+    options: "Pick your flash size on the card: 4 MB ₹984, 8 MB ₹1,134, 16 MB ₹1,234.",
     maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/usb-d-byte" },
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },
-  { id: "drop-01", name: "Drop 01", kind: "Limited release", price: 999, image: "", hue: 0, badge: "New" },
-  { id: "drop-02", name: "Drop 02", kind: "Limited release", price: 1499, image: "", hue: 18 },
-  { id: "drop-03", name: "Drop 03", kind: "Limited release", price: 799, image: "", hue: 345 },
-  { id: "drop-04", name: "Drop 04", kind: "Limited release", price: 2499, image: "", hue: 10, badge: "Bestseller" },
-  { id: "drop-05", name: "Drop 05", kind: "Limited release", price: 1299, image: "", hue: 330 },
-  { id: "drop-06", name: "Drop 06", kind: "Limited release", price: 599, image: "", hue: 25 },
+  { id: "drop-01", name: "Drop 01", kind: "Limited release", price: 1134, image: "", hue: 0, badge: "New" },
+  { id: "drop-02", name: "Drop 02", kind: "Limited release", price: 1634, image: "", hue: 18 },
+  { id: "drop-03", name: "Drop 03", kind: "Limited release", price: 934, image: "", hue: 345 },
+  { id: "drop-04", name: "Drop 04", kind: "Limited release", price: 2634, image: "", hue: 10, badge: "Bestseller" },
+  { id: "drop-05", name: "Drop 05", kind: "Limited release", price: 1434, image: "", hue: 330 },
+  { id: "drop-06", name: "Drop 06", kind: "Limited release", price: 734, image: "", hue: 25 },
 ];
 
 /* ------------------------------------------------------------------ *
