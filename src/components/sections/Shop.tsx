@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { products } from "@/content/site";
 import { cartStore, money, toast, useCart } from "@/lib/cart";
@@ -78,6 +78,30 @@ export default function Shop() {
                 <div className="p-6 [transform:translateZ(30px)]">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
                   <h3 className="mt-2 font-serif text-4xl italic leading-none">{p.name}</h3>
+                  {p.maker && (
+                    <a href={p.maker.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50 hover:text-bone">
+                      by {p.maker.name} ↗
+                    </a>
+                  )}
+                  {p.desc && (
+                    <details className="mt-4 group">
+                      <summary className="cursor-pointer list-none font-mono text-[11px] uppercase tracking-[0.2em] text-bone/70 hover:text-bone">
+                        Details <span className="inline-block transition-transform group-open:rotate-45">+</span>
+                      </summary>
+                      <div className="mt-3 space-y-4 text-sm leading-relaxed text-bone/70">
+                        <p>{p.desc}</p>
+                        {p.features && <ul className="list-disc space-y-1.5 pl-5">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+                        {p.specs && (
+                          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
+                            {p.specs.map(([k, v]) => (<Fragment key={k}><dt className="text-bone/45">{k}</dt><dd>{v}</dd></Fragment>))}
+                          </dl>
+                        )}
+                        {p.inBox && (<div><div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">In the box</div><ul className="mt-1 list-disc space-y-1 pl-5">{p.inBox.map((f) => <li key={f}>{f}</li>)}</ul></div>)}
+                        {p.options && <p className="text-bone/80">{p.options}</p>}
+                        {p.note && <p className="text-xs text-bone/45">{p.note}</p>}
+                      </div>
+                    </details>
+                  )}
                   <div className="mt-6 flex items-center gap-3">
                     <Magnetic strength={0.2} className="flex-1">
                       <button

@@ -122,10 +122,53 @@ export const processSteps = ["you DM me", "we plan it", "I design & build", "we 
  * ------------------------------------------------------------------ */
 export const currency = "₹";
 
-export const products: { id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string }[] = [
-  // Stocked from RDH Robotics (rdhrobotics.in). Prices are theirs; "USB D-Byte" is their starting price.
-  { id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF analyzer · by RDH Robotics", price: 1499, image: "", hue: 8, badge: "New" },
-  { id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB board · from · by RDH Robotics", price: 849, image: "", hue: 350 },
+export type Product = {
+  id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string;
+  /** Optional detail block shown under "Details" on the card. */
+  desc?: string; features?: string[]; specs?: [string, string][]; inBox?: string[]; options?: string; maker?: { name: string; url: string }; note?: string;
+};
+
+export const products: Product[] = [
+  // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
+  {
+    id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1499, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
+    desc: "Scan. Hop. Chat. Play. A pocket-sized 2.4 GHz RF research tool and robot eye companion, all in 48 × 40 × 22 mm.",
+    features: [
+      "Wi-Fi Hopper & BLE Sweeper: fast 2.4 GHz channel hopping (Wi-Fi 1-11, full-band CH 0-124) for authorized interference testing",
+      "Wi-Fi Channel Analyzer: scans channels 1-13, live congestion graph on the OLED, recommends the cleanest channel",
+      "2.4 GHz Drone Detector: live FHSS spectrum scanner (CH 10-74) with RF activity meter and LED alert",
+      "P2P Radio Chat: text between two Tinny Hunters on CH 76, no pairing needed",
+      "Animated Robot Eye Pet: blinks, gets sleepy after 15 s, deep sleep after 2 min, wakes with a startled look",
+      "RGB Torch & Mood Lamp: 6 modes, including torch, warm amber, cyan, magenta, rainbow and SOS",
+      "Built-in retro games: Orbital (Space Trash) and Pong 2.0 (Cyber Pong)",
+    ],
+    specs: [
+      ["MCU", "MM32G0001 ARM Cortex-M0 @ 48 MHz"], ["RF module", "nRF24L01+ 2.4 GHz transceiver"], ["Display", '0.96" SSD1306 128×64 OLED'],
+      ["Status LED", "WS2812B addressable RGB"], ["Input", "3 buttons (LEFT, RIGHT, SEL)"], ["Battery", "600 mAh 3.7 V Li-Po"],
+      ["Charging", "USB Type-C built in"], ["Enclosure", "PETG 3D-printed case"], ["Size", "48 × 40 × 22 mm"], ["Sleep", "15 s sleepy mode + 2 min deep STOP"],
+    ],
+    inBox: ["Tinny Hunter, assembled and tested, in a PETG case", "600 mAh Li-Po installed, USB-C charging", "Quick-start reference card"],
+    options: "Fully Assembled (PETG case)",
+    maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/tinny-hunter" },
+    note: "For use only on networks and devices you own or have explicit written permission to test. Sold for educational and authorized RF research.",
+  },
+  {
+    id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 849, image: "/products/usb-d-byte.jpg", hue: 350,
+    desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
+    features: [
+      "Rapid microcontroller projects, classroom demos and compact automation tools",
+      "Payload testing in authorized labs",
+      "Easy to carry, reflash and reuse",
+    ],
+    specs: [
+      ["Size", "47 × 18 × 8 mm"], ["Processor", "Dual-core 32-bit @ 133 MHz (RP2040)"], ["Storage", "SPI flash (4 / 8 / 16 MB options)"],
+      ["Mode switch", "2-position (Attack & Setup)"], ["Connector", "USB-A plug"], ["Controls", "Reset & Boot buttons"],
+    ],
+    inBox: ["USB D-Byte board", "Quick-start reference for setup and flashing"],
+    options: "Flash options: 4 MB, 8 MB or 16 MB. Price shown is the starting price; confirm your option on WhatsApp.",
+    maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/usb-d-byte" },
+    note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
+  },
   { id: "drop-01", name: "Drop 01", kind: "Limited release", price: 999, image: "", hue: 0, badge: "New" },
   { id: "drop-02", name: "Drop 02", kind: "Limited release", price: 1499, image: "", hue: 18 },
   { id: "drop-03", name: "Drop 03", kind: "Limited release", price: 799, image: "", hue: 345 },
