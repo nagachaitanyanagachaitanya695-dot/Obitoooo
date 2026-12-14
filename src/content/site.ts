@@ -219,7 +219,7 @@ export const products: Product[] = [
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },
   {
-    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 13499, image: "/products/t-embed-cc1101.jpg", hue: 348,
+    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "/products/t-embed-cc1101.jpg", hue: 348,
     desc: "A compact all-in-one wireless lab built around the ESP32-S3. Wi-Fi and BLE sit alongside Sub-GHz, 2.4 GHz, NFC/RFID and infrared in a single desktop-and-pocket device with a rotary encoder and colour screen.",
     features: [
       "ESP32-S3 with Wi-Fi and Bluetooth LE",
@@ -251,7 +251,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 0, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
+    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 13499, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
     desc: "The well-known keystroke-injection tool. It looks like an ordinary flash drive but types a prepared script into the computer it is plugged into, which makes it a staple for IT and security teams testing endpoint controls and automating repetitive input.",
     features: [
       "Presents itself as a USB keyboard (HID)",
@@ -261,7 +261,7 @@ export const products: Product[] = [
     ],
     specs: [["Type", "USB HID keystroke injector"], ["Scripting", "DuckyScript"], ["Form factor", "Flash-drive style"], ["Maker", "Hak5"]],
     inBox: ["USB Rubber Ducky (contents may vary by seller)"],
-    options: "Not officially stocked in India, so the price depends on import. Tap Add to cart and I will confirm price and delivery on WhatsApp.",
+    options: "Imported item. Availability and delivery time are confirmed on WhatsApp after you order.",
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
