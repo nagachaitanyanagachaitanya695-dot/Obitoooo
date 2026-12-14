@@ -126,13 +126,14 @@ export type Product = {
   id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string;
   /** Pick-one options (e.g. flash size); each becomes its own cart line with its own price. */
   variants?: { id: string; label: string; price: number }[];
+  variantLabel?: string;
   /** Optional detail block shown under "Details" on the card. */
   desc?: string; features?: string[]; specs?: [string, string][]; inBox?: string[]; options?: string; maker?: { name: string; url: string }; note?: string;
 };
 
 export const products: Product[] = [
   {
-    id: "flipper-zero", name: "Flipper Zero", kind: "Pocket multi-tool", price: 60000, image: "", hue: 12,
+    id: "flipper-zero", name: "Flipper Zero", kind: "Layer ZERO · pocket multi-tool", price: 60000, image: "/products/flipper-zero.jpg", hue: 12,
     desc: "A pocket-sized multi-tool for hardware tinkering and security research. One handheld that reads, emulates and analyses everyday radio, RFID, NFC and infrared signals, backed by a large open-source community.",
     features: [
       "Sub-GHz radio for garage-door, gate and sensor-style signals (usable frequencies depend on your region)",
@@ -146,6 +147,29 @@ export const products: Product[] = [
     inBox: ["Flipper Zero unit", "USB cable and quick-start (contents may vary by seller)"],
     options: "Availability and delivery time are confirmed on WhatsApp after you order.",
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
+  },
+  {
+    id: "flipper-one", name: "Flipper One", kind: "Layer ONE · network-connected Linux platform", price: 40776, image: "/products/flipper-one.jpg", hue: 22, badge: "New",
+    variantLabel: "Bundle",
+    variants: [
+      { id: "base", label: "Base unit", price: 40776 },
+      { id: "sdr", label: "SDR bundle", price: 53680 },
+      { id: "retail", label: "Standard retail", price: 54694 },
+      { id: "ultimate", label: "Ultimate bundle", price: 73957 },
+    ],
+    desc: "The next step up from Flipper Zero. Where Layer ZERO is an offline security and hardware tool, Layer ONE is a network-connected Linux platform: a pocket computer for networking, radio and hardware work.",
+    features: [
+      "Linux computer you can use as a pocket desktop or media box",
+      "Wi-Fi 6E and Ethernet networking, plus a cellular modem option",
+      "Works as a router, VPN device and packet analyzer",
+      "SDR radio support and M.2 module slots for add-on hardware",
+      "Can double as a power bank",
+      "GPIO header for your own electronics",
+    ],
+    specs: [["Layer", "ONE (Flipper Zero is Layer ZERO)"], ["OS", "Linux"], ["Networking", "Wi-Fi 6E, Ethernet, cellular modem"], ["Radio", "SDR support"], ["Expansion", "M.2 modules, GPIO"]],
+    inBox: ["Flipper One in the bundle you pick (base, SDR or ultimate: exact contents confirmed on WhatsApp)"],
+    options: "Pick your bundle on the card. Availability and delivery time are confirmed on WhatsApp after you order.",
+    note: "Independent reseller listing; brand and product names belong to their owners. Features are taken from the maker's Layer ONE overview and may change before release. Use only on networks, devices and systems you own or have written permission to test.",
   },
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
@@ -172,6 +196,7 @@ export const products: Product[] = [
   },
   {
     id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 984, image: "/products/usb-d-byte.jpg", hue: 350,
+    variantLabel: "Flash size",
     variants: [{ id: "4mb", label: "4 MB", price: 984 }, { id: "8mb", label: "8 MB", price: 1134 }, { id: "16mb", label: "16 MB", price: 1234 }],
     desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
     features: [
@@ -221,7 +246,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 0, image: "", hue: 30,
+    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 0, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
     desc: "The well-known keystroke-injection tool. It looks like an ordinary flash drive but types a prepared script into the computer it is plugged into, which makes it a staple for IT and security teams testing endpoint controls and automating repetitive input.",
     features: [
       "Presents itself as a USB keyboard (HID)",

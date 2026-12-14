@@ -91,7 +91,7 @@ export default function Shop() {
                   )}
                   {p.variants && (
                     <div className="mt-4" role="radiogroup" aria-label={`${p.name} option`}>
-                      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50">Flash size</div>
+                      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50">{p.variantLabel ?? "Option"}</div>
                       <div className="flex flex-wrap gap-2">
                         {p.variants.map((o) => (
                           <button
