@@ -42,7 +42,7 @@ export default function Shop() {
     <section ref={root} id="shop" className="relative px-5 py-32 sm:px-10 sm:py-40">
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
-          <Chapter n={3} name="Shop" className="mb-8" />
+          <Chapter n={5} name="Shop" className="mb-8" />
           <h2 className="leading-[0.88]">
             <span className="block overflow-hidden">
               <span className="s-line block font-display text-[clamp(3.4rem,9vw,9rem)] uppercase">The Store</span>

@@ -217,3 +217,64 @@ body {
   transform-origin: 50% 0%;
   will-change: transform, opacity;
 }
+
+/* ------------------------------------------------------------------ *
+ *  Inner pages, accessibility                                         *
+ * ------------------------------------------------------------------ */
+
+/* Legible copy over the 3D scene */
+.readable {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.9);
+}
+
+/* Entrance used on server-rendered pages (case studies, policies) */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal {
+  animation: reveal-up 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Keyboard focus: always visible, on brand */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-blood);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  border-radius: 9999px;
+  background: var(--color-blood);
+  color: var(--color-ink);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: top 0.3s ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+select option {
+  background: #0b0607;
+  color: var(--color-bone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

@@ -9,6 +9,8 @@ import Experience from "@/components/three/Experience";
 import Nav from "@/components/Nav";
 import CartDrawer from "@/components/CartDrawer";
 import ContactSheet from "@/components/ContactSheet";
+import RouteWatcher from "@/components/RouteWatcher";
+import Footer from "@/components/sections/Footer";
 import { site } from "@/content/site";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -22,15 +24,32 @@ const notoJp = Noto_Serif_JP({
   preload: false,
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://obito-dev.vercel.app";
+const DESCRIPTION =
+  "Obito is an independent creative technology studio: cinematic 3D websites, e-commerce, branding and scroll-stopping ads, designed and built by hand. Clear prices and fixed quotes.";
+
 export const metadata: Metadata = {
-  title: `${site.name} — Cinematic 3D Websites, Ads & Store`,
-  description: site.tagline,
-  keywords: ["developer", "web developer", "3D website", "WebGL", "Next.js", "freelance", "obito.dev"],
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`, template: `%s · ${site.name}` },
+  description: DESCRIPTION,
+  applicationName: site.name,
+  keywords: ["creative developer", "3D website", "WebGL", "Three.js", "Next.js", "web design India", "e-commerce website", "branding", "video ads", "obito.dev"],
+  authors: [{ name: site.name, url: SITE_URL }],
+  creator: site.name,
   openGraph: {
-    title: `${site.name} — Developer`,
-    description: site.tagline,
     type: "website",
+    siteName: site.name,
+    locale: "en_IN",
+    title: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`,
+    description: DESCRIPTION,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`,
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false, email: false },
 };
 
 export const viewport: Viewport = {
@@ -44,12 +63,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${anton.variable} ${geistSans.variable} ${geistMono.variable} ${notoJp.variable} ${serif.variable} antialiased`}
     >
       <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <SmoothScroll />
+        <RouteWatcher />
         <Preloader />
         <Cursor />
         <Experience />
         <Nav />
         <div className="relative z-10">{children}</div>
+        <Footer />
         <CartDrawer />
         <ContactSheet />
       </body>

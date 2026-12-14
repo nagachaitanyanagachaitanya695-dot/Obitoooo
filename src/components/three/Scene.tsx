@@ -36,6 +36,20 @@ function ScrollSampler() {
     s.y = y;
     s.h = y / vh;
     s.end = y / max;
+    if (s.sub) {
+      // Inner pages: hero props stay away (katana gone, eye to the side), gentle parallax only
+      s.h = 1.6 + (y / vh) * 0.25;
+      s.suck = 0;
+      s.outro = 0;
+      s.work = 0;
+      s.workRaw = -1;
+      s.workVis = 0;
+      if (!appState.sceneReady && ++frames.current > 4) {
+        appState.sceneReady = true;
+        window.dispatchEvent(new Event(SCENE_READY_EVENT));
+      }
+      return;
+    }
     s.suck = smoothstep(0.25, 0.85, s.h) * (1 - smoothstep(0.9, 1.35, s.h));
     // The eye returns centre-stage as the Contact section scrolls into view
     const e = els.current;

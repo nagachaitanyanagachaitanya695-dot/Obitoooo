@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { scrollToTarget } from "@/lib/lenis";
-import { openContact } from "@/lib/contact";
+import { useGo, linkHandler } from "@/lib/nav";
 import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
 import Logo from "./Logo";
@@ -11,11 +10,12 @@ import RollText from "./RollText";
 import { cartStore, useCart } from "@/lib/cart";
 
 const LINKS = [
-  { label: "Work", href: "#work" },
-  { label: "Shop", href: "#shop" },
-  { label: "Ads", href: "#ads" },
-  { label: "Book", href: "#book" },
-  { label: "Contact us", href: "#contact" },
+  { label: "Work", href: "/#projects" },
+  { label: "Services", href: "/#services" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "Shop", href: "/#shop" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact", picker: true },
 ];
 
 export default function Nav() {
@@ -54,12 +54,9 @@ export default function Nav() {
     };
   }, []);
 
-  const go = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-    setOpen(false);
-    if (href === "#contact") openContact();
-    else scrollToTarget(href);
-  };
+  const goTo = useGo();
+  const close = () => setOpen(false);
+  const on = (l: { href: string; picker?: boolean }) => linkHandler(goTo, l.picker ? "#contact-picker" : l.href, close);
 
   return (
     <>
@@ -70,20 +67,20 @@ export default function Nav() {
 
       <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 sm:px-10">
         <nav className="flex items-center justify-between">
-          <a href="#top" onClick={(e) => go(e, "#top")} className="flex items-center gap-3" aria-label="Back to top">
+          <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label="Obito home">
             <Logo size={34} />
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-bone">
               <RollText>{site.domain}</RollText>
             </span>
           </a>
 
-          <ul className="hidden items-center gap-9 md:flex">
+          <ul className="hidden items-center gap-7 xl:flex 2xl:gap-9">
             {LINKS.map((l, i) => (
               <li key={l.href}>
                 <a
                   href={l.href}
-                  onClick={(e) => go(e, l.href)}
-                  className="font-mono text-xs uppercase tracking-[0.2em] text-bone/70 transition-colors hover:text-bone"
+                  onClick={on(l)}
+                  className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.2em] text-bone/70 transition-colors hover:text-bone focus-visible:text-bone"
                 >
                   <span className="mr-1.5 text-blood">0{i + 1}</span>
                   <RollText>{l.label}</RollText>
@@ -102,15 +99,15 @@ export default function Nav() {
               <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] ${count ? "bg-blood text-ink" : "bg-bone/10 text-bone/60"}`}>{count}</span>
             </button>
             <a
-              href="#book"
-              onClick={(e) => go(e, "#book")}
-              className="hidden rounded-full bg-bone px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] text-ink transition-colors hover:bg-blood md:inline-block"
+              href="/#book"
+              onClick={linkHandler(goTo, "/#book", close)}
+              className="hidden whitespace-nowrap rounded-full bg-bone px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] text-ink transition-colors hover:bg-blood md:inline-block"
             >
-              <RollText>Book a site</RollText>
+              <RollText>Start a project</RollText>
             </a>
           <button
               onClick={() => setOpen((v) => !v)}
-              className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/20 md:hidden"
+              className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/20 xl:hidden"
               aria-label="Toggle menu"
               aria-expanded={open}
             >
@@ -122,14 +119,18 @@ export default function Nav() {
       </header>
 
       {/* Mobile menu */}
-      <div className={`menu fixed inset-0 z-[55] flex flex-col justify-between bg-blood px-6 pb-10 pt-28 text-ink md:hidden ${open ? "open" : ""}`}>
+      <div
+        className={`menu fixed inset-0 z-[55] flex flex-col justify-between overflow-y-auto bg-blood px-6 pb-10 pt-28 text-ink xl:hidden ${open ? "open" : ""}`}
+        aria-hidden={!open}
+        inert={!open}
+      >
         <ul className="space-y-1">
-          {LINKS.map((l, i) => (
-            <li key={l.href} className="overflow-hidden">
+          {[...LINKS, { label: "Start a project", href: "/#book" }].map((l, i) => (
+            <li key={l.href + l.label} className="overflow-hidden">
               <a
                 href={l.href}
-                onClick={(e) => go(e, l.href)}
-                className="menu-link block font-display text-7xl uppercase leading-[1.05]"
+                onClick={on(l)}
+                className="menu-link block font-display text-[clamp(2.8rem,13vw,4.5rem)] uppercase leading-[1.05]"
                 style={{ transitionDelay: open ? `${0.25 + i * 0.07}s` : "0s" }}
               >
                 {l.label}

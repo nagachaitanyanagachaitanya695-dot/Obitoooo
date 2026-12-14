@@ -9,7 +9,8 @@ import Chapter from "./Chapter";
 import Tilt from "../Tilt";
 
 export const BOOK_EVENT = "obito:book";
-export const requestBooking = (detail: { type?: string; pkg?: string; note?: string }) => {
+export type BookingRequest = { service?: string; pkg?: string; note?: string };
+export const requestBooking = (detail: BookingRequest) => {
   window.dispatchEvent(new CustomEvent(BOOK_EVENT, { detail }));
   scrollToTarget("#book");
 };
@@ -99,7 +100,7 @@ export default function Ads() {
 
   return (
     <section ref={root} id="ads" className="relative overflow-hidden px-5 py-32 sm:px-10 sm:py-40">
-      <Chapter n={4} name="Ads for brands" className="mb-8" />
+      <Chapter n={6} name="Ads for brands" className="mb-8" />
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <h2 className="leading-[0.9]">
           <span className="block overflow-hidden">
@@ -169,7 +170,7 @@ export default function Ads() {
               <div className="mt-6 flex items-center justify-between">
                 <span className="font-mono text-xs text-bone/70">from {money(a.from)}</span>
                 <button
-                  onClick={() => requestBooking({ type: "Ad / video", note: `Ad: ${a.title}` })}
+                  onClick={() => requestBooking({ service: "Ad / video", note: `Ad: ${a.title}` })}
                   data-cursor="ORDER"
                   className="rounded-full border border-blood px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-blood transition-colors hover:bg-blood hover:text-ink"
                 >

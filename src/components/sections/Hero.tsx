@@ -94,10 +94,10 @@ export default function Hero() {
         </h1>
       </div>
 
-      <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 md:flex-row md:items-end md:justify-between">
+      <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
           <p className="h-fade text-base leading-relaxed text-bone/70 sm:text-lg">
-            Cinematic 3D websites, ads that stop the scroll and a store full of drops — designed &amp; built by {site.name}.
+            A creative technology studio. Cinematic 3D websites, e-commerce, branding and ads that stop the scroll — designed &amp; built by {site.name}.
           </p>
           <div className="h-fade mt-6 flex flex-wrap items-center gap-3">
             <Magnetic strength={0.3}>
@@ -109,27 +109,27 @@ export default function Hero() {
                 }}
                 className="inline-block rounded-full bg-blood px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,43,63,0.45)]"
               >
-                Book a 3D site →
+                Start a project →
               </a>
             </Magnetic>
             <a
-              href="#shop"
+              href="#projects"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToTarget("#shop");
+                scrollToTarget("#projects");
               }}
               className="rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
             >
-              Visit the shop
+              See the work
             </a>
           </div>
         </div>
 
-        <div className="hidden gap-3 md:flex">
+        <div className="hidden gap-3 lg:flex">
           {[
+            { k: "Work", v: "Real builds", d: "Case studies, no mock-ups", href: "#projects" },
+            { k: "Pricing", v: "From ₹14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
             { k: "Store", v: "New drops", d: "Order straight on WhatsApp", href: "#shop" },
-            { k: "Ads", v: "Cinematic", d: "Reels, product & launch ads", href: "#ads" },
-            { k: "Build", v: "Custom 3D", d: "Websites made to order", href: "#book" },
           ].map((c) => (
             <a
               key={c.k}

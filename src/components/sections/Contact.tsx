@@ -31,7 +31,7 @@ export default function Contact() {
       className="relative flex min-h-[100svh] flex-col items-center justify-center px-5 py-32 text-center sm:px-10"
     >
       <div className="c-meta mb-8">
-        <Chapter n={7} name="Contact" />
+        <Chapter n={13} name="Contact" />
       </div>
 
       <h2 className="font-display text-[clamp(2.6rem,9vw,9.5rem)] uppercase leading-[0.88] [text-shadow:0_0_40px_rgba(2,1,3,0.9)]">

@@ -10,6 +10,7 @@ export const sceneState = {
   workRaw: -1, // unclamped work progress (negative = not reached yet)
   workVis: 0, // 0..1 visibility of the 3D gallery
   pulse: 0, // 0..1 energy from the last click/tap, decays quickly
+  sub: false, // true on inner pages (case studies, policies): calm ambient scene
 };
 
 export const smoothstep = (a: number, b: number, x: number) => {

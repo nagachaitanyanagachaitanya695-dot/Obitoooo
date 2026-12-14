@@ -56,7 +56,7 @@ export default function Work() {
     <section ref={root} id="work" className="relative" style={{ height: `${(n + 1) * 100}svh` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-28 sm:px-10">
         <div className="flex items-start justify-between gap-6">
-          <Chapter n={2} name="Selected work" />
+          <Chapter n={2} name="Concepts" />
           <div className="overflow-hidden text-right font-display text-[clamp(1.6rem,3vw,2.6rem)] uppercase leading-none">
             <span className="w-intro block">
               Things I&apos;d build <span className="text-outline-blood">for you</span>

@@ -1,0 +1,261 @@
+/**
+ * Studio content: portfolio, about, process, pricing rules, FAQ and inquiry options.
+ *
+ * HONESTY RULES for this file:
+ * - Every project below is a real build by Obito, or is marked `placeholder: true`.
+ * - No invented clients, testimonials, statistics or results. "Results" only state facts
+ *   that can be checked (what shipped, where it lives, what it does).
+ * - Policy values (revisions, payment split, support period) are Obito's defaults. Edit them here.
+ */
+
+export const categories = ["Websites", "E-commerce", "AI Applications", "Branding", "Advertisements"] as const;
+export type Category = (typeof categories)[number];
+
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  category: Category;
+  year: string;
+  /** One line for cards. */
+  summary: string;
+  cover: string;
+  /** Tall images (phone screens, 9:16 frames) are laid out differently. */
+  coverTall?: boolean;
+  tech: string[];
+  role: string;
+  live?: { label: string; href: string };
+  objective: string;
+  /** Development process, in order. */
+  process: { step: string; text: string }[];
+  features: string[];
+  /** Only checkable facts. */
+  results: string[];
+  gallery: { src: string; alt: string; tall?: boolean }[];
+  video?: { src: string; poster: string };
+};
+
+export const caseStudies: CaseStudy[] = [
+  {
+    slug: "obito-dev",
+    title: "Obito.dev",
+    category: "Websites",
+    year: "2026",
+    summary: "This website: a cinematic 3D studio site with a scroll story, a code-built katana and a store that checks out on WhatsApp.",
+    cover: "/work/site-hero.jpg",
+    tech: ["Next.js 16", "React 19", "TypeScript", "Three.js", "React Three Fiber", "GLSL shaders", "GSAP", "Lenis", "Tailwind CSS 4", "Vercel"],
+    role: "Concept, design, 3D, development and deployment",
+    live: { label: "obito-dev.vercel.app", href: "https://obito-dev.vercel.app" },
+    objective:
+      "Build a studio site that proves 3D and motion skill in the first seconds, explains what Obito does without a wall of text, and lets visitors buy products or book a project without needing a backend checkout.",
+    process: [
+      { step: "Concept", text: "A '404 — boring websites not found' idea: the site positions Obito as the error in a system of template websites." },
+      { step: "3D direction", text: "An original 'void eye' rendered with a custom GLSL shader, a red vortex, floating shards, and a katana modelled entirely in code (no downloaded models)." },
+      { step: "Motion", text: "GSAP ScrollTrigger choreography with Lenis smooth scrolling: a pinned manifesto, a 3D work flythrough, chapter labels that decode on scroll." },
+      { step: "Commerce & contact", text: "A cart that keeps state in the browser and sends an itemised order to WhatsApp or Instagram, plus a contact picker that never prints the phone number or email." },
+      { step: "Ship", text: "Static pages on Vercel, deployed automatically from GitHub on every push to main." },
+    ],
+    features: [
+      "Full-screen WebGL scene shared by every page, with a quiet fallback when WebGL is unavailable",
+      "Hero headline that tilts toward the cursor; a click sends a pulse through the eye, vortex and blade",
+      "Pinned manifesto and a 3D project flythrough driven by scroll",
+      "Product store with 3D product boxes, option pickers and a persistent cart",
+      "Contact picker for WhatsApp, Instagram and email that opens the apps directly",
+    ],
+    results: [
+      "Live in production at obito-dev.vercel.app",
+      "Every push to the main branch deploys automatically",
+      "All 3D assets are built in code: no paid themes, templates or downloaded 3D models",
+    ],
+    gallery: [
+      { src: "/work/site-hero.jpg", alt: "Obito.dev hero: 'Cut through the noise' with the katana in a red vortex" },
+      { src: "/work/site-manifesto.jpg", alt: "Pinned manifesto line over the vortex with the void eye" },
+      { src: "/work/site-work.jpg", alt: "3D work flythrough showing a concept storefront screen" },
+      { src: "/work/site-mobile.jpg", alt: "Obito.dev hero on a phone", tall: true },
+    ],
+  },
+  {
+    slug: "obito-store",
+    title: "The Obito Store",
+    category: "E-commerce",
+    year: "2026",
+    summary: "A store inside the studio site: 3D product boxes, bundle and size pickers, and an itemised WhatsApp checkout.",
+    cover: "/work/store-hero.jpg",
+    tech: ["React 19", "TypeScript", "Three.js", "GSAP", "Local storage cart", "WhatsApp / Instagram deep links"],
+    role: "Store design and development",
+    live: { label: "See the store", href: "/#shop" },
+    objective:
+      "Sell physical products from the studio site without a payment gateway or backend, while still making each order clear and unambiguous for both sides.",
+    process: [
+      { step: "Product data", text: "One editable product list with prices, photos, specs, box contents and optional variants." },
+      { step: "Product cards", text: "Draggable 3D product boxes that show a real photo when there is one, and a branded box when there is not." },
+      { step: "Variants", text: "Pick-one options (for example flash size or bundle). Each option becomes its own cart line with its own price." },
+      { step: "Checkout", text: "The cart builds an itemised message (item, option, quantity, price, total) and opens WhatsApp with it prefilled, or copies it for Instagram." },
+    ],
+    features: [
+      "Variant pickers that change the price badge and carry the option into the order",
+      "'Ask price' support for items without a fixed price, kept out of the total and flagged in the message",
+      "Expandable details per product: description, features, spec table and box contents",
+      "Cart that survives page reloads",
+    ],
+    results: [
+      "Live as the Shop section of obito-dev.vercel.app",
+      "Orders arrive as a ready-to-read WhatsApp message with every line itemised",
+    ],
+    gallery: [
+      { src: "/work/store-hero.jpg", alt: "The store section with product cards" },
+      { src: "/work/store-cards.jpg", alt: "Product cards with option pickers and prices" },
+      { src: "/work/store-mobile.jpg", alt: "Store product card on a phone", tall: true },
+    ],
+  },
+  {
+    slug: "cut-through-the-noise",
+    title: "Cut Through the Noise",
+    category: "Advertisements",
+    year: "2026",
+    summary: "A 20-second vertical brand ad for Obito: kinetic type over real site captures, built in code with Remotion.",
+    cover: "/work/ad-hook.jpg",
+    coverTall: true,
+    tech: ["Remotion", "React", "OpenMontage pipeline", "Playwright captures", "FFmpeg"],
+    role: "Script, edit, motion design and render",
+    live: { label: "Watch it in the Ads section", href: "/#ads" },
+    objective: "A 9:16 reel for Instagram that says what Obito does in 20 seconds and ends on a clear call to action.",
+    process: [
+      { step: "Brief & script", text: "Hook ('Most websites are forgettable'), turn, proof, range and CTA, mapped to exact seconds." },
+      { step: "Capture", text: "Screens captured from the real site. No stock footage and no AI-generated imagery." },
+      { step: "Edit", text: "Kinetic type in the site's own fonts, hard cuts with a red flash and camera shake on the beat, an end card with the void eye." },
+      { step: "Render", text: "Rendered at 1080×1920, then a 1.6 MB web version so it plays smoothly on phones." },
+    ],
+    features: ["20 seconds, 9:16 vertical", "Kinetic typography in Anton and Instrument Serif", "Licensed music track (Pixabay Content License)", "No prices, phone numbers or emails on screen"],
+    results: ["Plays in the 9:16 reel frame on the home page", "Master file at 1080×1920; web version at 720×1280"],
+    gallery: [
+      { src: "/work/ad-hook.jpg", alt: "Ad frame: 'Most websites are forgettable.'", tall: true },
+      { src: "/work/ad-turn.jpg", alt: "Ad frame: 'Yours shouldn't be.'", tall: true },
+      { src: "/work/ad-proof.jpg", alt: "Ad frame from the proof section", tall: true },
+      { src: "/work/ad-endcard.jpg", alt: "Ad end card with the void eye and call to action", tall: true },
+    ],
+    video: { src: "/ads/obito_ad_web.mp4", poster: "/ads/obito_ad_poster.jpg" },
+  },
+  {
+    slug: "void-eye",
+    title: "The Void Eye",
+    category: "Branding",
+    year: "2026",
+    summary: "Obito's original mark: one eye that works as a logo, a favicon, a WebGL shader and a video end card.",
+    cover: "/work/eye-mark.jpg",
+    tech: ["SVG", "GLSL", "Three.js", "CSS animation"],
+    role: "Identity design",
+    objective: "An original mark that feels at home in an anime-inspired, cinematic world without borrowing anyone else's iconography.",
+    process: [
+      { step: "Shape", text: "A red iris, a segmented lens ring, a tick dial and a pupil, drawn on a simple 100-unit grid." },
+      { step: "Systems", text: "The same geometry is used as an SVG logo, the favicon, the emblem on product boxes and the ad end card." },
+      { step: "Motion", text: "A shader version in the 3D scene: gaze follows the cursor, the ring spins, and a click makes it flare." },
+    ],
+    features: ["Vector logo that stays sharp at 16 px and on a billboard", "Animated WebGL version in the site's 3D scene", "Used consistently across site, store and video"],
+    results: ["In use as the logo, favicon and product emblem across obito-dev.vercel.app", "Used as the end card of the Obito brand ad"],
+    gallery: [
+      { src: "/work/eye-mark.jpg", alt: "The void eye mark on black" },
+      { src: "/work/eye-in-scene.jpg", alt: "The void eye rendered in the 3D scene" },
+      { src: "/work/ad-endcard.jpg", alt: "The void eye on the ad end card", tall: true },
+    ],
+  },
+];
+
+/** Categories with no real project yet. Shown as clearly labelled placeholders. */
+export const placeholders: { category: Category; title: string; text: string }[] = [
+  {
+    category: "AI Applications",
+    title: "Your AI product",
+    text: "Placeholder: no AI case study yet. This slot is reserved for the first AI application Obito ships: chat interfaces, AI-assisted tools and dashboards.",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+
+export const about = {
+  title: "A one-person studio that builds like a team.",
+  body: [
+    "Obito is an independent creative developer from India. Every site, ad and identity on this page is designed and built by Obito: concept, 3D, motion, code and launch.",
+    "The work sits where websites meet cinema: interfaces with depth, motion with intent, and pages people actually remember. Small businesses and creators get the kind of site usually reserved for big-agency budgets.",
+  ],
+  principles: [
+    { k: "Honest", v: "No fake reviews, no stock testimonials, no invented numbers. What you see here is real work or clearly labelled." },
+    { k: "Direct", v: "You talk to the person building your project, from the first message to launch day." },
+    { k: "Built in code", v: "Custom 3D, motion and interfaces, not a template with a new logo." },
+  ],
+};
+
+/** What Obito offers, in plain words. `from` links each service to a price where one exists. */
+export const studioServices = [
+  { id: "web", title: "3D & cinematic websites", text: "Scroll stories, WebGL heroes, motion and micro-interactions on a fast Next.js build.", from: 14999 },
+  { id: "business", title: "Business websites", text: "Clear, fast, mobile-first sites that explain what you do and turn visitors into enquiries.", from: 14999 },
+  { id: "store", title: "E-commerce", text: "Storefronts with product pages, carts and checkout, from WhatsApp ordering to full payment gateways.", from: 22999 },
+  { id: "app", title: "Web apps & AI tools", text: "Dashboards, internal tools and AI-assisted apps with auth, databases and APIs.", from: null },
+  { id: "brand", title: "Branding & identity", text: "Logos, marks and motion rules that work on a favicon, a product box and a billboard.", from: null },
+  { id: "ads", title: "Cinematic ads", text: "Vertical reels, 3D product ads and launch trailers made to stop the scroll.", from: 1999 },
+];
+
+export const processSteps = [
+  { n: "01", title: "Consultation", text: "A short call or chat about your goals, audience, budget and deadline. Free, with no obligation." },
+  { n: "02", title: "Planning", text: "A written scope: pages, features, timeline and price. Nothing starts until you approve it." },
+  { n: "03", title: "Design", text: "Look and feel, layouts and motion direction. Your feedback is built in through the revision rounds." },
+  { n: "04", title: "Development", text: "The build, with a private preview link so you can follow progress." },
+  { n: "05", title: "Testing", text: "Phones, tablets and desktops; speed, links, forms and accessibility checks." },
+  { n: "06", title: "Delivery", text: "Launch on your domain, a hand-over walkthrough, and support for the included period." },
+];
+
+/** Package comparison. Columns follow `packages` in site.ts (launch, studio, legendary). */
+export const comparison: { row: string; values: [string, string, string] }[] = [
+  { row: "Pages", values: ["1 long scroll page", "Up to 6 pages", "Custom"] },
+  { row: "Motion & micro-interactions", values: ["✓", "✓", "✓"] },
+  { row: "Custom 3D (WebGL)", values: ["—", "3D hero", "Full 3D world"] },
+  { row: "Content you can edit (CMS)", values: ["—", "✓", "✓"] },
+  { row: "Shop, booking or app features", values: ["—", "—", "✓"] },
+  { row: "Mobile-first & SEO setup", values: ["✓", "✓", "✓"] },
+  { row: "Design revision rounds", values: ["2", "3", "5"] },
+  { row: "Delivery time", values: ["1–2 weeks", "3–4 weeks", "5–8 weeks"] },
+  { row: "Support after launch", values: ["14 days", "30 days", "60 days"] },
+];
+
+export const terms = {
+  payment: [
+    "50% advance to book your slot and start work; 50% before launch and hand-over.",
+    "Prices are in Indian rupees (₹). Payment by UPI or bank transfer; details are shared on your written quote.",
+    "Domain, hosting, paid plugins and third-party services are billed at cost, only if you need them, and agreed in advance.",
+  ],
+  revisions: [
+    "Each package includes a fixed number of design revision rounds (see the comparison table).",
+    "One round is one consolidated list of changes, sent together.",
+    "Extra rounds or changes outside the agreed scope are quoted before any work is done.",
+  ],
+  timelines: [
+    "Timelines start once the advance is paid and your content (text, photos, logo) is received.",
+    "Delays in feedback or content move the delivery date by the same amount.",
+  ],
+};
+
+export const faq = [
+  { q: "How much does a website cost?", a: "Packages start at ₹14,999 for a one-page cinematic site, ₹22,999 for a full multi-page 3D website and ₹30,000 for a fully custom 3D experience. You get a fixed written quote before any work begins." },
+  { q: "How long does it take?", a: "Usually 1–2 weeks for Launch, 3–4 weeks for Studio and 5–8 weeks for Legendary, counted from the advance payment and receiving your content." },
+  { q: "What do I need to provide?", a: "Your logo (if you have one), text about your business, photos or product images, and links to sites you like. If you don't have some of these, we can plan for them in the quote." },
+  { q: "How does payment work?", a: "50% advance to start, 50% before launch. UPI and bank transfer are accepted. Full details are on your written quote." },
+  { q: "Can I edit the website myself later?", a: "Yes on Studio and Legendary, which include a CMS for your content. On Launch, small text updates during the support period are included." },
+  { q: "Do you work with clients outside India?", a: "Yes. Everything happens online over WhatsApp, Instagram or email, and calls can be scheduled across time zones." },
+  { q: "Will my 3D website be slow on phones?", a: "Every build is tested on phones. 3D scenes are tuned for mobile, and the site still works if a device can't run WebGL." },
+  { q: "Who owns the website when it's finished?", a: "You do. Ownership of the final design and code passes to you once the final payment is made. See the Terms for details." },
+  { q: "What if I want to cancel?", a: "See the Refund & Cancellation Policy. In short: cancel before design work starts and your advance is refunded in full." },
+];
+
+/** Inquiry form options. */
+export const inquiryServices = [
+  "3D / cinematic website",
+  "Business website",
+  "E-commerce store",
+  "Web app / AI application",
+  "Branding & identity",
+  "Ad / video",
+  "Product order (shop)",
+  "Something else",
+];
+export const inquiryBudgets = ["Under ₹15,000", "₹15,000 – ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "Above ₹1,00,000", "Not sure yet"];
+
+export const legalUpdated = "14 December 2026";
