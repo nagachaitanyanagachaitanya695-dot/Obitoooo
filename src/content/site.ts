@@ -124,6 +124,8 @@ export const currency = "₹";
 
 export type Product = {
   id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string;
+  /** Pick-one options (e.g. flash size); each becomes its own cart line with its own price. */
+  variants?: { id: string; label: string; price: number }[];
   /** Optional detail block shown under "Details" on the card. */
   desc?: string; features?: string[]; specs?: [string, string][]; inBox?: string[]; options?: string; maker?: { name: string; url: string }; note?: string;
 };
@@ -154,6 +156,7 @@ export const products: Product[] = [
   },
   {
     id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 849, image: "/products/usb-d-byte.jpg", hue: 350,
+    variants: [{ id: "4mb", label: "4 MB", price: 849 }, { id: "8mb", label: "8 MB", price: 999 }, { id: "16mb", label: "16 MB", price: 1099 }],
     desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
     features: [
       "Rapid microcontroller projects, classroom demos and compact automation tools",
@@ -165,7 +168,7 @@ export const products: Product[] = [
       ["Mode switch", "2-position (Attack & Setup)"], ["Connector", "USB-A plug"], ["Controls", "Reset & Boot buttons"],
     ],
     inBox: ["USB D-Byte board", "Quick-start reference for setup and flashing"],
-    options: "Flash options: 4 MB, 8 MB or 16 MB. Price shown is the starting price; confirm your option on WhatsApp.",
+    options: "Pick your flash size on the card: 4 MB ₹849, 8 MB ₹999, 16 MB ₹1,099.",
     maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/usb-d-byte" },
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },

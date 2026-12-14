@@ -59,10 +59,21 @@ export const useCartOpen = () => useSyncExternalStore(cartStore.subscribe, () =>
 
 export const money = (n: number) => `${currency}${n.toLocaleString("en-IN")}`;
 
+/** Cart ids are "productId" or "productId:variantId"; a variant line carries its own label and price. */
+export const cartId = (productId: string, variantId?: string) => (variantId ? `${productId}:${variantId}` : productId);
+
 export function cartLines(c: Cart) {
   return Object.entries(c)
-    .map(([id, qty]) => ({ product: products.find((p) => p.id === id)!, qty }))
-    .filter((l) => l.product);
+    .map(([id, qty]) => {
+      const [pid, vid] = id.split(":");
+      const base = products.find((p) => p.id === pid);
+      if (!base) return null;
+      const v = vid ? base.variants?.find((x) => x.id === vid) : undefined;
+      if (vid && !v) return null;
+      const product = v ? { ...base, id, name: `${base.name} (${v.label})`, price: v.price } : base;
+      return { product, qty };
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
 }
 
 export const TOAST_EVENT = "obito:toast";

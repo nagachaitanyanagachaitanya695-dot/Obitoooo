@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { products } from "@/content/site";
-import { cartStore, money, toast, useCart } from "@/lib/cart";
+import { cartId, cartStore, money, toast, useCart } from "@/lib/cart";
 import Chapter from "./Chapter";
 import ProductBox from "../ProductBox";
 import Tilt from "../Tilt";
@@ -12,6 +12,7 @@ import Magnetic from "../Magnetic";
 export default function Shop() {
   const root = useRef<HTMLElement>(null);
   const cart = useCart();
+  const [sel, setSel] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -35,6 +36,7 @@ export default function Shop() {
     cartStore.add(id);
     toast(`${name} added to cart`);
   };
+  const variantOf = (p: (typeof products)[number]) => p.variants?.find((v) => v.id === sel[p.id]) ?? p.variants?.[0];
 
   return (
     <section ref={root} id="shop" className="relative px-5 py-32 sm:px-10 sm:py-40">
@@ -59,7 +61,11 @@ export default function Shop() {
 
       <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => {
-          const inCart = cart[p.id] ?? 0;
+          const v = variantOf(p);
+          const id = cartId(p.id, v?.id);
+          const label = v ? `${p.name} (${v.label})` : p.name;
+          const price = v?.price ?? p.price;
+          const inCart = cart[id] ?? 0;
           return (
             <div key={p.id} className="s-card">
               <Tilt className="glass overflow-hidden rounded-3xl">
@@ -73,7 +79,7 @@ export default function Shop() {
                       {p.badge}
                     </span>
                   )}
-                  <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{money(p.price)}</span>
+                  <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{money(price)}</span>
                 </div>
                 <div className="p-6 [transform:translateZ(30px)]">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
@@ -82,6 +88,26 @@ export default function Shop() {
                     <a href={p.maker.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50 hover:text-bone">
                       by {p.maker.name} ↗
                     </a>
+                  )}
+                  {p.variants && (
+                    <div className="mt-4" role="radiogroup" aria-label={`${p.name} option`}>
+                      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50">Flash size</div>
+                      <div className="flex flex-wrap gap-2">
+                        {p.variants.map((o) => (
+                          <button
+                            key={o.id}
+                            role="radio"
+                            aria-checked={o.id === v?.id}
+                            onClick={() => setSel((s) => ({ ...s, [p.id]: o.id }))}
+                            className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors ${
+                              o.id === v?.id ? "border-blood bg-blood/15 text-bone" : "border-bone/20 text-bone/60 hover:border-bone"
+                            }`}
+                          >
+                            {o.label} · {money(o.price)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
                   {p.desc && (
                     <details className="mt-4 group">
@@ -105,7 +131,7 @@ export default function Shop() {
                   <div className="mt-6 flex items-center gap-3">
                     <Magnetic strength={0.2} className="flex-1">
                       <button
-                        onClick={() => add(p.id, p.name)}
+                        onClick={() => add(id, label)}
                         data-cursor="ADD"
                         className="w-full rounded-full bg-bone py-3 font-mono text-xs uppercase tracking-[0.18em] text-ink transition-colors hover:bg-blood"
                       >
