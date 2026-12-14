@@ -34,7 +34,7 @@ export default function Services() {
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <h2 id="services-title" className="leading-[0.9]">
           <span className="block overflow-hidden">
-            <span className="sv-line block font-display text-[clamp(3.2rem,8.5vw,8.5rem)] uppercase">What Obito</span>
+            <span className="sv-line block font-display text-[clamp(3.2rem,8.5vw,8.5rem)] uppercase">What KNC</span>
           </span>
           <span className="block overflow-hidden pb-[0.1em]">
             <span className="sv-line block font-serif text-[clamp(3rem,8vw,8rem)] italic">

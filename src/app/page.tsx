@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://obito-dev.vercel.app";
 
-/** Structured data: who Obito is, what's offered, and the FAQ. Facts only. */
+/** Structured data: who KNC is, what's offered, and the FAQ. Facts only. */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [

@@ -5,7 +5,7 @@ import { currency, products, site } from "@/content/site";
 
 /** Tiny cart store (localStorage-backed) shared by the Shop, the Nav badge and the cart drawer. */
 type Cart = Record<string, number>;
-const KEY = "obito-cart";
+const KEY = "knc-cart";
 let cart: Cart = {};
 let open = false;
 const listeners = new Set<() => void>();
@@ -76,7 +76,7 @@ export function cartLines(c: Cart) {
     .filter((l): l is NonNullable<typeof l> => l !== null);
 }
 
-export const TOAST_EVENT = "obito:toast";
+export const TOAST_EVENT = "knc:toast";
 export const toast = (msg: string) => window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: msg }));
 
 /**

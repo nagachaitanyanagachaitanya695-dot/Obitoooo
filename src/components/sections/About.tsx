@@ -20,7 +20,7 @@ export default function About() {
 
   return (
     <section ref={root} id="about" className="relative px-5 py-32 sm:px-10 sm:py-40" aria-labelledby="about-title">
-      <Chapter n={7} name="About Obito" className="mb-8" />
+      <Chapter n={7} name="About KNC" className="mb-8" />
       <div className="grid gap-14 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <h2 id="about-title" className="leading-[0.92]">

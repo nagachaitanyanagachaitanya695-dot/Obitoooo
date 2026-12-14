@@ -111,7 +111,7 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       bg: face(20),
       content: !p.image && (
         <div className="flex h-full items-center justify-center font-mono text-[0.55em] uppercase tracking-[0.4em] text-bone/50 [writing-mode:vertical-rl]">
-          obito.dev
+          knc.dev
         </div>
       ),
     },

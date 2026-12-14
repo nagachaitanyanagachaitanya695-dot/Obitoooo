@@ -107,8 +107,8 @@ export default function Footer() {
       </div>
 
       <div className="mt-16 flex justify-between overflow-hidden font-display text-[21.5vw] uppercase leading-[0.8]" aria-hidden>
-        {"OBITO.DEV".split("").map((c, i) => (
-          <span key={i} className={`f-char inline-block ${c === "." || i > 5 ? "text-outline-blood" : "text-outline"}`}>
+        {"KNC.DEV".split("").map((c, i) => (
+          <span key={i} className={`f-char inline-block ${c === "." || i > 3 ? "text-outline-blood" : "text-outline"}`}>
             {c}
           </span>
         ))}

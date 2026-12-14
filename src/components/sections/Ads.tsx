@@ -8,7 +8,7 @@ import { money } from "@/lib/cart";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
 
-export const BOOK_EVENT = "obito:book";
+export const BOOK_EVENT = "knc:book";
 export type BookingRequest = { service?: string; pkg?: string; note?: string };
 export const requestBooking = (detail: BookingRequest) => {
   window.dispatchEvent(new CustomEvent(BOOK_EVENT, { detail }));
@@ -58,7 +58,7 @@ function AdVideo() {
         loop
         playsInline
         preload="metadata"
-        aria-label="Obito brand ad: Cut through the noise"
+        aria-label="KNC brand ad: Cut through the noise"
       />
       <button
         onClick={() => setMuted((m) => !m)}

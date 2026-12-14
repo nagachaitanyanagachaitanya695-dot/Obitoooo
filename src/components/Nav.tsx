@@ -67,7 +67,7 @@ export default function Nav() {
 
       <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 sm:px-10">
         <nav className="flex items-center justify-between">
-          <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label="Obito home">
+          <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label="KNC home">
             <Logo size={34} />
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-bone">
               <RollText>{site.domain}</RollText>

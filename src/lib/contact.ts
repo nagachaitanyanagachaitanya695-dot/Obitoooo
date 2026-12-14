@@ -2,7 +2,7 @@
 
 import { site } from "@/content/site";
 
-export const CONTACT_EVENT = "obito:contact";
+export const CONTACT_EVENT = "knc:contact";
 /** Open the "how do you want to reach me?" picker. */
 export const openContact = () => window.dispatchEvent(new Event(CONTACT_EVENT));
 

@@ -126,7 +126,7 @@ export default function Projects() {
           </span>
         </h2>
         <p className="readable max-w-sm text-bone/75">
-          Every project here was designed and built by Obito and is live today. Categories without a shipped project yet are marked as placeholders, never filled with fake work.
+          Every project here was designed and built by KNC and is live today. Categories without a shipped project yet are marked as placeholders, never filled with fake work.
         </p>
       </div>
 

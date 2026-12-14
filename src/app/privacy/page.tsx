@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Obito collects through this website, why, who it is shared with, and how to have it deleted.",
+  description: "What KNC collects through this website, why, who it is shared with, and how to have it deleted.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -12,7 +12,7 @@ export default function Privacy() {
     <LegalPage
       kicker="Legal"
       title="Privacy Policy"
-      intro="This page explains what information Obito (“we”, “I”) collects when you use obito-dev.vercel.app, why, and what control you have over it. The short version: only what you choose to send, used only to reply to you."
+      intro="This page explains what information KNC (“we”, “I”) collects when you use obito-dev.vercel.app, why, and what control you have over it. The short version: only what you choose to send, used only to reply to you."
       sections={[
         {
           h: "What we collect",
@@ -42,7 +42,7 @@ export default function Privacy() {
           p: ["Only with the services needed to run the website and reply to you:"],
           list: [
             "Vercel, which hosts this website.",
-            "An email delivery service (Resend or Formspree) that forwards inquiry-form messages to Obito, when online sending is switched on.",
+            "An email delivery service (Resend or Formspree) that forwards inquiry-form messages to KNC, when online sending is switched on.",
             "Meta (WhatsApp, Instagram) or your email provider, when you choose to contact us that way. Their own privacy policies apply.",
           ],
         },

@@ -2,10 +2,10 @@
  * Studio content: portfolio, about, process, pricing rules, FAQ and inquiry options.
  *
  * HONESTY RULES for this file:
- * - Every project below is a real build by Obito, or is marked `placeholder: true`.
+ * - Every project below is a real build by KNC, or is marked `placeholder: true`.
  * - No invented clients, testimonials, statistics or results. "Results" only state facts
  *   that can be checked (what shipped, where it lives, what it does).
- * - Policy values (revisions, payment split, support period) are Obito's defaults. Edit them here.
+ * - Policy values (revisions, payment split, support period) are KNC's defaults. Edit them here.
  */
 
 export const categories = ["Websites", "E-commerce", "AI Applications", "Branding", "Advertisements"] as const;
@@ -36,19 +36,19 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    slug: "obito-dev",
-    title: "Obito.dev",
+    slug: "knc-dev",
+    title: "KNC.dev",
     category: "Websites",
     year: "2026",
     summary: "This website: a cinematic 3D studio site with a scroll story, a code-built katana and a store that checks out on WhatsApp.",
     cover: "/work/site-hero.jpg",
     tech: ["Next.js 16", "React 19", "TypeScript", "Three.js", "React Three Fiber", "GLSL shaders", "GSAP", "Lenis", "Tailwind CSS 4", "Vercel"],
     role: "Concept, design, 3D, development and deployment",
-    live: { label: "obito-dev.vercel.app", href: "https://obito-dev.vercel.app" },
+    live: { label: "knc.dev", href: "https://obito-dev.vercel.app" },
     objective:
-      "Build a studio site that proves 3D and motion skill in the first seconds, explains what Obito does without a wall of text, and lets visitors buy products or book a project without needing a backend checkout.",
+      "Build a studio site that proves 3D and motion skill in the first seconds, explains what KNC does without a wall of text, and lets visitors buy products or book a project without needing a backend checkout.",
     process: [
-      { step: "Concept", text: "A '404 — boring websites not found' idea: the site positions Obito as the error in a system of template websites." },
+      { step: "Concept", text: "A '404 — boring websites not found' idea: the site positions KNC as the error in a system of template websites." },
       { step: "3D direction", text: "An original 'void eye' rendered with a custom GLSL shader, a red vortex, floating shards, and a katana modelled entirely in code (no downloaded models)." },
       { step: "Motion", text: "GSAP ScrollTrigger choreography with Lenis smooth scrolling: a pinned manifesto, a 3D work flythrough, chapter labels that decode on scroll." },
       { step: "Commerce & contact", text: "A cart that keeps state in the browser and sends an itemised order to WhatsApp or Instagram, plus a contact picker that never prints the phone number or email." },
@@ -62,20 +62,20 @@ export const caseStudies: CaseStudy[] = [
       "Contact picker for WhatsApp, Instagram and email that opens the apps directly",
     ],
     results: [
-      "Live in production at obito-dev.vercel.app",
+      "Live in production at knc.dev",
       "Every push to the main branch deploys automatically",
       "All 3D assets are built in code: no paid themes, templates or downloaded 3D models",
     ],
     gallery: [
-      { src: "/work/site-hero.jpg", alt: "Obito.dev hero: 'Cut through the noise' with the katana in a red vortex" },
+      { src: "/work/site-hero.jpg", alt: "KNC.dev hero: 'Cut through the noise' with the katana in a red vortex" },
       { src: "/work/site-manifesto.jpg", alt: "Pinned manifesto line over the vortex with the void eye" },
       { src: "/work/site-work.jpg", alt: "3D work flythrough showing a concept storefront screen" },
-      { src: "/work/site-mobile.jpg", alt: "Obito.dev hero on a phone", tall: true },
+      { src: "/work/site-mobile.jpg", alt: "KNC.dev hero on a phone", tall: true },
     ],
   },
   {
-    slug: "obito-store",
-    title: "The Obito Store",
+    slug: "knc-store",
+    title: "The KNC Store",
     category: "E-commerce",
     year: "2026",
     summary: "A store inside the studio site: 3D product boxes, bundle and size pickers, and an itemised WhatsApp checkout.",
@@ -98,7 +98,7 @@ export const caseStudies: CaseStudy[] = [
       "Cart that survives page reloads",
     ],
     results: [
-      "Live as the Shop section of obito-dev.vercel.app",
+      "Live as the Shop section of knc.dev",
       "Orders arrive as a ready-to-read WhatsApp message with every line itemised",
     ],
     gallery: [
@@ -112,13 +112,13 @@ export const caseStudies: CaseStudy[] = [
     title: "Cut Through the Noise",
     category: "Advertisements",
     year: "2026",
-    summary: "A 20-second vertical brand ad for Obito: kinetic type over real site captures, built in code with Remotion.",
+    summary: "A 20-second vertical brand ad for KNC: kinetic type over real site captures, built in code with Remotion.",
     cover: "/work/ad-hook.jpg",
     coverTall: true,
     tech: ["Remotion", "React", "OpenMontage pipeline", "Playwright captures", "FFmpeg"],
     role: "Script, edit, motion design and render",
     live: { label: "Watch it in the Ads section", href: "/#ads" },
-    objective: "A 9:16 reel for Instagram that says what Obito does in 20 seconds and ends on a clear call to action.",
+    objective: "A 9:16 reel for Instagram that says what KNC does in 20 seconds and ends on a clear call to action.",
     process: [
       { step: "Brief & script", text: "Hook ('Most websites are forgettable'), turn, proof, range and CTA, mapped to exact seconds." },
       { step: "Capture", text: "Screens captured from the real site. No stock footage and no AI-generated imagery." },
@@ -140,7 +140,7 @@ export const caseStudies: CaseStudy[] = [
     title: "The Void Eye",
     category: "Branding",
     year: "2026",
-    summary: "Obito's original mark: one eye that works as a logo, a favicon, a WebGL shader and a video end card.",
+    summary: "KNC's original mark: one eye that works as a logo, a favicon, a WebGL shader and a video end card.",
     cover: "/work/eye-mark.jpg",
     tech: ["SVG", "GLSL", "Three.js", "CSS animation"],
     role: "Identity design",
@@ -151,7 +151,7 @@ export const caseStudies: CaseStudy[] = [
       { step: "Motion", text: "A shader version in the 3D scene: gaze follows the cursor, the ring spins, and a click makes it flare." },
     ],
     features: ["Vector logo that stays sharp at 16 px and on a billboard", "Animated WebGL version in the site's 3D scene", "Used consistently across site, store and video"],
-    results: ["In use as the logo, favicon and product emblem across obito-dev.vercel.app", "Used as the end card of the Obito brand ad"],
+    results: ["In use as the logo, favicon and product emblem across knc.dev", "Used as the end card of the KNC brand ad"],
     gallery: [
       { src: "/work/eye-mark.jpg", alt: "The void eye mark on black" },
       { src: "/work/eye-in-scene.jpg", alt: "The void eye rendered in the 3D scene" },
@@ -165,7 +165,7 @@ export const placeholders: { category: Category; title: string; text: string }[]
   {
     category: "AI Applications",
     title: "Your AI product",
-    text: "Placeholder: no AI case study yet. This slot is reserved for the first AI application Obito ships: chat interfaces, AI-assisted tools and dashboards.",
+    text: "Placeholder: no AI case study yet. This slot is reserved for the first AI application KNC ships: chat interfaces, AI-assisted tools and dashboards.",
   },
 ];
 
@@ -174,7 +174,7 @@ export const placeholders: { category: Category; title: string; text: string }[]
 export const about = {
   title: "A one-person studio that builds like a team.",
   body: [
-    "Obito is an independent creative developer from India. Every site, ad and identity on this page is designed and built by Obito: concept, 3D, motion, code and launch.",
+    "KNC is an independent creative developer from India. Every site, ad and identity on this page is designed and built by KNC: concept, 3D, motion, code and launch.",
     "The work sits where websites meet cinema: interfaces with depth, motion with intent, and pages people actually remember. Small businesses and creators get the kind of site usually reserved for big-agency budgets.",
   ],
   principles: [
@@ -184,7 +184,7 @@ export const about = {
   ],
 };
 
-/** What Obito offers, in plain words. `from` links each service to a price where one exists. */
+/** What KNC offers, in plain words. `from` links each service to a price where one exists. */
 export const studioServices = [
   { id: "web", title: "3D & cinematic websites", text: "Scroll stories, WebGL heroes, motion and micro-interactions on a fast Next.js build.", from: 14999 },
   { id: "business", title: "Business websites", text: "Clear, fast, mobile-first sites that explain what you do and turn visitors into enquiries.", from: 14999 },

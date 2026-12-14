@@ -13,9 +13,6 @@ import Vortex from "./Vortex";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
 import Shards from "./Shards";
-import KNCEmblem from "./KNCEmblem";
-import BloodMoon from "./BloodMoon";
-import ToriiGates from "./ToriiGates";
 
 const damp = THREE.MathUtils.damp;
 
@@ -129,10 +126,7 @@ export default function Scene() {
     >
       <ScrollSampler />
       <Rig />
-      <BloodMoon />
-      <ToriiGates />
       <Vortex />
-      <KNCEmblem />
       <Particles />
       <Shards />
       <Katana />

@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
-  description: "How cancellations and refunds work for Obito projects and store orders.",
+  description: "How cancellations and refunds work for KNC projects and store orders.",
   alternates: { canonical: "/refunds" },
 };
 
@@ -12,7 +12,7 @@ export default function Refunds() {
     <LegalPage
       kicker="Legal"
       title="Refunds & Cancellation"
-      intro="Clear rules, so nobody is surprised. This policy covers design and development projects and orders from the Obito store."
+      intro="Clear rules, so nobody is surprised. This policy covers design and development projects and orders from the KNC store."
       sections={[
         {
           h: "Projects: cancelling before work starts",
@@ -33,8 +33,8 @@ export default function Refunds() {
           ],
         },
         {
-          h: "If Obito cancels",
-          p: ["If Obito cannot complete a project, you get a full refund for any work not yet delivered."],
+          h: "If KNC cancels",
+          p: ["If KNC cannot complete a project, you get a full refund for any work not yet delivered."],
         },
         {
           h: "Store orders",

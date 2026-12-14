@@ -11,7 +11,7 @@ type Line =
   | { kind: "out"; text: string; tone?: "accent" | "dim" | "bone" }
   | { kind: "link"; text: string; href: string };
 
-const PROMPT = "obito@void:~$";
+const PROMPT = "knc@void:~$";
 
 /** Run a command and return its output lines. */
 function run(raw: string): Line[] | "clear" {
@@ -232,7 +232,7 @@ export default function Terminal() {
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
               <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
               <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-[11px] tracking-[0.15em] text-ash">obito@void — zsh</span>
+              <span className="ml-3 font-mono text-[11px] tracking-[0.15em] text-ash">knc@void — zsh</span>
             </div>
             <div
               ref={body}

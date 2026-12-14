@@ -13,11 +13,7 @@ export default function Preloader() {
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
-    const numEl = q(".pl-count")[0] as HTMLElement;
     const counter = { v: 0 };
-    const render = () => {
-      numEl.textContent = String(Math.round(counter.v)).padStart(3, "0");
-    };
 
     const announce = () => {
       appState.ready = true;
@@ -40,7 +36,7 @@ export default function Preloader() {
     const finish = () => {
       outro = gsap
         .timeline({ onComplete: () => setDone(true) })
-        .to(counter, { v: 100, duration: 0.25, ease: "power2.out", onUpdate: render })
+        .to(counter, { v: 100, duration: 0.25, ease: "power2.out" })
         .to(q(".pl-center"), { scale: 1.5, opacity: 0, duration: 0.45, ease: "power3.in" }, "+=0.05")
         .to(q(".pl-line"), { scaleX: 1, duration: 0.35, ease: "power3.inOut" }, "<0.1")
         .add(announce)
@@ -53,7 +49,6 @@ export default function Preloader() {
       v: 90,
       duration: 0.9,
       ease: "power1.inOut",
-      onUpdate: render,
       onComplete: () => {
         const start = performance.now();
         const wait = () => {
@@ -61,7 +56,6 @@ export default function Preloader() {
           else {
             // keep the number moving while the 3D scene finishes loading
             counter.v = 90 + 9 * Math.min(1, (performance.now() - start) / 1200);
-            render();
             raf = requestAnimationFrame(wait);
           }
         };
@@ -87,12 +81,11 @@ export default function Preloader() {
 
       <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-6">
         <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
-        <div className="font-mono text-[10px] tracking-[0.5em] text-bone/50">AWAKENING</div>
-        <div className="pl-count font-display text-7xl leading-none text-bone sm:text-8xl">000</div>
+        <div className="font-mono text-[10px] tracking-[0.5em] text-bone/50">LOADING</div>
       </div>
 
       <div className="absolute bottom-6 left-6 font-mono text-[10px] tracking-[0.3em] text-bone/40 sm:left-10">
-        OBITO.DEV
+        KNC.DEV
       </div>
       <div className="absolute bottom-6 right-6 font-jp text-sm text-blood/70 sm:right-10">覚醒</div>
     </div>

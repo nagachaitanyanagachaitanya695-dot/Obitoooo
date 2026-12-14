@@ -3,8 +3,8 @@
  */
 
 export const site = {
-  name: "Obito",
-  domain: "obito.dev",
+  name: "KNC",
+  domain: "knc.dev",
   handle: "obito.dev_404",
   role: "Freelance Developer",
   tagline: "Cinematic 3D websites, cinematic ads and a store full of drops.",
@@ -27,7 +27,7 @@ export const site = {
 export const manifesto: { text: string; big?: boolean; accent?: string }[] = [
   { text: "Most websites are forgettable.", big: true },
   { text: "Same template. Same stock photos. Same “we’re passionate about innovation.”" },
-  { text: "I’m Obito — the 404 in that system.", big: true, accent: "404" },
+  { text: "I’m KNC — the 404 in that system.", big: true, accent: "404" },
   { text: "I build websites with depth, motion and a pulse." },
   { text: "The kind people screenshot and send to friends.", big: true, accent: "screenshot" },
 ];

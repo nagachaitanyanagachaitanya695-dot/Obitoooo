@@ -4,9 +4,9 @@
  */
 type AppState = { ready: boolean; sceneReady: boolean };
 
-const g = globalThis as typeof globalThis & { __obitoApp?: AppState };
+const g = globalThis as typeof globalThis & { __kncApp?: AppState };
 
-export const appState: AppState = (g.__obitoApp ??= { ready: false, sceneReady: false });
+export const appState: AppState = (g.__kncApp ??= { ready: false, sceneReady: false });
 
-export const READY_EVENT = "obito:ready";
-export const SCENE_READY_EVENT = "obito:scene-ready";
+export const READY_EVENT = "knc:ready";
+export const SCENE_READY_EVENT = "knc:scene-ready";

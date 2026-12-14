@@ -14,7 +14,7 @@ export default function LegalPage({ kicker, title, intro, sections }: { kicker: 
     <main id="main" className="relative px-5 pb-24 pt-32 sm:px-10 sm:pt-40">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="reveal inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-bone/60 hover:text-bone">
-          ← Back to Obito
+          ← Back to KNC
         </Link>
         <div className="reveal mt-10 font-mono text-[11px] uppercase tracking-[0.3em] text-blood" style={{ animationDelay: "80ms" }}>
           {kicker}
