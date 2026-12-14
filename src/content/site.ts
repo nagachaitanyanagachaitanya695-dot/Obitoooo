@@ -123,6 +123,9 @@ export const processSteps = ["you DM me", "we plan it", "I design & build", "we 
 export const currency = "₹";
 
 export const products: { id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string }[] = [
+  // Stocked from RDH Robotics (rdhrobotics.in). Prices are theirs; "USB D-Byte" is their starting price.
+  { id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF analyzer · by RDH Robotics", price: 1499, image: "", hue: 8, badge: "New" },
+  { id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB board · from · by RDH Robotics", price: 849, image: "", hue: 350 },
   { id: "drop-01", name: "Drop 01", kind: "Limited release", price: 999, image: "", hue: 0, badge: "New" },
   { id: "drop-02", name: "Drop 02", kind: "Limited release", price: 1499, image: "", hue: 18 },
   { id: "drop-03", name: "Drop 03", kind: "Limited release", price: 799, image: "", hue: 345 },
