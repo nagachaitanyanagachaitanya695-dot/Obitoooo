@@ -219,7 +219,7 @@ export const products: Product[] = [
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },
   {
-    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "/products/t-embed-cc1101.jpg", hue: 348,
+    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 13499, image: "/products/t-embed-cc1101.jpg", hue: 348,
     desc: "A compact all-in-one wireless lab built around the ESP32-S3. Wi-Fi and BLE sit alongside Sub-GHz, 2.4 GHz, NFC/RFID and infrared in a single desktop-and-pocket device with a rotary encoder and colour screen.",
     features: [
       "ESP32-S3 with Wi-Fi and Bluetooth LE",
