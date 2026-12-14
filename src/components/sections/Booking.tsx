@@ -94,7 +94,7 @@ export default function Booking() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".b-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      gsap.from(".b-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 88%" } });
       gsap.from(".b-form", { y: 80, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".b-form", start: "top 88%" } });
     }, root);
     return () => ctx.revert();

@@ -15,7 +15,7 @@ export default function Pricing() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".pc-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      gsap.from(".pc-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 88%" } });
       gsap.from(".pc-pkg", { y: 100, opacity: 0, rotateY: -18, duration: 1.3, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".pc-pkgs", start: "top 85%" } });
       gsap.from(".pc-fade", { y: 50, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: ".pc-more", start: "top 88%" } });
     }, root);

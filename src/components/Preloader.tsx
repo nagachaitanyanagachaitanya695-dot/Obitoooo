@@ -40,25 +40,30 @@ export default function Preloader() {
     const finish = () => {
       outro = gsap
         .timeline({ onComplete: () => setDone(true) })
-        .to(counter, { v: 100, duration: 0.45, ease: "power2.out", onUpdate: render })
-        .to(q(".pl-center"), { scale: 1.5, opacity: 0, duration: 0.6, ease: "power3.in" }, "+=0.1")
-        .to(q(".pl-line"), { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, "<0.15")
+        .to(counter, { v: 100, duration: 0.25, ease: "power2.out", onUpdate: render })
+        .to(q(".pl-center"), { scale: 1.5, opacity: 0, duration: 0.45, ease: "power3.in" }, "+=0.05")
+        .to(q(".pl-line"), { scaleX: 1, duration: 0.35, ease: "power3.inOut" }, "<0.1")
         .add(announce)
-        .to(q(".pl-top"), { yPercent: -100, duration: 1.2, ease: "expo.inOut" }, "<0.2")
-        .to(q(".pl-bottom"), { yPercent: 100, duration: 1.2, ease: "expo.inOut" }, "<")
+        .to(q(".pl-top"), { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "<0.15")
+        .to(q(".pl-bottom"), { yPercent: 100, duration: 0.9, ease: "expo.inOut" }, "<")
         .to(q(".pl-line"), { opacity: 0, duration: 0.5 }, "<0.35");
     };
 
     const intro = gsap.to(counter, {
       v: 90,
-      duration: 2.1,
-      ease: "power2.inOut",
+      duration: 0.9,
+      ease: "power1.inOut",
       onUpdate: render,
       onComplete: () => {
         const start = performance.now();
         const wait = () => {
-          if (sceneReady || performance.now() - start > 2500) finish();
-          else raf = requestAnimationFrame(wait);
+          if (sceneReady || performance.now() - start > 1200) finish();
+          else {
+            // keep the number moving while the 3D scene finishes loading
+            counter.v = 90 + 9 * Math.min(1, (performance.now() - start) / 1200);
+            render();
+            raf = requestAnimationFrame(wait);
+          }
         };
         wait();
       },

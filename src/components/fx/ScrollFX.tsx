@@ -18,24 +18,24 @@ export default function ScrollFX() {
         gsap.set(el, { perspective: 1400 });
         gsap.fromTo(
           inner,
-          { rotateX: 9, y: 120, scale: 0.94, opacity: 0.25, transformOrigin: "50% 0%" },
+          { rotateX: 5, y: 70, scale: 0.97, opacity: 0.55, transformOrigin: "50% 0%" },
           {
             rotateX: 0,
             y: 0,
             scale: 1,
             opacity: 1,
             ease: "none",
-            scrollTrigger: { trigger: el, start: "top bottom", end: "top 35%", scrub: 0.8 },
+            scrollTrigger: { trigger: el, start: "top bottom", end: "top 60%", scrub: 0.5 },
           },
         );
         gsap.to(inner, {
-          rotateX: -6,
-          scale: 0.94,
-          opacity: 0.35,
+          rotateX: -3,
+          scale: 0.97,
+          opacity: 0.7,
           transformOrigin: "50% 100%",
           ease: "none",
           immediateRender: false,
-          scrollTrigger: { trigger: el, start: "bottom 40%", end: "bottom top", scrub: 0.8 },
+          scrollTrigger: { trigger: el, start: "bottom 25%", end: "bottom top", scrub: 0.5 },
         });
       });
       ScrollTrigger.refresh();

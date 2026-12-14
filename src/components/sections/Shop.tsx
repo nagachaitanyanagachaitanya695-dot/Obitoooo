@@ -16,7 +16,7 @@ export default function Shop() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".s-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      gsap.from(".s-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 88%" } });
       gsap.utils.toArray<HTMLElement>(".s-card").forEach((card, i) => {
         gsap.from(card, {
           y: 120,

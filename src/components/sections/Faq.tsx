@@ -10,7 +10,7 @@ export default function Faq() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".fq-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      gsap.from(".fq-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 88%" } });
       gsap.from(".fq-item", { y: 30, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.05, scrollTrigger: { trigger: ".fq-list", start: "top 85%" } });
     }, root);
     return () => ctx.revert();

@@ -77,7 +77,7 @@ export default function Ads() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".a-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 75%" } });
+      gsap.from(".a-line", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: root.current, start: "top 88%" } });
       // the reel fans out like film frames as it scrolls into view
       gsap.from(".a-reel > *", {
         y: 160,

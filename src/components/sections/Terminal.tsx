@@ -141,7 +141,7 @@ export default function Terminal() {
         duration: 1.3,
         ease: "expo.out",
         stagger: 0.08,
-        scrollTrigger: { trigger: el, start: "top 75%" },
+        scrollTrigger: { trigger: el, start: "top 88%" },
       });
       gsap.from(".t-window", {
         y: 80,
