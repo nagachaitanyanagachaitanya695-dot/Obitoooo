@@ -79,7 +79,7 @@ export default function Shop() {
                       {p.badge}
                     </span>
                   )}
-                  <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{money(price)}</span>
+                  <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{price ? money(price) : "Ask price"}</span>
                 </div>
                 <div className="p-6 [transform:translateZ(30px)]">
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>

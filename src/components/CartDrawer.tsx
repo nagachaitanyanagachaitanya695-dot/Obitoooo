@@ -11,6 +11,7 @@ export default function CartDrawer() {
   const open = useCartOpen();
   const lines = cartLines(cart);
   const total = lines.reduce((n, l) => n + l.product.price * l.qty, 0);
+  const hasAsk = lines.some((l) => !l.product.price);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const wasOpen = useRef(false);
@@ -41,8 +42,8 @@ export default function CartDrawer() {
   const orderMessage = () =>
     [
       `Hi ${site.name}! I'd like to buy:`,
-      ...lines.map((l) => `• ${l.product.name} (${l.product.kind}) × ${l.qty} — ${money(l.product.price * l.qty)}`),
-      `Total: ${money(total)}`,
+      ...lines.map((l) => `• ${l.product.name} (${l.product.kind}) × ${l.qty} — ${l.product.price ? money(l.product.price * l.qty) : "price on request, please confirm"}`),
+      `Total${hasAsk ? " (priced items only)" : ""}: ${money(total)}`,
     ].join("\n");
 
   return (
@@ -80,7 +81,7 @@ export default function CartDrawer() {
                     {qty}
                     <button onClick={() => cartStore.setQty(p.id, qty + 1)} className="h-7 w-7 rounded-full border border-bone/20 hover:border-bone" aria-label={`Add one ${p.name}`}>+</button>
                   </div>
-                  <span className="font-mono text-sm">{money(p.price * qty)}</span>
+                  <span className="font-mono text-sm">{p.price ? money(p.price * qty) : "Ask price"}</span>
                 </div>
               </div>
             </div>
@@ -91,6 +92,7 @@ export default function CartDrawer() {
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-ash">Total</span>
             <span className="font-display text-4xl">{money(total)}</span>
           </div>
+          {hasAsk && <p className="mt-2 text-xs text-bone/50">Items marked “Ask price” aren’t in the total. I’ll confirm their price on WhatsApp.</p>}
           <button
             disabled={!lines.length}
             onClick={() => sendViaWhatsApp(orderMessage())}
