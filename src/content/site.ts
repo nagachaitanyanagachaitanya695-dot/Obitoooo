@@ -262,12 +262,6 @@ export const products: Product[] = [
     options: "Availability and delivery time are confirmed on WhatsApp after you order.",
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
-  { id: "drop-01", name: "Drop 01", kind: "Limited release", price: 1134, image: "", hue: 0, badge: "New" },
-  { id: "drop-02", name: "Drop 02", kind: "Limited release", price: 1634, image: "", hue: 18 },
-  { id: "drop-03", name: "Drop 03", kind: "Limited release", price: 934, image: "", hue: 345 },
-  { id: "drop-04", name: "Drop 04", kind: "Limited release", price: 2634, image: "", hue: 10, badge: "Bestseller" },
-  { id: "drop-05", name: "Drop 05", kind: "Limited release", price: 1434, image: "", hue: 330 },
-  { id: "drop-06", name: "Drop 06", kind: "Limited release", price: 734, image: "", hue: 25 },
 ];
 
 /* ------------------------------------------------------------------ *
