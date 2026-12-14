@@ -15,7 +15,7 @@ export default function Vortex() {
       new THREE.ShaderMaterial({
         vertexShader: auraVertex,
         fragmentShader: vortexFragment,
-        uniforms: { uTime: { value: 0 }, uIntensity: { value: 0.08 }, uCenter: { value: new THREE.Vector2() } },
+        uniforms: { uTime: { value: 0 }, uIntensity: { value: 0.15 }, uCenter: { value: new THREE.Vector2() } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -31,12 +31,12 @@ export default function Vortex() {
     u.uTime.value = time.current;
     const c = u.uCenter.value as THREE.Vector2;
     c.set(THREE.MathUtils.damp(c.x, state.pointer.x * 0.8, 2, dt), THREE.MathUtils.damp(c.y, state.pointer.y * 0.8, 2, dt));
-    const target = (0.12 + s.suck * 0.6 + s.outro * 0.03 + s.pulse * 0.25) * (1 - s.workVis * 0.5);
+    const target = (0.18 + s.suck * 0.6 + s.outro * 0.03 + s.pulse * 0.3) * (1 - s.workVis * 0.5);
     u.uIntensity.value = THREE.MathUtils.damp(u.uIntensity.value, target, 4, dt);
   });
 
   return (
-    <mesh position={[0, vh * 0.2, -6]} scale={40} material={material}>
+    <mesh position={[0, vh * 0.15, -6]} scale={55} material={material}>
       <planeGeometry />
     </mesh>
   );

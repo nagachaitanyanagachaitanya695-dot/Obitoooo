@@ -82,13 +82,13 @@ export default function Hero() {
           </span>
         </div>
 
-        <h1 className="mt-10 sm:mt-[11vh]" aria-label="Cut through the noise.">
+        <h1 className="mt-10 sm:mt-[11vh]" aria-label="Crafting the extraordinary.">
           <span className="block overflow-hidden">
-            <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88]">Cut through</span>
+            <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88]">Crafting</span>
           </span>
           <span className="block overflow-hidden pb-[0.1em]">
             <span className="h-line block font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
-              the <span className="text-gradient pr-[0.08em]">noise.</span>
+              the <span className="text-gradient pr-[0.08em]">extraordinary.</span>
             </span>
           </span>
         </h1>
@@ -154,6 +154,12 @@ export default function Hero() {
 
       <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
         一閃
+      </div>
+
+      {/* Scroll indicator */}
+      <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/25 sm:bottom-5">
+        <span className="font-mono text-[8px] uppercase tracking-[0.3em]">Scroll</span>
+        <div className="h-4 w-px animate-bounce bg-current" style={{ animationDuration: "2s" }} />
       </div>
     </section>
   );
