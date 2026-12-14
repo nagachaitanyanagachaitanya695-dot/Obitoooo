@@ -101,7 +101,7 @@ const kamuiFragment = /* glsl */ `
     float spin = uTime * (1.6 + uTwist * 5.0);
     float swirl = a * 3.0 + log(rn + 0.02) * (5.0 + uTwist * 8.0) - spin;
     float arms = smoothstep(-0.2, 0.7, sin(swirl));
-    float arms2 = smoothstep(0.3, 1.0, sin(swirl * 0.5 + 1.7));
+    float arms2 = smoothstep(0.3, 1.0, sin(a * 2.0 + log(rn + 0.02) * 3.0 - spin * 0.7 + 1.7));
 
     float inside = 1.0 - smoothstep(0.88, 1.0, rn);
     float depth = smoothstep(0.02, 0.75, rn);
