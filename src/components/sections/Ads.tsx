@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
 import { adServices } from "@/content/site";
@@ -15,10 +15,13 @@ export const requestBooking = (detail: { type?: string; pkg?: string; note?: str
 };
 
 /** Cinematic frame: letterbox bars, REC dot and a running timecode. */
-function Frame({ children, label, ratio }: { children: React.ReactNode; label: string; ratio: string }) {
+function Frame({ children, label, ratio, bare = false }: { children: React.ReactNode; label: string; ratio: string; bare?: boolean }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-ink ${ratio}`}>
       {children}
+      {bare ? (
+        <div className="pointer-events-none absolute right-3 top-3 z-10 font-mono text-[9px] tracking-[0.2em] text-bone/60">{label}</div>
+      ) : (<>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[9%] bg-black" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[9%] bg-black" />
       <div className="pointer-events-none absolute left-3 top-[11%] flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-bone/70">
@@ -27,7 +30,44 @@ function Frame({ children, label, ratio }: { children: React.ReactNode; label: s
       </div>
       <div className="pointer-events-none absolute right-3 top-[11%] font-mono text-[9px] tracking-[0.2em] text-bone/50">{label}</div>
       <div className="pointer-events-none absolute inset-0 bg-white" style={{ animation: "flash 4s infinite" }} />
+      </>)}
     </div>
+  );
+}
+
+/** The real ad: autoplays muted while on screen, tap for sound. */
+function AdVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.35 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <>
+      <video
+        ref={ref}
+        className="absolute inset-0 h-full w-full object-cover"
+        src="/ads/obito_ad_web.mp4"
+        poster="/ads/obito_ad_poster.jpg"
+        muted={muted}
+        loop
+        playsInline
+        preload="metadata"
+        aria-label="Obito brand ad: Cut through the noise"
+      />
+      <button
+        onClick={() => setMuted((m) => !m)}
+        data-cursor={muted ? "SOUND" : "MUTE"}
+        className="absolute bottom-3 left-3 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-bone backdrop-blur"
+        aria-label={muted ? "Turn sound on" : "Turn sound off"}
+      >
+        {muted ? "Sound off" : "Sound on"}
+      </button>
+    </>
   );
 }
 
@@ -76,17 +116,8 @@ export default function Ads() {
 
       {/* showreel */}
       <div className="a-reel mt-16 grid items-center gap-5 md:grid-cols-[0.55fr_1.4fr_0.8fr]">
-        <Frame label="REEL · 9:16" ratio="aspect-[9/16] mx-auto w-full max-w-[230px] md:max-w-[320px]">
-          <div className="absolute inset-0 grid place-items-center" style={{ background: "radial-gradient(70% 50% at 50% 40%, #5a0a14, #020103 70%)" }}>
-            <div className="text-center">
-              <div className="font-display text-6xl uppercase leading-[0.85] text-bone" style={{ animation: "zoom-in-out 4s cubic-bezier(.2,.8,.2,1) infinite" }}>
-                New
-                <br />
-                <span className="text-blood">Drop</span>
-              </div>
-              <div className="mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-bone/60">Swipe up ↑</div>
-            </div>
-          </div>
+        <Frame label="REEL · 9:16" bare ratio="aspect-[9/16] mx-auto w-full max-w-[230px] md:max-w-[320px]">
+          <AdVideo />
         </Frame>
 
         <Frame label="TRAILER · 16:9" ratio="aspect-video">
