@@ -47,20 +47,18 @@ const kamuiFragment = /* glsl */ `
     float spin = uTime * (1.4 + uTwist * 5.0);
     float swirl = a * 3.0 + log(rn + 0.02) * (7.0 + uTwist * 8.0) - spin;
     float arms = smoothstep(0.35, 0.95, sin(swirl));
-    float soft = smoothstep(-0.3, 1.0, sin(swirl));
     float arms2 = smoothstep(0.6, 1.0, sin(a * 2.0 + log(rn + 0.02) * 4.0 - spin * 0.6 + 1.3));
 
     float inside = 1.0 - smoothstep(0.9, 1.0, rn);
     float depth = smoothstep(0.0, 0.9, rn);
 
-    vec3 col = mix(vec3(0.01, 0.0, 0.005), vec3(0.16, 0.0, 0.02), depth);
-    col += vec3(0.95, 0.06, 0.12) * arms * depth * (0.35 + 0.65 * depth);
-    col += vec3(0.15, 0.0, 0.02) * soft * depth;
-    col += vec3(0.18, 0.007, 0.02) * arms2 * depth;
+    // Same black as the site's background, with the site's crimson (#e0152b) for the arms
+    vec3 col = vec3(0.88, 0.08, 0.17) * arms * depth * (0.3 + 0.7 * depth);
+    col += vec3(0.22, 0.01, 0.03) * arms2 * depth * depth;
     col *= inside;
 
     // Glowing edge
-    float rim = exp(-pow((rn - 0.98) * 7.0, 2.0)) * min(1.0, uOpen * 8.0);
+    float rim = exp(-pow((rn - 0.98) * 7.0, 2.0)) * min(1.0, uOpen * 8.0) * 0.7;
     col += vec3(1.0, 0.18, 0.24) * rim * 0.8;
 
     // Ripples in the space around it
