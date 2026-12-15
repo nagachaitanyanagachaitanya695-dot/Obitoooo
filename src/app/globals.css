@@ -264,7 +264,7 @@ body {
   text-transform: uppercase;
   transition: top 0.3s ease;
 }
-.skip-link:focus {
+.skip-link:focus-visible {
   top: 1rem;
 }
 

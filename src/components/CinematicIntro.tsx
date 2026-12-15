@@ -413,7 +413,7 @@ export default function CinematicIntro() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] touch-none"
+      className="fixed inset-0 z-[300] touch-none"
       style={{
         opacity: phase === "exit" ? 0 : 1,
         transition: `opacity ${FADE_MS}ms ease-out`,
