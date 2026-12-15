@@ -101,7 +101,7 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       fh: h,
       bg: face(0),
       content: (
-        <div className="flex h-full items-center justify-center font-jp text-[1.4em] text-blood/80">覚醒</div>
+        <div className="flex h-full items-center justify-center font-display text-[1.4em] tracking-[0.15em] text-blood/80">KNC</div>
       ),
     },
     {

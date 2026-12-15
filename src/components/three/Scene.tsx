@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
-import { appState, SCENE_READY_EVENT } from "@/lib/state";
+import { appState, INTRO_HOLD_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
@@ -114,9 +114,17 @@ function Effects() {
   );
 }
 
+const subscribeHold = (cb: () => void) => {
+  window.addEventListener(INTRO_HOLD_EVENT, cb);
+  return () => window.removeEventListener(INTRO_HOLD_EVENT, cb);
+};
+
 export default function Scene() {
+  // Paused while the intro swirl plays, so the intro runs at a steady frame rate
+  const hold = useSyncExternalStore(subscribeHold, () => appState.introHold, () => false);
   return (
     <Canvas
+      frameloop={hold ? "never" : "always"}
       dpr={[1, 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
