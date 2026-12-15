@@ -56,11 +56,11 @@ const kamuiFragment = /* glsl */ `
     float inside = 1.0 - smoothstep(0.9, 1.0, rn);
     float depth = smoothstep(0.0, 0.9, rn);
 
-    // Black like the site, crimson arms, ember-hot edges, white-pink core spark
+    // Only the site's black and crimson: brighter crimson on each arm's leading edge
     vec3 col = vec3(0.88, 0.08, 0.17) * arms * depth * (0.3 + 0.7 * depth);
-    col += vec3(1.0, 0.6, 0.27) * edge * depth * 0.9;
+    col += vec3(1.0, 0.16, 0.2) * edge * depth * 0.7;
     col += vec3(0.22, 0.01, 0.03) * arms2 * depth * depth;
-    col += vec3(1.0, 0.55, 0.6) * exp(-rn * 14.0) * 0.6 * step(0.01, uOpen);
+    col += vec3(0.9, 0.06, 0.12) * exp(-rn * 14.0) * 0.5 * step(0.01, uOpen);
     return col * inside;
   }
 
@@ -76,15 +76,12 @@ const kamuiFragment = /* glsl */ `
     float wave = exp(-sd * sd * 90.0) * uShockAmt;
     p += normalize(p + 1e-5) * wave * 0.06;
 
-    // Small RGB split, stronger as it spins faster
-    float ca = 0.004 + uTwist * 0.01 + wave * 0.02;
-    vec2 dir = normalize(p + 1e-5) * ca;
-    vec3 col = vec3(swirlCol(p + dir).r, swirlCol(p).g, swirlCol(p - dir).b);
+    vec3 col = swirlCol(p);
 
     float rn = r / max(uOpen, 0.0001);
     float inside = 1.0 - smoothstep(0.9, 1.0, rn);
     float rim = exp(-pow((rn - 0.98) * 7.0, 2.0)) * min(1.0, uOpen * 8.0) * 0.8;
-    col += vec3(1.0, 0.2, 0.26) * rim;
+    col += vec3(1.0, 0.1, 0.17) * rim;
 
     float ripple = sin(r * 30.0 - uTime * 6.0 - a * 2.0) * 0.5 + 0.5;
     float fall = exp(-max(rn - 1.0, 0.0) * 2.2) * smoothstep(0.0, 0.05, uOpen);
@@ -92,10 +89,10 @@ const kamuiFragment = /* glsl */ `
     col += vec3(0.5, 0.02, 0.08) * rg;
 
     // The shockwave ring itself
-    col += vec3(1.0, 0.35, 0.3) * wave * 0.9;
+    col += vec3(0.95, 0.08, 0.16) * wave * 0.9;
 
     float fl = uFlash * exp(-r * 6.0);
-    col += vec3(1.0, 0.45, 0.45) * fl;
+    col += vec3(1.0, 0.12, 0.2) * fl;
 
     float alpha = clamp(max(max(inside, rim), max(max(rg * 2.0, fl), wave)), 0.0, 1.0);
     gl_FragColor = vec4(col, alpha);
@@ -130,7 +127,7 @@ const sparkFragment = /* glsl */ `
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float d = exp(-dot(c, c) * 14.0);
-    vec3 col = mix(vec3(0.9, 0.08, 0.17), vec3(1.0, 0.62, 0.3), vHeat);
+    vec3 col = mix(vec3(0.55, 0.03, 0.08), vec3(1.0, 0.12, 0.2), vHeat);
     gl_FragColor = vec4(col * d, d * uAlpha);
   }
 `;
@@ -426,14 +423,6 @@ export default function CinematicIntro() {
     >
       <div ref={backdropRef} className="absolute inset-0 bg-black" />
       <div ref={mountRef} className="absolute inset-0" />
-      {phase === "playing" && (
-        <button
-          onClick={finish}
-          className="absolute bottom-8 right-8 z-10 rounded-full border border-bone/20 bg-black/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.25em] text-bone/70 backdrop-blur transition-colors hover:border-blood hover:text-bone"
-        >
-          Skip Intro
-        </button>
-      )}
     </div>
   );
 }
