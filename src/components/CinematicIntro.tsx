@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { INTRO_KEY, introHandoff } from "@/lib/state";
+import { appState, INTRO_KEY, SCENE_READY_EVENT, setIntroHold } from "@/lib/state";
 
 /**
  * Kamui intro, played once per visit:
@@ -13,14 +13,16 @@ import { INTRO_KEY, introHandoff } from "@/lib/state";
  * away from it, and a tap sends a pulse through everything.
  * Light on purpose: one shader quad, one points cloud, one instanced mesh.
  */
-const TOTAL_DURATION = 5200;
-const FADE_MS = 300;
+const TOTAL_DURATION = 5600;
+const FADE_MS = 450;
 
 function smoothstep(a: number, b: number, t: number): number {
   const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return x * x * (3 - 2 * x);
 }
 const damp = THREE.MathUtils.damp;
+/** Smooth, non-repeating wobble in -1..1 (sum of sines), used for the camera shake. */
+const wobble = (t: number, s: number) => (Math.sin(t * 23.1 + s) * 0.5 + Math.sin(t * 37.7 + s * 2.3) * 0.3 + Math.sin(t * 61.3 + s * 4.1) * 0.2);
 
 /* ─── Kamui swirl: full-screen quad ─── */
 const kamuiVertex = /* glsl */ `
@@ -139,7 +141,7 @@ export default function CinematicIntro() {
 
   const finish = useCallback(() => {
     sessionStorage.setItem(INTRO_KEY, "1");
-    introHandoff();
+    setIntroHold(false);
     setPhase((p) => (p === "done" ? p : "exit"));
   }, []);
 
@@ -151,10 +153,7 @@ export default function CinematicIntro() {
       const test = document.createElement("canvas");
       if (!(test.getContext("webgl2") || test.getContext("webgl"))) next = "done";
     }
-    if (next === "done") {
-      sessionStorage.setItem(INTRO_KEY, "1");
-      introHandoff();
-    }
+    if (next === "done") sessionStorage.setItem(INTRO_KEY, "1");
     const id = requestAnimationFrame(() => setPhase(next));
     return () => cancelAnimationFrame(id);
   }, []);
@@ -209,7 +208,7 @@ export default function CinematicIntro() {
     scene.add(quad);
 
     // ── Sparks ──
-    const sparkCount = small ? 260 : 600;
+    const sparkCount = small ? 220 : 420;
     const sparkGeo = new THREE.BufferGeometry();
     const ang = new Float32Array(sparkCount);
     const spd = new Float32Array(sparkCount);
@@ -236,7 +235,7 @@ export default function CinematicIntro() {
     scene.add(sparks);
 
     // ── Crystal shards orbiting in 3D ──
-    const shardCount = small ? 16 : 28;
+    const shardCount = small ? 14 : 24;
     const shardMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#2a0a10"),
       metalness: 0.55,
@@ -285,15 +284,34 @@ export default function CinematicIntro() {
     window.addEventListener("pointerdown", onDown, { passive: true });
 
     // ── Animation ──
-    const start = performance.now();
-    let last = start;
+    // Compile our shaders now, so the first visible frame doesn't hitch
+    renderer.compile(scene, camera);
+    let start = 0; // set once the main scene has compiled behind the black screen
+    let last = 0;
     let frame = 0;
-    let handedOff = false;
+    let released = false;
     let ended = false;
+    let waited = 0;
+    const begin = () => {
+      if (start) return;
+      setIntroHold(true); // pause the main scene; it is compiled and waiting
+      start = performance.now();
+      last = start;
+    };
+    const onSceneReady = () => requestAnimationFrame(begin);
+    if (appState.sceneReady) begin();
+    else window.addEventListener(SCENE_READY_EVENT, onSceneReady, { once: true });
     const world = new THREE.Vector3();
+    const drift = new THREE.Vector2();
 
     const tick = () => {
       frame = requestAnimationFrame(tick);
+      if (!start) {
+        // Never wait more than 2.5s on the main scene
+        if (!waited) waited = performance.now();
+        if (performance.now() - waited > 2500) begin();
+        return;
+      }
       const now = performance.now();
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -301,10 +319,10 @@ export default function CinematicIntro() {
       const p = Math.min(elapsed / TOTAL_DURATION, 1);
       const t = elapsed / 1000;
 
-      const appear = smoothstep(0.0, 0.12, p);
-      const open = smoothstep(0.12, 0.34, p);
-      const close = smoothstep(0.62, 0.86, p);
-      const reveal = smoothstep(0.66, 0.94, p);
+      const appear = smoothstep(0.0, 0.16, p);
+      const open = smoothstep(0.1, 0.38, p);
+      const close = smoothstep(0.6, 0.88, p);
+      const reveal = smoothstep(0.64, 0.97, p);
       const flash = smoothstep(0.84, 0.89, p) * (1 - smoothstep(0.89, 0.97, p));
       const burst = smoothstep(0.12, 0.42, p); // shockwave as it bursts open
       const implode = smoothstep(0.86, 1.0, p); // shockwave as it shuts
@@ -323,10 +341,10 @@ export default function CinematicIntro() {
       u.uRipple.value = appear * (1 - close) + pulse * 0.6;
       if (implode > 0) {
         u.uShock.value = implode * 2.6;
-        u.uShockAmt.value = (1 - implode) * 0.9;
+        u.uShockAmt.value = smoothstep(0.86, 0.9, p) * (1 - implode) * 0.9;
       } else {
         u.uShock.value = burst * 2.6;
-        u.uShockAmt.value = (1 - burst) * smoothstep(0.12, 0.16, p);
+        u.uShockAmt.value = (1 - burst) * smoothstep(0.1, 0.18, p);
       }
       u.uFlash.value = flash + pulse * 0.3;
       if (backdropRef.current) backdropRef.current.style.opacity = String(1 - reveal);
@@ -365,17 +383,20 @@ export default function CinematicIntro() {
       core.intensity = 18 * open * (1 - close) + pulse * 20;
 
       // Camera: drifts with the pointer and shakes on the burst and the implosion
-      const shake = (1 - burst) * smoothstep(0.12, 0.14, p) * 0.08 + (implode > 0 ? (1 - implode) * 0.1 : 0) + pulse * 0.04;
-      camera.position.x = damp(camera.position.x, pointer.x * 0.5, 2.5, dt) + (Math.random() - 0.5) * shake;
-      camera.position.y = damp(camera.position.y, pointer.y * 0.35, 2.5, dt) + (Math.random() - 0.5) * shake;
+      const shake = (1 - burst) * smoothstep(0.1, 0.18, p) * 0.06 + smoothstep(0.86, 0.9, p) * (1 - implode) * 0.07 + pulse * 0.03;
+      drift.x = damp(drift.x, pointer.x * 0.5, 2.5, dt);
+      drift.y = damp(drift.y, pointer.y * 0.35, 2.5, dt);
+      camera.position.x = drift.x + wobble(t, 1.7) * shake;
+      camera.position.y = drift.y + wobble(t, 4.2) * shake;
       camera.position.z = 6 - open * 0.6 + close * 0.8;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
 
-      if (!handedOff && p > 0.35) {
-        handedOff = true;
-        introHandoff();
+      // Let the main scene run again just before the site starts to show through
+      if (!released && p > 0.58) {
+        released = true;
+        setIntroHold(false);
       }
       if (!ended && p >= 1) {
         ended = true;
@@ -394,6 +415,8 @@ export default function CinematicIntro() {
 
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener(SCENE_READY_EVENT, onSceneReady);
+      setIntroHold(false);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
