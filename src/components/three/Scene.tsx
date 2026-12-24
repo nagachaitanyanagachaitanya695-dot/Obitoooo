@@ -92,6 +92,7 @@ function Rig() {
 }
 
 function Effects() {
+  const mobile = useThree((s) => s.size.width < 768);
   const ca = useRef<ChromaticAberrationEffect>(null);
   const offset = useRef(new THREE.Vector2(0.0006, 0.0006));
   useFrame(() => {
@@ -101,7 +102,7 @@ function Effects() {
     if (ca.current) ca.current.offset = offset.current;
   });
   return (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={mobile ? 0 : 4}>
       <Bloom mipmapBlur intensity={1.9} luminanceThreshold={0.38} luminanceSmoothing={0.25} radius={0.82} />
       <ChromaticAberration
         ref={ca}
@@ -127,7 +128,7 @@ function AdaptiveResolution() {
     const avg = a.time / a.frames;
     a.time = a.frames = 0;
     const dpr = gl.getPixelRatio();
-    if (avg > 1 / 45 && dpr > 0.75) setDpr(Math.max(0.75, dpr - 0.25));
+    if (avg > 1 / 45 && dpr > 1) setDpr(Math.max(1, dpr - 0.25));
   });
   return null;
 }

@@ -22,7 +22,8 @@ function ease(a: number, b: number, t: number) {
 const particleVS = /* glsl */ `
   #define TAU 6.28318530718
   attribute vec2 aRand;
-  uniform float uTime, uOpen, uMorph, uFade, uSize;
+  attribute vec4 aText; // xyz = place in the wordmark, w = 1 when the particle belongs to it
+  uniform float uTime, uOpen, uMorph, uText, uTextScale, uFade, uSize;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -48,16 +49,32 @@ const particleVS = /* glsl */ `
     float open = smoothstep(delay, delay + 0.55, uOpen);
     vec3 p = mix(galaxy, tunnel, m) * mix(0.02, 1.0, open);
 
+    // wordmark: particles leave the tunnel on a curved path and settle into the letters
+    float td = aRand.y * 0.4;
+    float word = smoothstep(td, td + 0.6, uText) * aText.w;
+    vec3 letter = aText.xyz * uTextScale;
+    letter += 0.012 * sin(uTime * vec3(1.7, 2.1, 1.3) + aRand.xyx * TAU);
+    float sway = sin(uTime * 0.7) * 0.28;
+    letter.xz = mat2(cos(sway), sin(sway), -sin(sway), cos(sway)) * letter.xz;
+    letter.z += 1.0;
+    float curl = (1.0 - word) * 2.2 * step(0.0001, word);
+    p = mix(p, letter, word);
+    p.xy = mat2(cos(curl * word), sin(curl * word), -sin(curl * word), cos(curl * word)) * p.xy;
+
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = max(-mv.z, 0.2);
-    gl_PointSize = clamp(uSize * (0.5 + aRand.x * aRand.x * 1.3) / dist, 1.0, uSize * 0.45);
+    gl_PointSize = clamp(uSize * (0.5 + aRand.x * aRand.x * 1.3) / dist, 1.0, uSize * 0.45) * mix(1.0, 0.62, word);
 
     float ends = smoothstep(0.0, 0.07, life) * (1.0 - smoothstep(0.8, 1.0, life));
     float heat = mix(1.0 - smoothstep(0.0, 1.8, gr), 0.35 * (1.0 - life), m);
     heat = max(heat, step(0.955, aRand.y) * 0.9);
     vColor = mix(vec3(0.85, 0.035, 0.08), vec3(1.0, 0.55, 0.36), heat);
-    vAlpha = open * mix(0.8, ends, m) * uFade * smoothstep(0.2, 1.4, dist);
+    vec3 ink = mix(vec3(1.0, 0.16, 0.14), vec3(1.0, 0.86, 0.74), smoothstep(-0.8, 0.8, aText.y + scatter * 0.5));
+    float glint = exp(-pow((aText.x - (fract(uTime * 0.28) * 7.0 - 3.5)) * 2.2, 2.0));
+    vColor = mix(vColor, ink * (0.85 + glint * 1.6), word);
+    float behind = 1.0 - 0.7 * uText * (1.0 - aText.w);
+    vAlpha = open * mix(mix(0.8, ends, m) * behind, 0.95, word) * uFade * smoothstep(0.2, 1.4, dist);
   }
 `;
 
@@ -71,76 +88,45 @@ const particleFS = /* glsl */ `
   }
 `;
 
-/* ─── Energy ribbons twisting down the tunnel ─── */
-const ribbonVS = /* glsl */ `
-  varying float vDepth;
-  void main() {
-    vDepth = uv.x;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+/** Samples the KNC wordmark into particle targets: xyz position plus a flag for membership. */
+function wordmarkTargets(count: number) {
+  const w = 480, h = 200;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-anton") || "Impact";
+  ctx.font = `190px ${family}, Impact, sans-serif`;
+  ctx.letterSpacing = "18px";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("KNC", w / 2 + 9, h / 2 + 6);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const inside = (x: number, y: number) => data[(y * w + x) * 4 + 3] > 128;
+  const fill: number[] = [], edge: number[] = [];
+  let min = w, max = 0;
+  for (let y = 2; y < h - 2; y++)
+    for (let x = 2; x < w - 2; x++) {
+      if (!inside(x, y)) continue;
+      min = Math.min(min, x);
+      max = Math.max(max, x);
+      const isEdge = !inside(x - 2, y) || !inside(x + 2, y) || !inside(x, y - 2) || !inside(x, y + 2);
+      (isEdge ? edge : fill).push(x, y);
+    }
+  const out = new Float32Array(count * 4);
+  if (!fill.length) return { targets: out, width: 1 };
+  const unit = 1.7 / 170;
+  for (let i = 0; i < count; i++) {
+    if (Math.random() > 0.6) continue;
+    const onEdge = Math.random() < 0.5; // half the particles trace the outline so the letters stay crisp
+    const src = onEdge ? edge : fill;
+    const j = Math.floor(Math.random() * (src.length / 2)) * 2;
+    out[i * 4] = (src[j] + Math.random() - (min + max) / 2) * unit;
+    out[i * 4 + 1] = -(src[j + 1] + Math.random() - h / 2) * unit;
+    out[i * 4 + 2] = (Math.random() - 0.5) * (onEdge ? 0.26 : 0.14);
+    out[i * 4 + 3] = 1;
   }
-`;
-const ribbonFS = /* glsl */ `
-  uniform float uTime, uReveal, uFade;
-  varying float vDepth;
-  void main() {
-    float shown = smoothstep(1.0 - uReveal, 1.15 - uReveal, vDepth);
-    float pulse = pow(sin(vDepth * 22.0 - uTime * 4.0) * 0.5 + 0.5, 3.0);
-    float ends = smoothstep(0.0, 0.12, vDepth) * (1.0 - smoothstep(0.75, 1.0, vDepth));
-    gl_FragColor = vec4(mix(vec3(0.7, 0.02, 0.06), vec3(1.0, 0.3, 0.2), pulse), (0.12 + pulse * 0.5) * shown * ends * uFade);
-  }
-`;
-
-function ribbonGeometry(index: number, segments: number) {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 48; i++) {
-    const t = i / 48;
-    const a = (index / ARMS) * Math.PI * 2 + t * TWIST;
-    const r = PORTAL_RADIUS * (1 - 0.72 * Math.pow(t, 0.75));
-    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 1 - t * (TUNNEL_DEPTH + 1)));
-  }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segments, 0.022, 4, false);
-}
-
-/* ─── KNC emblem ─── */
-const LETTER_H = 1.6;
-const STROKE = 0.26;
-const polygon = (pts: [number, number][]) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-
-const letterK = () =>
-  polygon([[0, 0], [STROKE, 0], [STROKE, 0.5], [0.42, 0.7], [0.72, 0], [1.04, 0], [0.61, 0.93], [1.02, 1.6], [0.69, 1.6], [STROKE, 0.9], [STROKE, 1.6], [0, 1.6]]);
-const letterN = () =>
-  polygon([[0, 0], [STROKE, 0], [STROKE, 1.05], [0.78, 0], [1.04, 0], [1.04, 1.6], [0.78, 1.6], [0.78, 0.55], [STROKE, 1.6], [0, 1.6]]);
-function letterC() {
-  const r = LETTER_H / 2, gap = Math.PI * 0.27;
-  const s = new THREE.Shape();
-  s.absarc(r, r, r, gap, Math.PI * 2 - gap, false);
-  s.absarc(r, r, r - STROKE, Math.PI * 2 - gap, gap, true);
-  s.closePath();
-  return s;
-}
-
-/** Softbox studio so the metal has something to reflect. */
-function studioEnvironment(renderer: THREE.WebGLRenderer) {
-  const studio = new THREE.Scene();
-  const box = new THREE.PlaneGeometry(1, 1);
-  const panel = (rgb: [number, number, number], pos: [number, number, number], w: number, h: number) => {
-    const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide }));
-    m.position.set(...pos);
-    m.scale.set(w, h, 1);
-    m.lookAt(0, 0, 0);
-    studio.add(m);
-  };
-  panel([9, 8.4, 8], [0, 6, 4], 9, 2);
-  panel([5, 4.6, 4.4], [-5, 1, 6], 1.6, 7);
-  panel([9, 0.5, 0.8], [6, -1, 3], 2.5, 8);
-  panel([6, 0.3, 0.5], [0, -6, 3], 9, 2);
-  panel([1.2, 1.1, 1.15], [2, 1, 8], 5, 3);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(studio, 0.03);
-  pmrem.dispose();
-  box.dispose();
-  studio.traverse((o) => o instanceof THREE.Mesh && o.material.dispose());
-  return target;
+  return { targets: out, width: (max - min) * unit };
 }
 
 export default function CinematicIntro() {
@@ -188,16 +174,15 @@ export default function CinematicIntro() {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", stencil: false });
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false });
     } catch {
       const id = requestAnimationFrame(() => setPhase("exit"));
       return () => cancelAnimationFrame(id);
     }
     const mobile = window.innerWidth < 768;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 1);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -208,17 +193,19 @@ export default function CinematicIntro() {
     const vortex = new THREE.Group();
     scene.add(vortex);
 
-    const count = mobile ? 20000 : 42000;
+    const count = mobile ? 16000 : 42000;
     const seeds = new Float32Array(count * 3).map(() => Math.random());
     const rand = new Float32Array(count * 2).map(() => Math.random());
     const pGeo = own(new THREE.BufferGeometry());
     pGeo.setAttribute("position", new THREE.BufferAttribute(seeds, 3));
     pGeo.setAttribute("aRand", new THREE.BufferAttribute(rand, 2));
+    const wordmark = wordmarkTargets(count);
+    pGeo.setAttribute("aText", new THREE.BufferAttribute(wordmark.targets, 4));
     const pMat = own(
       new THREE.ShaderMaterial({
         vertexShader: particleVS,
         fragmentShader: particleFS,
-        uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uMorph: { value: 0 }, uFade: { value: 1 }, uSize: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uMorph: { value: 0 }, uText: { value: 0 }, uTextScale: { value: 1 }, uFade: { value: 1 }, uSize: { value: 1 } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -228,48 +215,6 @@ export default function CinematicIntro() {
     points.frustumCulled = false;
     vortex.add(points);
 
-    const rMat = own(
-      new THREE.ShaderMaterial({
-        vertexShader: ribbonVS,
-        fragmentShader: ribbonFS,
-        uniforms: { uTime: { value: 0 }, uReveal: { value: 0 }, uFade: { value: 1 } },
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const ribbons = new THREE.Group();
-    for (let i = 0; i < ARMS; i++) ribbons.add(new THREE.Mesh(own(ribbonGeometry(i, mobile ? 90 : 140)), rMat));
-    vortex.add(ribbons);
-
-    const env = own(studioEnvironment(renderer));
-    const metal = own(
-      new THREE.MeshPhysicalMaterial({
-        color: "#d8d0d2",
-        metalness: 1,
-        roughness: 0.2,
-        clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        envMap: env.texture,
-        envMapIntensity: 1.1,
-      }),
-    );
-    const emblem = new THREE.Group();
-    let x = 0;
-    for (const [shape, width] of [[letterK(), 1.04], [letterN(), 1.04], [letterC(), 1.33]] as const) {
-      const geo = own(
-        new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.025, bevelSegments: 3, curveSegments: 40 }),
-      );
-      const letter = new THREE.Mesh(geo, metal);
-      letter.position.set(x, -LETTER_H / 2, -0.12);
-      emblem.add(letter);
-      x += width + 0.2;
-    }
-    const emblemWidth = x - 0.2;
-    emblem.children.forEach((c) => (c.position.x -= emblemWidth / 2));
-    scene.add(emblem);
-
-    let emblemFit = 1;
     const resize = () => {
       const w = window.innerWidth, h = window.innerHeight;
       camera.aspect = w / h;
@@ -278,8 +223,9 @@ export default function CinematicIntro() {
       renderer.setSize(w, h);
       pMat.uniforms.uSize.value = h * dpr * 0.052;
       const visibleWidth = 2 * 6 * Math.tan(THREE.MathUtils.degToRad(25)) * camera.aspect;
-      emblemFit = Math.min(0.85, (visibleWidth * 0.78) / emblemWidth);
-      vortex.scale.setScalar(camera.aspect < 0.8 ? 0.82 : 1);
+      const fit = camera.aspect < 0.8 ? 0.82 : 1;
+      vortex.scale.setScalar(fit);
+      pMat.uniforms.uTextScale.value = Math.min(1.25, (visibleWidth * 0.84) / wordmark.width) / fit;
     };
     resize();
     window.addEventListener("resize", resize);
@@ -293,19 +239,9 @@ export default function CinematicIntro() {
       pMat.uniforms.uOpen.value = ease(-0.06, 0.26, k);
       pMat.uniforms.uMorph.value = ease(0.18, 0.55, k);
       pMat.uniforms.uFade.value = fade;
-      rMat.uniforms.uTime.value = time;
-      rMat.uniforms.uReveal.value = ease(0.3, 0.62, k) * 1.15;
-      rMat.uniforms.uFade.value = fade;
-      ribbons.rotation.z = time * 0.45;
+      pMat.uniforms.uText.value = ease(0.36, 0.6, k) * (1 - ease(0.72, 0.9, k));
 
-      const shown = ease(0.36, 0.56, k);
-      const leave = ease(0.72, 0.9, k);
-      emblem.visible = shown > 0.001 && leave < 0.999;
-      emblem.scale.setScalar(Math.max(0.0001, emblemFit * shown * (1 - leave)));
-      emblem.position.set(0, Math.sin(time * 0.9) * 0.04, 1 - (1 - shown) * 7 - leave * 9);
-      emblem.rotation.set(Math.sin(time * 0.6) * 0.05, (1 - shown) * -2.4 + Math.sin(time * 0.8) * 0.22, 0);
-
-      const text = ease(0.48, 0.6, k) * (1 - ease(0.68, 0.76, k));
+      const text = ease(0.48, 0.6, k) * (1 - ease(0.7, 0.78, k));
       if (subtitle.current) subtitle.current.style.opacity = String(text);
 
       camera.position.set(Math.sin(time * 0.5) * 0.12, Math.cos(time * 0.4) * 0.1, 7 - push * 13);
@@ -372,7 +308,7 @@ export default function CinematicIntro() {
       <div ref={mount} className="absolute inset-0" />
       <p
         ref={subtitle}
-        className="absolute inset-x-0 top-[64%] text-center font-mono text-[11px] uppercase tracking-[0.4em] text-bone/80"
+        className="absolute inset-x-0 top-[66%] text-center font-mono text-[11px] uppercase tracking-[0.4em] text-bone/80"
         style={{ opacity: 0 }}
       >
         Creative Technology
