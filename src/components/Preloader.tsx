@@ -102,7 +102,6 @@ export default function Preloader() {
       <div className="absolute bottom-6 left-6 font-mono text-[10px] tracking-[0.3em] text-bone/40 sm:left-10">
         KNC.DEV
       </div>
-      <div className="absolute bottom-6 right-6 font-jp text-sm text-blood/70 sm:right-10">覚醒</div>
     </div>
   );
 }

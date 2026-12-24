@@ -113,21 +113,20 @@ export default function Hero() {
               </a>
             </Magnetic>
             <a
-              href="#projects"
+              href="#shop"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToTarget("#projects");
+                scrollToTarget("#shop");
               }}
               className="rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
             >
-              See the work
+              Visit shop
             </a>
           </div>
         </div>
 
         <div className="hidden gap-3 lg:flex">
           {[
-            { k: "Work", v: "Real builds", d: "Case studies, no mock-ups", href: "#projects" },
             { k: "Pricing", v: "From ₹14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
             { k: "Store", v: "New drops", d: "Order straight on WhatsApp", href: "#shop" },
           ].map((c) => (

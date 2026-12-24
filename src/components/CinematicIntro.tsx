@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { appState, markIntroPlayed, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
-const DURATION = 7.5; // seconds
+const DURATION = 6.6; // seconds
 const FADE_MS = 1000;
 const SCENE_WAIT_MS = 4000;
 const TUNNEL_DEPTH = 16;
@@ -132,7 +132,6 @@ function wordmarkTargets(count: number) {
 export default function CinematicIntro() {
   const [phase, setPhase] = useState<"idle" | "playing" | "exit" | "done">("idle");
   const mount = useRef<HTMLDivElement>(null);
-  const subtitle = useRef<HTMLParagraphElement>(null);
 
   // Wait for the homepage scene to compile its shaders first: that work would freeze the intro.
   useEffect(() => {
@@ -241,9 +240,6 @@ export default function CinematicIntro() {
       pMat.uniforms.uFade.value = fade;
       pMat.uniforms.uText.value = ease(0.36, 0.6, k) * (1 - ease(0.72, 0.9, k));
 
-      const text = ease(0.48, 0.6, k) * (1 - ease(0.7, 0.78, k));
-      if (subtitle.current) subtitle.current.style.opacity = String(text);
-
       camera.position.set(Math.sin(time * 0.5) * 0.12, Math.cos(time * 0.4) * 0.1, 7 - push * 13);
       camera.rotation.z = push * 0.5;
     };
@@ -297,7 +293,9 @@ export default function CinematicIntro() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] bg-black"
+      aria-hidden
+      data-intro
+      className="fixed inset-0 z-[300] touch-none bg-black"
       style={{
         opacity: phase === "exit" ? 0 : 1,
         transition: `opacity ${FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
@@ -306,21 +304,6 @@ export default function CinematicIntro() {
       }}
     >
       <div ref={mount} className="absolute inset-0" />
-      <p
-        ref={subtitle}
-        className="absolute inset-x-0 top-[66%] text-center font-mono text-[11px] uppercase tracking-[0.4em] text-bone/80"
-        style={{ opacity: 0 }}
-      >
-        Creative Technology
-      </p>
-      {phase === "playing" && (
-        <button
-          onClick={() => setPhase("exit")}
-          className="absolute bottom-8 right-8 z-10 rounded-full border border-bone/20 bg-black/70 px-5 py-2 font-mono text-xs uppercase tracking-[0.25em] text-bone/70 transition-colors hover:border-blood hover:text-bone"
-        >
-          Skip Intro
-        </button>
-      )}
     </div>
   );
 }
