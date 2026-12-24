@@ -1,593 +1,386 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { appState, markIntroPlayed, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
-const STORAGE_KEY = "knc-intro-played";
-const TOTAL_DURATION = 8000;
+const DURATION = 7.5; // seconds
+const FADE_MS = 1000;
+const SCENE_WAIT_MS = 4000;
+const TUNNEL_DEPTH = 16;
+const PORTAL_RADIUS = 3.1;
+const ARMS = 6;
+const TWIST = Math.PI * 3.4;
 
-function smoothstep(a: number, b: number, t: number): number {
+/** Quintic ease: zero velocity and acceleration at both ends, so phases blend without a visible kick. */
+function ease(a: number, b: number, t: number) {
   const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
-  return x * x * (3 - 2 * x);
+  return x * x * x * (x * (x * 6 - 15) + 10);
 }
 
-/* ─── K, N, C letter geometry ─── */
-const H = 1.6, B = 0.24, D = 0.16;
+/* ─── Particles: a spiral galaxy that folds into the dimensional tunnel, entirely on the GPU ─── */
+const particleVS = /* glsl */ `
+  #define TAU 6.28318530718
+  attribute vec2 aRand;
+  uniform float uTime, uOpen, uMorph, uFade, uSize;
+  varying vec3 vColor;
+  varying float vAlpha;
 
-function kShapes(): THREE.Shape[] {
-  const s1 = new THREE.Shape();
-  s1.moveTo(0, 0); s1.lineTo(B, 0); s1.lineTo(B, H); s1.lineTo(0, H); s1.closePath();
-  const s2 = new THREE.Shape();
-  const dx = H * 0.5 - B;
-  s2.moveTo(B, H * 0.5 - B * 0.5);
-  s2.lineTo(B + dx, H); s2.lineTo(B + dx - B * 1.1, H);
-  s2.lineTo(B, H * 0.5 + B * 0.3); s2.closePath();
-  const s3 = new THREE.Shape();
-  s3.moveTo(B, H * 0.5 + B * 0.1);
-  s3.lineTo(B + dx + B * 0.2, 0); s3.lineTo(B + dx + B * 1.3, 0);
-  s3.lineTo(B, H * 0.5 + B * 0.6); s3.closePath();
-  return [s1, s2, s3];
+  void main() {
+    float arm = floor(position.y * ${ARMS}.0) / ${ARMS}.0 * TAU;
+    float scatter = (aRand.x + aRand.y - 1.0);
+
+    // galaxy: a tilted disc, inner orbits faster than outer ones
+    float gr = 0.12 + pow(position.x, 0.7) * 3.3;
+    float ga = arm + gr * 1.5 + scatter * 0.55 + uTime * 1.1 / (gr + 0.6);
+    vec3 galaxy = vec3(cos(ga) * gr, sin(ga) * gr, (position.z - 0.5) * 0.35 / (0.5 + gr));
+    float c = cos(-1.12), s = sin(-1.12);
+    galaxy.yz = mat2(c, s, -s, c) * galaxy.yz;
+
+    // tunnel: every particle falls down the throat and re-enters at the mouth
+    float life = fract(position.x + uTime * (0.035 + aRand.y * 0.03));
+    float wall = ${PORTAL_RADIUS.toFixed(2)} * (1.0 - 0.72 * pow(life, 0.75)) + (position.z - 0.5) * 0.75 * (1.0 - life);
+    float ta = arm + life * ${TWIST.toFixed(3)} + scatter * 0.26 + uTime * 0.45;
+    vec3 tunnel = vec3(cos(ta) * wall, sin(ta) * wall, 1.0 - life * ${(TUNNEL_DEPTH + 1).toFixed(1)});
+
+    float delay = position.x * 0.45;
+    float m = smoothstep(delay, delay + 0.55, uMorph);
+    float open = smoothstep(delay, delay + 0.55, uOpen);
+    vec3 p = mix(galaxy, tunnel, m) * mix(0.02, 1.0, open);
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float dist = max(-mv.z, 0.2);
+    gl_PointSize = clamp(uSize * (0.5 + aRand.x * aRand.x * 1.3) / dist, 1.0, uSize * 0.45);
+
+    float ends = smoothstep(0.0, 0.07, life) * (1.0 - smoothstep(0.8, 1.0, life));
+    float heat = mix(1.0 - smoothstep(0.0, 1.8, gr), 0.35 * (1.0 - life), m);
+    heat = max(heat, step(0.955, aRand.y) * 0.9);
+    vColor = mix(vec3(0.85, 0.035, 0.08), vec3(1.0, 0.55, 0.36), heat);
+    vAlpha = open * mix(0.8, ends, m) * uFade * smoothstep(0.2, 1.4, dist);
+  }
+`;
+
+const particleFS = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float a = max(0.0, 1.0 - d);
+    gl_FragColor = vec4(vColor, a * a * vAlpha);
+  }
+`;
+
+/* ─── Energy ribbons twisting down the tunnel ─── */
+const ribbonVS = /* glsl */ `
+  varying float vDepth;
+  void main() {
+    vDepth = uv.x;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const ribbonFS = /* glsl */ `
+  uniform float uTime, uReveal, uFade;
+  varying float vDepth;
+  void main() {
+    float shown = smoothstep(1.0 - uReveal, 1.15 - uReveal, vDepth);
+    float pulse = pow(sin(vDepth * 22.0 - uTime * 4.0) * 0.5 + 0.5, 3.0);
+    float ends = smoothstep(0.0, 0.12, vDepth) * (1.0 - smoothstep(0.75, 1.0, vDepth));
+    gl_FragColor = vec4(mix(vec3(0.7, 0.02, 0.06), vec3(1.0, 0.3, 0.2), pulse), (0.12 + pulse * 0.5) * shown * ends * uFade);
+  }
+`;
+
+function ribbonGeometry(index: number, segments: number) {
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    const a = (index / ARMS) * Math.PI * 2 + t * TWIST;
+    const r = PORTAL_RADIUS * (1 - 0.72 * Math.pow(t, 0.75));
+    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 1 - t * (TUNNEL_DEPTH + 1)));
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segments, 0.022, 4, false);
 }
 
-function nShapes(): THREE.Shape[] {
-  const s1 = new THREE.Shape();
-  s1.moveTo(0, 0); s1.lineTo(B, 0); s1.lineTo(B, H); s1.lineTo(0, H); s1.closePath();
-  const s2 = new THREE.Shape();
-  const w = H * 0.55;
-  s2.moveTo(B * 0.5, H); s2.lineTo(B * 1.1, H);
-  s2.lineTo(w, B * 0.4); s2.lineTo(w - B * 0.6, 0); s2.closePath();
-  const s3 = new THREE.Shape();
-  const w2 = H * 0.55;
-  s3.moveTo(w2, 0); s3.lineTo(w2 + B, 0); s3.lineTo(w2 + B, H); s3.lineTo(w2, H); s3.closePath();
-  return [s1, s2, s3];
-}
+/* ─── KNC emblem ─── */
+const LETTER_H = 1.6;
+const STROKE = 0.26;
+const polygon = (pts: [number, number][]) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
 
-function cShape(): THREE.Shape {
+const letterK = () =>
+  polygon([[0, 0], [STROKE, 0], [STROKE, 0.5], [0.42, 0.7], [0.72, 0], [1.04, 0], [0.61, 0.93], [1.02, 1.6], [0.69, 1.6], [STROKE, 0.9], [STROKE, 1.6], [0, 1.6]]);
+const letterN = () =>
+  polygon([[0, 0], [STROKE, 0], [STROKE, 1.05], [0.78, 0], [1.04, 0], [1.04, 1.6], [0.78, 1.6], [0.78, 0.55], [STROKE, 1.6], [0, 1.6]]);
+function letterC() {
+  const r = LETTER_H / 2, gap = Math.PI * 0.27;
   const s = new THREE.Shape();
-  const r = H * 0.5, t = B;
-  const startAngle = -Math.PI * 0.3, endAngle = Math.PI * 0.3;
-  for (let i = 0; i <= 32; i++) {
-    const a = endAngle + (Math.PI * 2 - (endAngle - startAngle)) * (i / 32);
-    const px = r * Math.cos(a), py = r * Math.sin(a) + r;
-    if (i === 0) s.moveTo(px, py); else s.lineTo(px, py);
-  }
-  for (let i = 32; i >= 0; i--) {
-    const a = endAngle + (Math.PI * 2 - (endAngle - startAngle)) * (i / 32);
-    const ir = r - t;
-    const px = ir * Math.cos(a), py = ir * Math.sin(a) + r;
-    s.lineTo(px, py);
-  }
+  s.absarc(r, r, r, gap, Math.PI * 2 - gap, false);
+  s.absarc(r, r, r - STROKE, Math.PI * 2 - gap, gap, true);
   s.closePath();
   return s;
 }
 
-/* ─── Vortex tunnel constants ─── */
-const TUNNEL_RINGS = 30;
-const SPIRAL_ARMS = 6;
-const TUNNEL_DEPTH = 16;
-const PORTAL_RADIUS = 3.5;
-const SPIRAL_TURNS = Math.PI * 5;
-
-/* ─── Spiral arm energy shader ─── */
-const armVS = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const armFS = /* glsl */ `
-  uniform float uTime;
-  uniform float uIntensity;
-  uniform float uReveal;
-  varying vec2 vUv;
-
-  void main() {
-    float depth = vUv.y;
-
-    // Reveal from deep end outward (back-to-front)
-    if (depth < 1.0 - uReveal) discard;
-
-    // Energy pulse traveling into the tunnel
-    float pulse = sin(depth * 25.0 - uTime * 5.0) * 0.5 + 0.5;
-    pulse = pow(pulse, 2.5);
-
-    // Brighter toward the front opening
-    float fade = pow(1.0 - depth, 0.6);
-
-    // Cross-section glow: bright center, dark edges
-    float cross = 1.0 - 2.0 * abs(vUv.x - 0.5);
-    cross = pow(max(cross, 0.0), 0.4);
-
-    vec3 col = vec3(0.85, 0.06, 0.12) * (pulse * 0.7 + 0.3) * fade * cross;
-    col += vec3(0.3, 0.015, 0.04) * fade * cross;
-
-    float a = (pulse * 0.5 + 0.4) * fade * cross * uIntensity;
-    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
-  }
-`;
-
-/* ─── Background void glow shader ─── */
-const glowVS = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const glowFS = /* glsl */ `
-  uniform float uIntensity;
-  uniform float uTime;
-  varying vec2 vUv;
-  void main() {
-    vec2 c = vUv * 2.0 - 1.0;
-    float d = length(c);
-    float g = exp(-d * 1.6) * uIntensity;
-    // Subtle pulse
-    g *= 0.9 + 0.1 * sin(uTime * 2.0);
-    vec3 col = vec3(0.5, 0.03, 0.08) * g;
-    gl_FragColor = vec4(col, g * 0.5);
-  }
-`;
-
-/* ─── Build a spiral curve for one arm ─── */
-function spiralCurve(index: number, total: number): THREE.CatmullRomCurve3 {
-  const base = (index / total) * Math.PI * 2;
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 60; i++) {
-    const t = i / 60;
-    const a = base + t * SPIRAL_TURNS;
-    const r = PORTAL_RADIUS * (1 - t * 0.75);
-    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, -t * TUNNEL_DEPTH));
-  }
-  return new THREE.CatmullRomCurve3(pts);
+/** Softbox studio so the metal has something to reflect. */
+function studioEnvironment(renderer: THREE.WebGLRenderer) {
+  const studio = new THREE.Scene();
+  const box = new THREE.PlaneGeometry(1, 1);
+  const panel = (rgb: [number, number, number], pos: [number, number, number], w: number, h: number) => {
+    const m = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide }));
+    m.position.set(...pos);
+    m.scale.set(w, h, 1);
+    m.lookAt(0, 0, 0);
+    studio.add(m);
+  };
+  panel([9, 8.4, 8], [0, 6, 4], 9, 2);
+  panel([5, 4.6, 4.4], [-5, 1, 6], 1.6, 7);
+  panel([9, 0.5, 0.8], [6, -1, 3], 2.5, 8);
+  panel([6, 0.3, 0.5], [0, -6, 3], 9, 2);
+  panel([1.2, 1.1, 1.15], [2, 1, 8], 5, 3);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const target = pmrem.fromScene(studio, 0.03);
+  pmrem.dispose();
+  box.dispose();
+  studio.traverse((o) => o instanceof THREE.Mesh && o.material.dispose());
+  return target;
 }
 
-/* ─── Particle helpers ─── */
-function resetParticle(pos: Float32Array, vel: Float32Array, life: Float32Array, i: number) {
-  const angle = Math.random() * Math.PI * 2;
-  const r = 0.5 + Math.random() * PORTAL_RADIUS;
-  pos[i * 3] = Math.cos(angle) * r;
-  pos[i * 3 + 1] = Math.sin(angle) * r;
-  pos[i * 3 + 2] = -(Math.random() * 3);
-  vel[i * 3] = 0.5 + Math.random();
-  vel[i * 3 + 1] = 0.002 + Math.random() * 0.005;
-  vel[i * 3 + 2] = 0.01 + Math.random() * 0.03;
-  life[i * 2] = 0;
-  life[i * 2 + 1] = 2 + Math.random() * 3;
-}
-
-function createParticles(count: number) {
-  const pos = new Float32Array(count * 3);
-  const vel = new Float32Array(count * 3);
-  const life = new Float32Array(count * 2);
-  for (let i = 0; i < count; i++) {
-    resetParticle(pos, vel, life, i);
-    life[i * 2] = Math.random() * 3;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({
-    color: 0xff2030, size: 0.04, transparent: true, opacity: 0.7,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  });
-  return { geo, pos, vel, life, mat };
-}
-
-/* ═══════════════════════════════════════════
-   Component
-   ═══════════════════════════════════════════ */
 export default function CinematicIntro() {
   const [phase, setPhase] = useState<"idle" | "playing" | "exit" | "done">("idle");
-  const mountRef = useRef<HTMLDivElement>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  const subtitle = useRef<HTMLParagraphElement>(null);
 
-  const skip = useCallback(() => {
-    if (phase === "done") return;
-    setPhase("exit");
-  }, [phase]);
-
+  // Wait for the homepage scene to compile its shaders first: that work would freeze the intro.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (sessionStorage.getItem(STORAGE_KEY)) { setPhase("done"); return; }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      sessionStorage.setItem(STORAGE_KEY, "1"); setPhase("done"); return;
+    if (!shouldPlayIntro()) {
+      setIntro("done");
+      return;
     }
-    setPhase("playing");
+    const start = () => {
+      clearTimeout(timer);
+      window.removeEventListener(SCENE_READY_EVENT, start);
+      if (shouldPlayIntro()) setPhase("playing");
+    };
+    const timer = setTimeout(start, appState.sceneReady ? 0 : SCENE_WAIT_MS);
+    window.addEventListener(SCENE_READY_EVENT, start);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(SCENE_READY_EVENT, start);
+    };
   }, []);
 
   useEffect(() => {
+    if (phase === "playing") setIntro("playing");
     if (phase !== "exit") return;
-    sessionStorage.setItem(STORAGE_KEY, "1");
-    const t = setTimeout(() => setPhase("done"), 1200);
+    markIntroPlayed();
+    setIntro("done");
+    const t = setTimeout(() => setPhase("done"), FADE_MS);
     return () => clearTimeout(t);
   }, [phase]);
 
-  /* ─── Three.js scene ─── */
+  const active = phase === "playing" || phase === "exit";
+  const stopped = useRef(false);
   useEffect(() => {
-    if (phase !== "playing") return;
-    const el = mountRef.current;
-    if (!el) return;
+    stopped.current = phase === "exit";
+  }, [phase]);
 
-    const tc = document.createElement("canvas");
-    if (!(tc.getContext("webgl2") || tc.getContext("webgl"))) {
-      sessionStorage.setItem(STORAGE_KEY, "1"); setPhase("done"); return;
+  useEffect(() => {
+    const el = mount.current;
+    if (!active || !el) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", stencil: false });
+    } catch {
+      const id = requestAnimationFrame(() => setPhase("exit"));
+      return () => cancelAnimationFrame(id);
     }
-
-    const W = window.innerWidth, HH = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let disposed = false, raf = 0;
-
-    /* ── Renderer ── */
-    const renderer = new THREE.WebGLRenderer({
-      antialias: dpr <= 1, alpha: false, powerPreference: "high-performance",
-    });
-    renderer.setSize(W, HH);
+    const mobile = window.innerWidth < 768;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x000000, 0.05);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 60);
+    const disposables: { dispose(): void }[] = [];
+    const own = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
-    const camera = new THREE.PerspectiveCamera(50, W / HH, 0.1, 100);
-    camera.position.set(0, 0, 7);
+    const vortex = new THREE.Group();
+    scene.add(vortex);
 
-    /* ══════════════════════════════════════
-       VORTEX TUNNEL — real 3D spiral
-       ══════════════════════════════════════ */
-    const vortexGroup = new THREE.Group();
-    const ringMeshes: THREE.Mesh[] = [];
-    const ringMats: THREE.MeshBasicMaterial[] = [];
-
-    for (let i = 0; i < TUNNEL_RINGS; i++) {
-      const t = i / (TUNNEL_RINGS - 1);
-      const radius = PORTAL_RADIUS * (1 - t * 0.72);
-      const tube = 0.035 + (1 - t) * 0.03;
-      const z = -t * TUNNEL_DEPTH;
-      const rot = t * SPIRAL_TURNS;
-
-      const geo = new THREE.TorusGeometry(radius, tube, 4, 64);
-      const brightness = 0.15 + (1 - t) * 0.45;
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(brightness * 1.8, brightness * 0.08, brightness * 0.18),
+    const count = mobile ? 20000 : 42000;
+    const seeds = new Float32Array(count * 3).map(() => Math.random());
+    const rand = new Float32Array(count * 2).map(() => Math.random());
+    const pGeo = own(new THREE.BufferGeometry());
+    pGeo.setAttribute("position", new THREE.BufferAttribute(seeds, 3));
+    pGeo.setAttribute("aRand", new THREE.BufferAttribute(rand, 2));
+    const pMat = own(
+      new THREE.ShaderMaterial({
+        vertexShader: particleVS,
+        fragmentShader: particleFS,
+        uniforms: { uTime: { value: 0 }, uOpen: { value: 0 }, uMorph: { value: 0 }, uFade: { value: 1 }, uSize: { value: 1 } },
         transparent: true,
-        opacity: 0,
-        blending: THREE.AdditiveBlending,
         depthWrite: false,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.z = z;
-      mesh.rotation.z = rot;
-      mesh.scale.setScalar(0);
-      vortexGroup.add(mesh);
-      ringMeshes.push(mesh);
-      ringMats.push(mat);
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const points = new THREE.Points(pGeo, pMat);
+    points.frustumCulled = false;
+    vortex.add(points);
+
+    const rMat = own(
+      new THREE.ShaderMaterial({
+        vertexShader: ribbonVS,
+        fragmentShader: ribbonFS,
+        uniforms: { uTime: { value: 0 }, uReveal: { value: 0 }, uFade: { value: 1 } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const ribbons = new THREE.Group();
+    for (let i = 0; i < ARMS; i++) ribbons.add(new THREE.Mesh(own(ribbonGeometry(i, mobile ? 90 : 140)), rMat));
+    vortex.add(ribbons);
+
+    const env = own(studioEnvironment(renderer));
+    const metal = own(
+      new THREE.MeshPhysicalMaterial({
+        color: "#d8d0d2",
+        metalness: 1,
+        roughness: 0.2,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        envMap: env.texture,
+        envMapIntensity: 1.1,
+      }),
+    );
+    const emblem = new THREE.Group();
+    let x = 0;
+    for (const [shape, width] of [[letterK(), 1.04], [letterN(), 1.04], [letterC(), 1.33]] as const) {
+      const geo = own(
+        new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.025, bevelSegments: 3, curveSegments: 40 }),
+      );
+      const letter = new THREE.Mesh(geo, metal);
+      letter.position.set(x, -LETTER_H / 2, -0.12);
+      emblem.add(letter);
+      x += width + 0.2;
     }
+    const emblemWidth = x - 0.2;
+    emblem.children.forEach((c) => (c.position.x -= emblemWidth / 2));
+    scene.add(emblem);
 
-    /* ── Spiral arms (TubeGeometry along spiral paths) ── */
-    const armMat = new THREE.ShaderMaterial({
-      vertexShader: armVS,
-      fragmentShader: armFS,
-      uniforms: {
-        uTime: { value: 0 },
-        uIntensity: { value: 0 },
-        uReveal: { value: 0 },
-      },
-      transparent: true,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const armGeos: THREE.TubeGeometry[] = [];
-    for (let a = 0; a < SPIRAL_ARMS; a++) {
-      const curve = spiralCurve(a, SPIRAL_ARMS);
-      const geo = new THREE.TubeGeometry(curve, 80, 0.09, 4, false);
-      vortexGroup.add(new THREE.Mesh(geo, armMat));
-      armGeos.push(geo);
-    }
-
-    scene.add(vortexGroup);
-
-    /* ── Spatial distortion panels (floating debris) ── */
-    const slabs: { mesh: THREE.Mesh; speed: number }[] = [];
-    for (let i = 0; i < 10; i++) {
-      const ang = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-      const r = 2.5 + Math.random() * 2.5;
-      const w = 0.4 + Math.random() * 0.8;
-      const h = 0.8 + Math.random() * 1.5;
-      const geo = new THREE.PlaneGeometry(w, h, 1, 4);
-      const pa = geo.attributes.position.array as Float32Array;
-      for (let v = 0; v < pa.length; v += 3) pa[v + 2] += pa[v + 1] * pa[v + 1] * 0.06;
-      geo.computeVertexNormals();
-      const mat = new THREE.MeshBasicMaterial({
-        color: 0x300810, transparent: true, opacity: 0,
-        side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(Math.cos(ang) * r, Math.sin(ang) * r, -1 - Math.random() * 6);
-      mesh.lookAt(0, 0, mesh.position.z - 5);
-      mesh.rotation.z += (Math.random() - 0.5) * 1.0;
-      scene.add(mesh);
-      slabs.push({ mesh, speed: 0.3 + Math.random() * 0.5 });
-    }
-
-    /* ── Background glow (deep void) ── */
-    const bgGlowMat = new THREE.ShaderMaterial({
-      vertexShader: glowVS,
-      fragmentShader: glowFS,
-      uniforms: { uIntensity: { value: 0 }, uTime: { value: 0 } },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const bgGlow = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), bgGlowMat);
-    bgGlow.position.z = -TUNNEL_DEPTH - 1;
-    scene.add(bgGlow);
-
-    /* ── Initial spark (before rings appear) ── */
-    const spark = new THREE.PointLight(0xff2030, 0, 12);
-    spark.position.set(0, 0, -1);
-    scene.add(spark);
-
-    /* ══════════════════════════════════════
-       KNC EMBLEM
-       ══════════════════════════════════════ */
-    const extOpts: THREE.ExtrudeGeometryOptions = {
-      depth: D, bevelEnabled: true,
-      bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 2, curveSegments: 1,
+    let emblemFit = 1;
+    const resize = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h);
+      pMat.uniforms.uSize.value = h * dpr * 0.052;
+      const visibleWidth = 2 * 6 * Math.tan(THREE.MathUtils.degToRad(25)) * camera.aspect;
+      emblemFit = Math.min(0.85, (visibleWidth * 0.78) / emblemWidth);
+      vortex.scale.setScalar(camera.aspect < 0.8 ? 0.82 : 1);
     };
-    const eMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color("#8a7e84"),
-      metalness: 0.95, roughness: 0.22,
-      clearcoat: 0.9, clearcoatRoughness: 0.1,
-      envMapIntensity: 2.5,
-      emissive: new THREE.Color("#ff1020"),
-      emissiveIntensity: 0.3,
-    });
-    const eGroup = new THREE.Group();
+    resize();
+    window.addEventListener("resize", resize);
 
-    const kGeos = kShapes().map(s => new THREE.ExtrudeGeometry(s, extOpts));
-    const kGrp = new THREE.Group();
-    kGeos.forEach(g => kGrp.add(new THREE.Mesh(g, eMat)));
+    const update = (time: number) => {
+      const k = time / DURATION;
+      const push = ease(0.68, 1, k);
+      const fade = 1 - ease(0.88, 1, k);
 
-    const nGeos = nShapes().map(s => new THREE.ExtrudeGeometry(s, extOpts));
-    const nGrp = new THREE.Group();
-    nGeos.forEach(g => nGrp.add(new THREE.Mesh(g, eMat)));
+      pMat.uniforms.uTime.value = time;
+      pMat.uniforms.uOpen.value = ease(-0.06, 0.26, k);
+      pMat.uniforms.uMorph.value = ease(0.18, 0.55, k);
+      pMat.uniforms.uFade.value = fade;
+      rMat.uniforms.uTime.value = time;
+      rMat.uniforms.uReveal.value = ease(0.3, 0.62, k) * 1.15;
+      rMat.uniforms.uFade.value = fade;
+      ribbons.rotation.z = time * 0.45;
 
-    const cGeo = new THREE.ExtrudeGeometry(cShape(), extOpts);
-    const cMsh = new THREE.Mesh(cGeo, eMat);
+      const shown = ease(0.36, 0.56, k);
+      const leave = ease(0.72, 0.9, k);
+      emblem.visible = shown > 0.001 && leave < 0.999;
+      emblem.scale.setScalar(Math.max(0.0001, emblemFit * shown * (1 - leave)));
+      emblem.position.set(0, Math.sin(time * 0.9) * 0.04, 1 - (1 - shown) * 7 - leave * 9);
+      emblem.rotation.set(Math.sin(time * 0.6) * 0.05, (1 - shown) * -2.4 + Math.sin(time * 0.8) * 0.22, 0);
 
-    const kW = 1.05, nW = 1.0, cW = 0.88, eGap = 0.18;
-    const totalW = kW + nW + cW + eGap * 2;
-    let xOff = -totalW / 2;
-    kGrp.position.set(xOff, -H / 2, 0); eGroup.add(kGrp); xOff += kW + eGap;
-    nGrp.position.set(xOff, -H / 2, 0); eGroup.add(nGrp); xOff += nW + eGap;
-    cMsh.position.set(xOff, -H / 2, 0); eGroup.add(cMsh);
+      const text = ease(0.48, 0.6, k) * (1 - ease(0.68, 0.76, k));
+      if (subtitle.current) subtitle.current.style.opacity = String(text);
 
-    eGroup.position.z = 1;
-    eGroup.scale.setScalar(0);
-    scene.add(eGroup);
+      camera.position.set(Math.sin(time * 0.5) * 0.12, Math.cos(time * 0.4) * 0.1, 7 - push * 13);
+      camera.rotation.z = push * 0.5;
+    };
 
-    /* ── Subtitle ── */
-    const stCanvas = document.createElement("canvas");
-    stCanvas.width = 512; stCanvas.height = 64;
-    const stCtx = stCanvas.getContext("2d")!;
-    stCtx.clearRect(0, 0, 512, 64);
-    stCtx.fillStyle = "#ff2030";
-    stCtx.font = "300 22px 'Instrument Serif', serif";
-    stCtx.textAlign = "center"; stCtx.textBaseline = "middle";
-    stCtx.letterSpacing = "8px";
-    stCtx.fillText("CREATIVE TECHNOLOGY", 256, 32);
-    const stTex = new THREE.CanvasTexture(stCanvas);
-    stTex.colorSpace = THREE.SRGBColorSpace;
-    const stMat = new THREE.MeshBasicMaterial({
-      map: stTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    });
-    const stPlane = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.4), stMat);
-    stPlane.position.set(0, -1.2, 1.1);
-    stMat.opacity = 0;
-    scene.add(stPlane);
-
-    /* ── Lighting ── */
-    scene.add(new THREE.AmbientLight(0x1a0a10, 0.4));
-    const keyLight = new THREE.DirectionalLight(0xffeedd, 2.0);
-    keyLight.position.set(3, 4, 5); scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xff2030, 1.5);
-    rimLight.position.set(-3, -1, 3); scene.add(rimLight);
-    const ptLight = new THREE.PointLight(0xff2030, 8, 15);
-    ptLight.position.set(0, 0, 2); scene.add(ptLight);
-    const backLight = new THREE.PointLight(0xff0515, 5, 20);
-    backLight.position.set(0, 0, -4); scene.add(backLight);
-
-    /* ── Environment map (for emblem reflections) ── */
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envSc = new THREE.Scene();
-    envSc.background = new THREE.Color(0x0a0005);
-    const eL1 = new THREE.DirectionalLight(0xff2030, 2);
-    eL1.position.set(1, 2, 3); envSc.add(eL1);
-    const eL2 = new THREE.DirectionalLight(0xffeedd, 1);
-    eL2.position.set(-2, -1, 1); envSc.add(eL2);
-    const envRT = pmrem.fromScene(envSc, 0.04);
-    scene.environment = envRT.texture;
-    pmrem.dispose();
-
-    /* ── Particles ── */
-    const pCount = 250;
-    const p = createParticles(pCount);
-    const pMesh = new THREE.Points(p.geo, p.mat);
-    scene.add(pMesh);
-
-    /* ══════════════════════════════════════
-       ANIMATION LOOP
-       ══════════════════════════════════════ */
-    const t0 = performance.now();
-
-    const animate = () => {
-      if (disposed) return;
-      raf = requestAnimationFrame(animate);
-
-      const elapsed = performance.now() - t0;
-      const progress = Math.min(elapsed / TOTAL_DURATION, 1);
-      const time = elapsed * 0.001;
-
-      /* Phase curves */
-      const pOpen = smoothstep(0.02, 0.35, progress);
-      const armReveal = smoothstep(0.05, 0.4, progress);
-      const eIn = smoothstep(0.35, 0.5, progress);
-      const eFade = 1 - smoothstep(0.7, 0.82, progress);
-      const stIn = smoothstep(0.42, 0.52, progress);
-      const stOut = 1 - smoothstep(0.62, 0.72, progress);
-      const camMove = smoothstep(0.72, 0.95, progress);
-      const collapse = smoothstep(0.85, 1.0, progress);
-
-      /* ── Initial spark (distortion forming) ── */
-      spark.intensity = 25 * smoothstep(0, 0.05, progress) * (1 - smoothstep(0.1, 0.25, progress));
-
-      /* ── Tunnel rings: cascade from deep center outward ── */
-      for (let i = 0; i < TUNNEL_RINGS; i++) {
-        const t = i / (TUNNEL_RINGS - 1);
-        const revT = 1 - t;
-        const ringReveal = smoothstep(revT * 0.6, revT * 0.6 + 0.4, pOpen);
-        const sc = ringReveal * Math.max(1 - collapse * (1 - t * 0.5), 0);
-        ringMeshes[i].scale.setScalar(Math.max(sc, 0));
-
-        const baseOpacity = (0.25 + (1 - t) * 0.55) * ringReveal * (1 - collapse);
-        const pulse = 1 + 0.2 * Math.sin(time * 3 + i * 0.5);
-        ringMats[i].opacity = Math.min(baseOpacity * pulse, 1);
-
-        ringMeshes[i].position.x = Math.sin(time * 0.4 + i * 0.5) * 0.03;
-        ringMeshes[i].position.y = Math.cos(time * 0.35 + i * 0.4) * 0.03;
-      }
-
-      vortexGroup.rotation.z = time * 0.3;
-
-      /* ── Spiral arms ── */
-      armMat.uniforms.uTime.value = time;
-      armMat.uniforms.uIntensity.value = armReveal * (1 - collapse);
-      armMat.uniforms.uReveal.value = armReveal;
-
-      /* ── Spatial slabs ── */
-      for (const { mesh, speed } of slabs) {
-        (mesh.material as THREE.MeshBasicMaterial).opacity = 0.1 * pOpen * (1 - collapse);
-        mesh.rotation.z += 0.001 * speed;
-        mesh.position.x *= 1 - 0.0003 * pOpen;
-        mesh.position.y *= 1 - 0.0003 * pOpen;
-      }
-
-      /* ── Background glow ── */
-      bgGlowMat.uniforms.uIntensity.value = pOpen * 0.6 * (1 - collapse);
-      bgGlowMat.uniforms.uTime.value = time;
-
-      /* ── KNC Emblem ── */
-      const eScale = eIn * eFade;
-      eGroup.scale.setScalar(eScale);
-      eGroup.rotation.y = Math.sin(time * 0.5) * 0.08;
-      eGroup.rotation.x = Math.sin(time * 0.3) * 0.03;
-      eGroup.position.z = 1 + Math.sin(time * 0.4) * 0.1 - camMove * 3;
-      eMat.emissiveIntensity = 0.3 + Math.sin(time * 2) * 0.15 + pOpen * 0.4;
-
-      /* ── Subtitle ── */
-      stMat.opacity = stIn * stOut;
-      stPlane.position.z = 1.1 - camMove * 3;
-
-      /* ── Camera ── */
-      camera.position.z = 7 - camMove * 12;
-      camera.position.y = Math.sin(time * 0.2) * 0.04;
-      camera.position.x = Math.sin(time * 0.15) * 0.04;
-      camera.lookAt(0, 0, camera.position.z - 5);
-
-      /* ── Point light pulse ── */
-      ptLight.intensity = 8 + Math.sin(time * 3) * 2 * pOpen;
-
-      /* ── Particles: spiral inward and deeper ── */
-      const posAttr = p.geo.getAttribute("position") as THREE.BufferAttribute;
-      const posArr = posAttr.array as Float32Array;
-      for (let i = 0; i < pCount; i++) {
-        p.life[i * 2] += 0.016;
-        if (p.life[i * 2] > p.life[i * 2 + 1]) {
-          resetParticle(posArr, p.vel, p.life, i);
-        }
-
-        const px = posArr[i * 3];
-        const py = posArr[i * 3 + 1];
-        const angle = Math.atan2(py, px);
-        const dist = Math.sqrt(px * px + py * py);
-
-        posArr[i * 3] += Math.cos(angle + 1.57) * 0.015 * pOpen - px * p.vel[i * 3 + 1] * pOpen;
-        posArr[i * 3 + 1] += Math.sin(angle + 1.57) * 0.015 * pOpen - py * p.vel[i * 3 + 1] * pOpen;
-        posArr[i * 3 + 2] -= p.vel[i * 3 + 2] * pOpen;
-
-        if (progress > 0.85) {
-          posArr[i * 3] *= 0.97;
-          posArr[i * 3 + 1] *= 0.97;
-        }
-
-        if (posArr[i * 3 + 2] < -TUNNEL_DEPTH || dist < 0.1) {
-          resetParticle(posArr, p.vel, p.life, i);
-        }
-      }
-      posAttr.needsUpdate = true;
-      p.mat.opacity = 0.6 * pOpen * (1 - collapse);
-      p.mat.size = 0.04 + pOpen * 0.02;
-
+    let raf = 0, disposed = false, last = 0, time = 0, slow = 0, frames = 0;
+    const loop = (now: number) => {
+      if (disposed || stopped.current) return;
+      raf = requestAnimationFrame(loop);
+      const dt = (now - last) / 1000;
+      last = now;
+      // A dropped frame slows the film for an instant instead of making it jump.
+      time += Math.min(dt, 1 / 20);
+      update(time);
       renderer.render(scene, camera);
 
-      if (progress >= 1) setPhase("exit");
+      slow += dt;
+      if (++frames === 24) {
+        if (slow / frames > 1 / 48 && dpr > 0.75) {
+          dpr = Math.max(0.75, dpr - 0.25);
+          resize();
+        }
+        slow = frames = 0;
+      }
+      if (time >= DURATION) setPhase("exit");
     };
 
-    animate();
-
-    const onResize = () => {
-      const nw = window.innerWidth, nh = window.innerHeight;
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
-    };
-    window.addEventListener("resize", onResize);
+    // Compile and upload everything before the clock starts.
+    update(DURATION * 0.6);
+    renderer.compileAsync(scene, camera).then(() => {
+      if (disposed) return;
+      renderer.render(scene, camera);
+      update(0);
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame((now) => {
+        last = now;
+        loop(now);
+      });
+    });
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-      scene.traverse(obj => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-          else obj.material?.dispose();
-        }
-        if (obj instanceof THREE.Points) {
-          obj.geometry?.dispose();
-          (obj.material as THREE.Material)?.dispose();
-        }
-      });
-      envRT.texture.dispose();
-      stTex.dispose();
+      window.removeEventListener("resize", resize);
+      disposables.forEach((d) => d.dispose());
       renderer.dispose();
-      if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
+      renderer.domElement.remove();
     };
-  }, [phase]);
+  }, [active]);
 
-  if (phase === "done") return null;
+  if (!active) return null;
 
   return (
     <div
       className="fixed inset-0 z-[200] bg-black"
       style={{
         opacity: phase === "exit" ? 0 : 1,
-        transition: "opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: `opacity ${FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
         pointerEvents: phase === "exit" ? "none" : "auto",
+        willChange: "opacity",
       }}
     >
-      <div ref={mountRef} className="absolute inset-0" />
+      <div ref={mount} className="absolute inset-0" />
+      <p
+        ref={subtitle}
+        className="absolute inset-x-0 top-[64%] text-center font-mono text-[11px] uppercase tracking-[0.4em] text-bone/80"
+        style={{ opacity: 0 }}
+      >
+        Creative Technology
+      </p>
       {phase === "playing" && (
         <button
-          onClick={skip}
-          className="absolute bottom-8 right-8 z-10 rounded-full border border-bone/20 bg-black/60 px-5 py-2 font-mono text-xs uppercase tracking-[0.25em] text-bone/70 backdrop-blur transition-colors hover:border-blood hover:text-bone"
+          onClick={() => setPhase("exit")}
+          className="absolute bottom-8 right-8 z-10 rounded-full border border-bone/20 bg-black/70 px-5 py-2 font-mono text-xs uppercase tracking-[0.25em] text-bone/70 transition-colors hover:border-blood hover:text-bone"
         >
           Skip Intro
         </button>

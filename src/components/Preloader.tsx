@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import EyeMark from "./EyeMark";
-import { appState, READY_EVENT, SCENE_READY_EVENT } from "@/lib/state";
+import { appState, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -24,6 +24,21 @@ export default function Preloader() {
       announce();
       const id = requestAnimationFrame(() => setDone(true));
       return () => cancelAnimationFrame(id);
+    }
+
+    // The cinematic intro covers the preloader, then hands over to the page when it ends.
+    if (shouldPlayIntro()) {
+      const onIntro = () => {
+        setDone(true);
+        if (appState.intro === "done") announce();
+      };
+      window.addEventListener(INTRO_EVENT, onIntro);
+      // If the intro chunk never loads, don't hold the site hostage.
+      const bail = setTimeout(() => appState.intro === "pending" && setIntro("done"), 8000);
+      return () => {
+        clearTimeout(bail);
+        window.removeEventListener(INTRO_EVENT, onIntro);
+      };
     }
 
     let sceneReady = appState.sceneReady;

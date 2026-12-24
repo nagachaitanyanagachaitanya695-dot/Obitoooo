@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
-import { appState, SCENE_READY_EVENT } from "@/lib/state";
+import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
@@ -114,9 +114,35 @@ function Effects() {
   );
 }
 
+/** Steps the render resolution down on devices that can't hold a smooth frame rate. */
+function AdaptiveResolution() {
+  const setDpr = useThree((s) => s.setDpr);
+  const gl = useThree((s) => s.gl);
+  const acc = useRef({ time: 0, frames: 0 });
+  useFrame((_, dt) => {
+    const a = acc.current;
+    if (!appState.ready || dt > 0.25) return;
+    a.time += dt;
+    if (++a.frames < 50) return;
+    const avg = a.time / a.frames;
+    a.time = a.frames = 0;
+    const dpr = gl.getPixelRatio();
+    if (avg > 1 / 45 && dpr > 0.75) setDpr(Math.max(0.75, dpr - 0.25));
+  });
+  return null;
+}
+
 export default function Scene() {
+  const [paused, setPaused] = useState(appState.intro === "playing");
+  useEffect(() => {
+    const on = () => setPaused(appState.intro === "playing");
+    on();
+    window.addEventListener(INTRO_EVENT, on);
+    return () => window.removeEventListener(INTRO_EVENT, on);
+  }, []);
   return (
     <Canvas
+      frameloop={paused ? "never" : "always"}
       dpr={[1, 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
@@ -125,6 +151,7 @@ export default function Scene() {
       onCreated={({ gl }) => gl.setClearColor("#000000")}
     >
       <ScrollSampler />
+      <AdaptiveResolution />
       <Rig />
       <Vortex />
       <Particles />
