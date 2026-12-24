@@ -105,6 +105,19 @@ body {
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
+/* Touch screens: blurring the moving 3D scene behind every card is too heavy, so use darker glass instead */
+@media (pointer: coarse) {
+  .glass {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)), rgb(0 0 0 / 0.66);
+  }
+  .glass,
+  main [class*="backdrop-blur"],
+  footer[class*="backdrop-blur"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 /* 3D tilt cards */
 .tilt {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -149,6 +162,10 @@ body {
   filter: drop-shadow(0 0 22px rgb(255 43 63 / 0.35));
   animation: grad-shift 6s ease-in-out infinite;
 }
+@media (pointer: coarse) {
+  /* the glow would be re-blurred on every frame of the gradient */
+  .text-gradient { filter: none; }
+}
 @keyframes grad-shift { 50% { background-position: 100% 0; } }
 
 /* Primary button glow that breathes */
@@ -158,6 +175,26 @@ body {
 }
 @keyframes breathe {
   50% { box-shadow: 0 0 0 1px rgb(255 43 63 / 0.9), 0 0 60px rgb(255 43 63 / 0.7), 0 0 130px rgb(255 122 47 / 0.3); }
+}
+
+/* A light that sweeps across a button */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
+  animation: sweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Off-screen loops are paused by <ScrollFX /> */
+.anim-off,
+.anim-off::before {
+  animation-play-state: paused !important;
 }
 
 /* Spinning conic orb (contact button) */

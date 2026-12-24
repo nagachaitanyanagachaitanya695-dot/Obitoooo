@@ -18,7 +18,7 @@ export default function SmoothScroll() {
       return () => window.removeEventListener(READY_EVENT, onReadyRefresh);
     }
 
-    const lenis = new Lenis({ lerp: 0.06, wheelMultiplier: 0.9, smoothWheel: true });
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
     setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
 

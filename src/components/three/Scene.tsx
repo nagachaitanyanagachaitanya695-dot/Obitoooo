@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { ChromaticAberrationEffect } from "postprocessing";
+import { ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { BloomEffect, ChromaticAberrationEffect } from "postprocessing";
 import * as THREE from "three";
 import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
@@ -19,7 +19,8 @@ const damp = THREE.MathUtils.damp;
 /** Samples page scroll once per frame, before anything else updates. */
 function ScrollSampler() {
   const frames = useRef(0);
-  const els = useRef<{ contact: HTMLElement | null; work: HTMLElement | null }>({ contact: null, work: null });
+  // Page positions, re-measured now and then: reading layout every frame makes scrolling stutter
+  const page = useRef({ age: Infinity, max: 1, contact: Infinity, workTop: Infinity, workHeight: 0 });
   useEffect(() => {
     const on = () => (sceneState.pulse = 1);
     window.addEventListener("pointerdown", on);
@@ -30,12 +31,21 @@ function ScrollSampler() {
     s.pulse *= Math.exp(-2.6 * Math.min(dt, 0.05));
     const y = window.scrollY;
     const vh = window.innerHeight;
-    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const m = page.current;
+    if (++m.age > 30) {
+      m.age = 0;
+      m.max = Math.max(1, document.documentElement.scrollHeight - vh);
+      const contact = document.getElementById("contact")?.getBoundingClientRect();
+      const work = document.getElementById("work")?.getBoundingClientRect();
+      m.contact = contact ? contact.top + y : Infinity;
+      m.workTop = work ? work.top + y : Infinity;
+      m.workHeight = work?.height ?? 0;
+    }
     const raw = (y - s.y) / Math.max(dt, 1 / 240);
     s.vel = damp(s.vel, raw, 6, dt);
     s.y = y;
     s.h = y / vh;
-    s.end = y / max;
+    s.end = y / m.max;
     if (s.sub) {
       // Inner pages: hero props stay away (katana gone, eye to the side), gentle parallax only
       s.h = 1.6 + (y / vh) * 0.25;
@@ -52,18 +62,15 @@ function ScrollSampler() {
     }
     s.suck = smoothstep(0.25, 0.85, s.h) * (1 - smoothstep(0.9, 1.35, s.h));
     // The eye returns centre-stage as the Contact section scrolls into view
-    const e = els.current;
-    if (!e.contact?.isConnected) e.contact = document.getElementById("contact");
-    if (!e.work?.isConnected) e.work = document.getElementById("work");
-    const c = e.contact ? (vh - e.contact.getBoundingClientRect().top) / vh : 0;
+    const c = (vh - (m.contact - y)) / vh;
     s.outro = smoothstep(0.45, 0.95, c);
     // Work flythrough progress (the section is tall; its content is sticky)
-    if (e.work) {
-      const r = e.work.getBoundingClientRect();
-      s.workRaw = -r.top / Math.max(1, r.height - vh);
+    if (m.workHeight) {
+      const top = m.workTop - y;
+      s.workRaw = -top / Math.max(1, m.workHeight - vh);
       s.work = Math.min(1, Math.max(0, s.workRaw));
-      const enter = (vh - r.top) / vh; // 0 → top at bottom edge, 1 → top at top edge
-      const leave = r.bottom / vh; // 1 → bottom at bottom edge, 0 → bottom at top edge
+      const enter = (vh - top) / vh; // 0 → top at bottom edge, 1 → top at top edge
+      const leave = (top + m.workHeight) / vh; // 1 → bottom at bottom edge, 0 → bottom at top edge
       s.workVis = smoothstep(0.15, 0.85, enter) * smoothstep(0.1, 0.75, leave);
     }
 
@@ -91,9 +98,29 @@ function Rig() {
   return null;
 }
 
+/** The usual bloom, computed at half resolution: the glow looks the same, at a fraction of the GPU work. */
+class HalfResBloom extends BloomEffect {
+  setSize(width: number, height: number) {
+    super.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+  }
+}
+
 function Effects() {
   const mobile = useThree((s) => s.size.width < 768);
   const ca = useRef<ChromaticAberrationEffect>(null);
+  const bloom = useMemo(
+    () =>
+      new HalfResBloom({
+        mipmapBlur: true,
+        intensity: 1.9,
+        luminanceThreshold: 0.38,
+        luminanceSmoothing: 0.25,
+        radius: 0.82,
+        levels: 7,
+      }),
+    [],
+  );
+  useEffect(() => () => bloom.dispose(), [bloom]);
   const offset = useRef(new THREE.Vector2(0.0006, 0.0006));
   useFrame(() => {
     const s = sceneState;
@@ -103,13 +130,13 @@ function Effects() {
   });
   return (
     <EffectComposer multisampling={mobile ? 0 : 4}>
-      <Bloom mipmapBlur intensity={1.9} luminanceThreshold={0.38} luminanceSmoothing={0.25} radius={0.82} />
-      <ChromaticAberration
-        ref={ca}
-        offset={offset.current}
-        radialModulation={false}
-        modulationOffset={0}
-      />
+      <primitive object={bloom} />
+      {/* an extra full-screen pass, too subtle to be worth it on a phone */}
+      {mobile ? (
+        <></>
+      ) : (
+        <ChromaticAberration ref={ca} offset={offset.current} radialModulation={false} modulationOffset={0} />
+      )}
       <Vignette darkness={1} offset={0.16} />
     </EffectComposer>
   );
@@ -124,11 +151,12 @@ function AdaptiveResolution() {
     const a = acc.current;
     if (!appState.ready || dt > 0.25) return;
     a.time += dt;
-    if (++a.frames < 50) return;
+    if (++a.frames < 30) return;
     const avg = a.time / a.frames;
     a.time = a.frames = 0;
     const dpr = gl.getPixelRatio();
-    if (avg > 1 / 45 && dpr > 1) setDpr(Math.max(1, dpr - 0.25));
+    // One big step when far behind, since every change costs a hitch of its own
+    if (avg > 1 / 45 && dpr > 1) setDpr(Math.max(1, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
   });
   return null;
 }

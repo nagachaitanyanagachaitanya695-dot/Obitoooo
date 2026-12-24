@@ -130,7 +130,9 @@ export const vortexFragment = /* glsl */ `
     float lr = log(r + 0.0001);
     float s1 = sin(a * 3.0 + lr * 7.0 - uTime * 2.2);
     float s2 = sin(a * 5.0 + lr * 11.0 - uTime * 3.4 + 1.3);
-    float bands = pow(smoothstep(0.35, 1.0, s1), 2.0) + 0.5 * pow(smoothstep(0.6, 1.0, s2), 3.0);
+    float b1 = smoothstep(0.35, 1.0, s1);
+    float b2 = smoothstep(0.6, 1.0, s2);
+    float bands = b1 * b1 + 0.5 * b2 * b2 * b2;
     float hole = smoothstep(0.08, 0.6, r);
     float fade = 1.0 - smoothstep(1.2, 4.6, r);
     vec3 c = mix(vec3(0.22, 0.01, 0.02), vec3(2.4, 0.32, 0.1), smoothstep(0.6, 1.4, bands));
@@ -151,6 +153,8 @@ export const particlesVertex = /* glsl */ `
   uniform float uMix;
   uniform float uGlow;
   uniform float uFit;
+  uniform float uVel;     // -1..1 scroll speed
+  uniform float uPulse;   // 0..1 after a tap
   uniform vec3 uOffset;
   attribute float aRadius;
   attribute float aAngle;
@@ -239,6 +243,11 @@ export const particlesVertex = /* glsl */ `
       return;
     }
     vec4 s = shape(id);
+    // breathing, a ripple on every tap, and a loose trail while the page is moving
+    float d = length(s.xyz);
+    s.xyz *= 1.0 + 0.035 * sin(uClock * 1.1 - d * 2.2) + uPulse * (0.12 + 0.3 * aRand) * (0.5 + 0.5 * sin(d * 5.0 - uPulse * 9.0));
+    s.y += uVel * (0.15 + aSeed.z * aSeed.z * 1.1);
+    s.x += uVel * sin(aSeed.y * TAU) * 0.18;
     view = (viewMatrix * vec4(s.xyz * uFit + uOffset, 1.0)).xyz;
     col = mix(vec3(0.62, 0.035, 0.08), vec3(2.6, 0.75, 0.36), s.w);
     alpha = (0.45 + 0.55 * aRand) * uGlow * smoothstep(0.6, 2.0, -view.z);

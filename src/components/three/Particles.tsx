@@ -70,6 +70,8 @@ export default function Particles() {
           uMix: { value: 0 },
           uGlow: { value: 1 },
           uFit: { value: 1 },
+          uVel: { value: 0 },
+          uPulse: { value: 0 },
           uOffset: { value: new THREE.Vector3() },
         },
         transparent: true,
@@ -112,7 +114,10 @@ export default function Particles() {
     }
     st.at = damp(st.at, target, 5, dt);
     if (Math.abs(st.at - target) < 0.001) st.at = target;
-    st.clock += Math.min(dt, 0.05);
+    // shapes turn faster while you scroll, then settle
+    st.clock += Math.min(dt, 0.05) * (1 + Math.min(Math.abs(s.vel) / 450, 4));
+    u.uVel.value = damp(u.uVel.value, THREE.MathUtils.clamp(s.vel / 2600, -1, 1), 5, dt);
+    u.uPulse.value = s.pulse;
 
     const i = Math.min(Math.floor(st.at), STAGES.length - 1);
     const a = STAGES[i];

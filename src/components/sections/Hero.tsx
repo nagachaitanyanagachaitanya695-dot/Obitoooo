@@ -107,7 +107,7 @@ export default function Hero() {
                   e.preventDefault();
                   scrollToTarget("#book");
                 }}
-                className="inline-block rounded-full bg-blood px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,43,63,0.45)]"
+                className="inline-block rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
               >
                 Start a project →
               </a>
@@ -118,7 +118,7 @@ export default function Hero() {
                 e.preventDefault();
                 scrollToTarget("#shop");
               }}
-              className="rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
+              className="btn-shine rounded-full border border-ember bg-ember px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,154,69,0.45)]"
             >
               Visit shop
             </a>

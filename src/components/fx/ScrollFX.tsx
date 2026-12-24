@@ -11,7 +11,9 @@ export default function ScrollFX() {
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const blocks = gsap.utils.toArray<HTMLElement>("[data-fx]");
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      // Phones get lighter per-card entrances instead (below): tilting a section several screens tall is what stutters
+      const blocks = touch ? [] : gsap.utils.toArray<HTMLElement>("[data-fx]");
       blocks.forEach((el) => {
         const inner = el.firstElementChild as HTMLElement | null;
         if (!inner) return;
@@ -50,7 +52,6 @@ export default function ScrollFX() {
 
       // Content leans with scroll speed and settles back when you stop
       // (touch screens skip it: transforming whole sections every frame makes phones stutter)
-      const touch = window.matchMedia("(pointer: coarse)").matches;
       const lean = touch
         ? []
         : [
@@ -73,6 +74,38 @@ export default function ScrollFX() {
         settle = window.setTimeout(() => skewTo.forEach((to) => to(0)), 120);
       };
       window.addEventListener("scroll", onStop, { passive: true });
+
+      // Each card swings into place as it enters the screen. These run on the compositor, so they
+      // stay smooth even when the page is busy, and use translate/rotate/scale to stack with GSAP's transforms.
+      const cards = touch
+        ? gsap.utils.toArray<HTMLElement>(".sv-card, .s-card, .pr-step, .pc-pkg, .pc-fade, .ab-fade, .fq-item, .a-svc, .b-form")
+        : [];
+      const enter = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            enter.unobserve(e.target);
+            // Lines of plain text just rise; only cards swing
+            const text = e.target.matches(".fq-item, .ab-fade, .pc-fade");
+            const side = text ? 0 : cards.indexOf(e.target as HTMLElement) % 2 ? 1 : -1;
+            e.target.animate(
+              [
+                { translate: `${side * 28}px 70px`, rotate: `${side * 2.5}deg`, scale: text ? 1 : 0.92 },
+                { translate: "0px 0px", rotate: "0deg", scale: 1 },
+              ],
+              { duration: 1000, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+            );
+          });
+        },
+        { rootMargin: "0px 0px 40px 0px" },
+      );
+      cards.forEach((c) => enter.observe(c));
+
+      // Looping glows and gradients only run while they are on screen
+      const idle = new IntersectionObserver((entries) =>
+        entries.forEach((e) => e.target.classList.toggle("anim-off", !e.isIntersecting)),
+      );
+      document.querySelectorAll(".text-gradient, .btn-glow, .btn-orb, .glow-border, .btn-shine").forEach((el) => idle.observe(el));
 
       // Thin crimson progress line along the top
       const bar = document.querySelector<HTMLElement>("[data-progress]");
@@ -125,6 +158,8 @@ export default function ScrollFX() {
       return () => {
         document.removeEventListener("pointerover", over);
         document.removeEventListener("pointerout", out);
+        enter.disconnect();
+        idle.disconnect();
         velo.kill();
         prog?.scrollTrigger?.kill();
         window.removeEventListener("scroll", onStop);
