@@ -31,7 +31,7 @@ export default function Vortex() {
     u.uTime.value = time.current;
     const c = u.uCenter.value as THREE.Vector2;
     c.set(THREE.MathUtils.damp(c.x, state.pointer.x * 0.8, 2, dt), THREE.MathUtils.damp(c.y, state.pointer.y * 0.8, 2, dt));
-    const target = (0.18 + s.suck * 0.6 + s.outro * 0.03 + s.pulse * 0.3) * (1 - s.workVis * 0.5);
+    const target = (0.18 + s.suck * 0.6 + s.outro * 0.03 + s.pulse * 0.3) * (1 - s.workVis * 0.5) * (1 - s.shape * 0.65);
     u.uIntensity.value = THREE.MathUtils.damp(u.uIntensity.value, target, 4, dt);
   });
 
