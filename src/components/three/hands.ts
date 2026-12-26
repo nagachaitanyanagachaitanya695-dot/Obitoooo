@@ -62,7 +62,6 @@ export function useHands() {
     window.addEventListener("pointerup", up, { passive: true });
     window.addEventListener("pointercancel", up, { passive: true });
     document.addEventListener("selectstart", select);
-    const before = document.body.style.touchAction;
     document.body.style.touchAction = "pan-y pinch-zoom"; // sideways drags come to the 3D
     return () => {
       window.removeEventListener("pointerdown", down);
@@ -70,7 +69,7 @@ export function useHands() {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
       document.removeEventListener("selectstart", select);
-      document.body.style.touchAction = before;
+      document.body.style.touchAction = "";
     };
   }, []);
   return ref;

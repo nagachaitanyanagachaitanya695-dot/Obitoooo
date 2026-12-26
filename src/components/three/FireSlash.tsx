@@ -8,11 +8,11 @@ import { sceneState, smoothstep } from "./sceneState";
 import { blendLooks, SectionTracker } from "./sections";
 import { useHands } from "./hands";
 import { cloudTexture } from "./noise";
-import { emberFragment, emberVertex, strokeFragment, strokeVertex, wallFragment, wallVertex } from "./slashShaders";
+import { flame } from "./flame";
+import { emberFragment, emberVertex, strokeFragment, strokeVertex } from "./slashShaders";
 
 const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
 const TAN = Math.tan(degToRad(20));
-const WALL = -9;
 
 /** Every tap changes what the blade is made of. Colours from dark to light; foam, jagged, swirl. */
 const KINDS: { tone: [number, number, number][]; kind: [number, number, number] }[] = [
@@ -23,25 +23,25 @@ const KINDS: { tone: [number, number, number][]; kind: [number, number, number] 
 ];
 
 // Each section: the loop the fire runs (centre x and y, half width and height, as parts of the
-// screen), brightness, height of the flames along the bottom, radius of the brushed circle
+// screen), brightness
 const WIDE = [
-  [0.5, 0.04, 0.3, 0.9, 1, 2.6, 3.7],
-  [0, 0, 0.9, 0.8, 0.72, 2.4, 4.6],
-  [0, 0, 1.02, 0.95, 0.6, 1.6, 6],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0.7, 0.1, 0.3, 0.8, 0.55, 1.8, 4],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0.68, 0, 0.3, 0.8, 0.55, 1.8, 4],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [-0.7, 0, 0.3, 0.85, 0.55, 1.8, 4],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
-  [0, 0, 0.3, 0.45, 1, 3, 3],
+  [0.5, 0.04, 0.3, 0.9, 1],
+  [0, 0, 1.12, 1.08, 0.36],
+  [0, 0, 1.02, 0.95, 0.6],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0.7, 0.1, 0.3, 0.8, 0.55],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0.68, 0, 0.3, 0.8, 0.55],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0, 0, 1.02, 0.95, 0.5],
+  [-0.7, 0, 0.3, 0.85, 0.55],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0, 0, 1.02, 0.95, 0.5],
+  [0, 0, 0.3, 0.45, 1],
 ];
-const PHONE = WIDE.map(([, y, , , level, floor], i) =>
-  i === 0 ? [0.2, -0.08, 0.6, 0.5, 1, 1.6, 2.1] : i === 13 ? [0, 0, 0.7, 0.3, 1, 2, 2] : i === 1 ? [0, 0, 1, 0.62, 0.75, 2, 2.3] : [0, y, 1.05, 0.95, level * 0.8, floor * 0.8, 3.4],
+const PHONE = WIDE.map(([, y, , , level], i) =>
+  i === 0 ? [0.2, -0.08, 0.6, 0.5, 1] : i === 13 ? [0, 0, 0.7, 0.3, 1] : i === 1 ? [0, 0, 1, 0.66, 0.5] : [0, y, 1.05, 0.95, level * 0.8],
 );
 
 /** A strip of paint whose spine is rewritten every frame. */
@@ -123,18 +123,6 @@ export default function FireSlash() {
     const coils = [0, 1, 2].map(() => new Stroke(72, paint()));
     const finger = new Stroke(40, paint());
     const arcs = [0, 1, 2].map(() => new Stroke(56, paint()));
-    const wall = new THREE.ShaderMaterial({
-      vertexShader: wallVertex,
-      fragmentShader: wallFragment,
-      depthWrite: false,
-      uniforms: {
-        ...shared,
-        uRing: { value: new THREE.Vector3(0, 0, 3) },
-        uHit: { value: new THREE.Vector4(0, 0, 9, 0) },
-        uFloor: { value: 2 },
-        uBottom: { value: -5.5 },
-      },
-    });
     const sparks = new THREE.BufferGeometry();
     const seeds = new Float32Array(90 * 4).map(() => Math.random());
     sparks.setAttribute("position", new THREE.BufferAttribute(new Float32Array(90 * 3), 3));
@@ -144,7 +132,7 @@ export default function FireSlash() {
       fragmentShader: emberFragment,
       uniforms: { ...shared, uHalf: { value: new THREE.Vector2() }, uPx: { value: 900 } },
     });
-    return { noise, shared, coils, finger, arcs, wall, sparks, ember };
+    return { noise, shared, coils, finger, arcs, sparks, ember };
   }, []);
   useEffect(
     () => () => {
@@ -153,7 +141,6 @@ export default function FireSlash() {
         s.mesh.geometry.dispose();
         (s.mesh.material as THREE.Material).dispose();
       }
-      gl.wall.dispose();
       gl.sparks.dispose();
       gl.ember.dispose();
     },
@@ -171,6 +158,7 @@ export default function FireSlash() {
     length: 0,
     arcs: [0, 1, 2].map(() => ({ x: 0, y: 0, z: -1.4, size: 1, from: 0, age: 9, way: 1, flat: 0.5 })),
     nextArc: 0,
+    burst: 0,
     cut: false,
     orb: { y: 0, r: 0, age: Infinity },
   });
@@ -187,7 +175,7 @@ export default function FireSlash() {
     const halfH = (6 - Z) * TAN;
     const halfW = halfH * aspect;
     const at = S.tracker.update(delta);
-    const [lx, ly, lw, lh, level, floor, ring] = blendLooks(wide ? WIDE : PHONE, at, S.look);
+    const [lx, ly, lw, lh, level] = blendLooks(wide ? WIDE : PHONE, at, S.look);
     let cx = lx * halfW;
     let cy = ly * halfH;
     let rw = lw * halfW;
@@ -212,7 +200,7 @@ export default function FireSlash() {
     const arc = (x: number, y: number, size: number, from: number, way: number, flat: number, z = -1.4) => {
       S.arcs[S.nextArc] = { x, y, z, size, from, age: 0, way, flat };
       S.nextArc = (S.nextArc + 1) % S.arcs.length;
-      (gl.wall.uniforms.uHit.value as THREE.Vector4).set((x * (6 - WALL)) / (6 - z), (y * (6 - WALL)) / (6 - z), 0, 1);
+      S.burst = 1;
     };
 
     // ---------- hands
@@ -320,16 +308,11 @@ export default function FireSlash() {
       m.uGrow.value = 1.05;
     });
 
-    // ---------- behind
-    const far = (6 - WALL) / (6 - Z);
-    const w = gl.wall.uniforms;
-    const r3 = w.uRing.value as THREE.Vector3;
-    r3.set(damp(r3.x, cx * far, 4, dt), damp(r3.y, cy * far, 4, dt), damp(r3.z, ring * (1 - last) + rh * far * 1.25 * last, 3, dt));
-    w.uFloor.value = floor;
-    w.uBottom.value = -(6 - WALL) * TAN;
-    const hit = w.uHit.value as THREE.Vector4;
-    hit.z += dt;
-    hit.w = Math.max(0, 1 - hit.z * 2.2);
+    // ---------- its light on the castle
+    S.burst = damp(S.burst, 0, 2.4, dt);
+    flame.at.set(damp(flame.at.x, cx, 4, dt), damp(flame.at.y, cy, 4, dt), Z);
+    flame.tone.lerpVectors(u.uTone.value[1], u.uTone.value[2], 0.75);
+    flame.power = u.uLevel.value * (0.55 + 0.08 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) + S.burst * 1.6);
     u.uScroll.value = damp(u.uScroll.value, s.h * 0.12, 5, dt);
     (gl.ember.uniforms.uHalf.value as THREE.Vector2).set(halfW * 1.5, halfH * 1.4);
     gl.ember.uniforms.uPx.value = state.size.height * state.gl.getPixelRatio() * 2.7;
@@ -339,9 +322,6 @@ export default function FireSlash() {
 
   return (
     <>
-      <mesh position={[0, 0, WALL]} material={gl.wall} frustumCulled={false} renderOrder={-10}>
-        <planeGeometry args={[48, 20]} />
-      </mesh>
       <points geometry={gl.sparks} material={gl.ember} frustumCulled={false} />
       {gl.coils.slice(0, count).map((c, i) => (
         <primitive key={`c${i}`} object={c.mesh} renderOrder={1} />

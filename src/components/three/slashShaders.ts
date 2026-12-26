@@ -7,7 +7,7 @@ export const strokeVertex = /* glsl */ `
   }
 `;
 
-export const PAINT = /* glsl */ `
+const PAINT = /* glsl */ `
   uniform sampler2D uNoise;
   uniform vec3 uTone[5]; // dark to light
   uniform vec3 uKind;    // foam, jagged, swirl
@@ -63,60 +63,6 @@ export const strokeFragment = /* glsl */ `
     // a few brush lines inside the fire
     c = mix(c, uTone[1], (1.0 - uKind.x) * smoothstep(0.06, 0.03, lines) * step(0.16, f) * step(f, 0.5) * 0.8);
     gl_FragColor = vec4(c * uLevel, cover);
-  }
-`;
-
-export const wallVertex = /* glsl */ `
-  varying vec2 vP;
-  void main() {
-    vP = position.xy;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-/** Behind everything: a brushed circle, rising paint along the bottom, and speed lines on a hit. */
-export const wallFragment = /* glsl */ `
-  ${PAINT}
-  uniform vec3 uRing; // centre and radius of the brushed circle
-  uniform vec4 uHit;  // where, how long ago, strength
-  uniform float uFloor; // how high the painted flames reach
-  uniform float uBottom;
-  uniform float uScroll;
-  varying vec2 vP;
-  const float TAU = 6.2831853;
-  void main() {
-    vec2 d = vP - uRing.xy;
-    float r = length(d);
-    float a = atan(d.y, d.x) / TAU;
-    vec3 c = uTone[0] * 0.18 + uTone[1] * exp(-r * r / (uRing.z * uRing.z) * 0.9) * 0.13;
-
-    // one sweep of a dry brush, thinning out where it ends
-    float along = fract(a - 0.13 - uTime * 0.012);
-    float hair = texture2D(uNoise, vec2(along * 0.35, r * 0.55)).r;
-    float wide = uRing.z * (0.17 - 0.1 * along);
-    float off = abs(r - uRing.z * (1.0 + 0.05 * sin(a * TAU + 1.0))) / wide;
-    float dry = smoothstep(0.32, 0.44, hair + (1.0 - along) * 0.22);
-    float brush = smoothstep(1.0, 0.86, off + (hair - 0.5) * 0.9) * dry * smoothstep(0.0, 0.015, along) * smoothstep(1.0, 0.9, along);
-    c = mix(c, mix(uTone[1], uTone[2], step(0.52, hair)) * 0.5, brush);
-
-    // flames along the bottom
-    vec2 q = vP * 0.075;
-    float n = texture2D(uNoise, vec2(q.x * 0.9, q.y * 0.55 - uTime * 0.05 - uScroll)).r;
-    float n2 = texture2D(uNoise, vec2(q.x * 2.1 + 0.4, q.y * 1.1 - uTime * 0.1 - uScroll * 1.6)).g;
-    float y = (vP.y - uBottom) / uFloor;
-    float f = (n * 0.8 + n2 * 0.45) * 1.35 - 0.3 - y;
-    float cover = smoothstep(0.0, fwidth(f) + 0.002, f);
-    c = mix(c, paint(f * 0.62, n2, 0.0) * 0.5, cover);
-
-    // speed lines
-    vec2 e = vP - uHit.xy;
-    float er = length(e);
-    float ea = atan(e.y, e.x) / TAU + 0.5;
-    float ray = texture2D(uNoise, vec2(ea * 3.0, uHit.x * 0.13)).r * 0.6 + texture2D(uNoise, vec2(ea * 7.0, 0.7)).g * 0.4;
-    float front = uHit.z * 26.0;
-    float lines = smoothstep(0.64, 0.655, ray) * smoothstep(1.0 + front * 0.5, 2.0 + front, er) * uHit.w;
-    c = mix(c, uTone[2], lines * 0.3);
-    gl_FragColor = vec4(c * uLevel, 1.0);
   }
 `;
 

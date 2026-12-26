@@ -12,7 +12,6 @@ import Particles from "./Particles";
 import Vortex from "./Vortex";
 import Castle from "./Castle";
 import FireSlash from "./FireSlash";
-import Slice from "./Slice";
 import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
@@ -182,7 +181,7 @@ export default function Scene() {
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={[1, 1.5]}
+      dpr={[1, bg === 1 && window.innerWidth < 768 ? 1.25 : 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
@@ -198,12 +197,11 @@ export default function Scene() {
           <Particles />
           <Shards />
         </>
-      ) : bg === 1 ? (
-        <Castle />
-      ) : bg === 2 ? (
-        <FireSlash />
       ) : (
-        <Slice />
+        <>
+          <Castle />
+          <FireSlash />
+        </>
       )}
       <Katana />
       <Eye />
