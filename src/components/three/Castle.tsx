@@ -191,8 +191,25 @@ const smooth = (v: number) => {
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
 
+/** Loose things that tumble past us. */
+function lantern() {
+  const k = new Kit();
+  k.box(0, 0, 0, 0.62, 0.8, 0.62, LAMP).box(0, 0.43, 0, 0.44, 0.07, 0.44, WOOD).box(0, -0.43, 0, 0.44, 0.07, 0.44, WOOD);
+  k.box(0, 0.56, 0, 0.04, 0.2, 0.04, RED).box(0, -0.62, 0, 0.09, 0.32, 0.09, RED);
+  k.lamps.push([0, 0, 0], [0, 0.3, 0], [0, -0.3, 0]);
+  return k;
+}
+function door() {
+  const k = new Kit();
+  k.box(0, 0, 0, 0.72, 1.2, 0.03, PAPER);
+  for (const x of [-0.37, 0.37]) k.box(x, 0, 0, 0.05, 1.26, 0.06, WOOD);
+  for (const y of [-0.61, 0.61]) k.box(0, y, 0, 0.74, 0.05, 0.06, WOOD);
+  k.lamps.push([0, 0, 0.5], [0, 0, -0.5], [0, 0.5, 0.3]);
+  return k;
+}
+
 type Piece = { x: number; y: number; ring: number; q: THREE.Quaternion; seed: number; size: number };
-const KINDS = 5;
+const KINDS = 7;
 
 /** Phones see a narrow slice of the shaft, so they get only its inner wall. */
 function layout(wide: boolean) {
@@ -227,6 +244,12 @@ function layout(wide: boolean) {
         sets[kind][ring].push({ x: i * STEP * (shell === 3 ? 1.1 : 1), y: j * STEP * (shell === 3 ? 1.1 : 1), ring, q, seed: pick(), size });
       }
     }
+    for (let n = 0; n < (wide ? 2 : 1); n++) {
+      const angle = rnd() * 6.283;
+      const out = wide ? 1.5 + rnd() * 1.5 : 0.95 + rnd() * 0.8;
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), rnd() * 6);
+      sets[rnd() < 0.62 ? 5 : 6][ring].push({ x: Math.cos(angle) * out, y: Math.sin(angle) * out, ring, q, seed: pick(), size: 0.1 + rnd() * 0.13 });
+    }
     if (ring % 4 === 2) {
       const up = Math.floor(rnd() * 4);
       const off = (rnd() < 0.5 ? -1 : 1) * STEP;
@@ -236,12 +259,16 @@ function layout(wide: boolean) {
   return sets;
 }
 
+const AXIS = new THREE.Vector3();
+const SPIN = new THREE.Quaternion();
+
 /** Many copies of one kit. Which ones are drawn is chosen again as the castle moves past. */
 class Crowd {
   geometry = new THREE.InstancedBufferGeometry();
   private parts: [THREE.InstancedBufferAttribute, (p: Piece) => number[]][];
   private pieces: Piece[] = [];
   private move: THREE.InstancedBufferAttribute;
+  private turn: THREE.InstancedBufferAttribute;
   constructor(kit: Kit, max: number) {
     const g = this.geometry;
     g.setAttribute("position", new THREE.Float32BufferAttribute(kit.pos, 3));
@@ -261,6 +288,7 @@ class Crowd {
       add("aRot", 4, (p) => [p.q.x, p.q.y, p.q.z, p.q.w]),
       add("aSeed", 2, (p) => [p.seed, p.size]),
     ];
+    this.turn = this.parts[1][0];
     this.move = add("aMove", 4, () => [])[0];
     g.instanceCount = 0;
   }
@@ -276,14 +304,24 @@ class Crowd {
    * Every building waits, then glides to a new place and locks: out from the wall, along it, or a
    * quarter turn. `wave` is how deep a tap's shock has reached, `power` how strong it still is.
    */
-  animate(time: number, travel: number, loose: number, wave: number, power: number) {
+  animate(time: number, travel: number, loose: number, wave: number, power: number, tumble: boolean) {
     const span = RINGS * STEP;
     const to = this.move.array as Float32Array;
     this.pieces.forEach(({ ring, seed }, n) => {
       const d = (((6 + ring * STEP - travel) % span) + span) % span;
-      const k = time * (0.09 + 0.1 * hash(seed * 9)) + seed * 17;
+      if (tumble) {
+        const blow = Math.exp(-(d - wave) * (d - wave) * 0.03) * power;
+        AXIS.set(hash(seed * 3) - 0.5, hash(seed * 5) - 0.5, hash(seed * 7) - 0.5).normalize();
+        SPIN.setFromAxisAngle(AXIS, time * (0.5 + seed * 1.1) + blow * 3).multiply(this.pieces[n].q);
+        SPIN.toArray(this.turn.array, n * 4);
+        to[n * 4] = Math.sin(time * 0.6 + seed * 30) * 0.3 + blow * 0.8;
+        to[n * 4 + 1] = Math.sin(time * 0.45 + seed * 50) * 0.8;
+        to[n * 4 + 2] = to[n * 4 + 3] = 0;
+        return;
+      }
+      const k = time * (0.15 + 0.15 * hash(seed * 9)) + seed * 17;
       const i = Math.floor(k);
-      const f = smooth((k - i) * 5);
+      const f = smooth((k - i) * 3.6);
       const blend = (scale: number, shift: number) => {
         const a = hash(i * scale + seed * shift);
         return a + (hash((i + 1) * scale + seed * shift) - a) * f;
@@ -297,6 +335,7 @@ class Crowd {
       to[n * 4 + 3] = Math.max(swing * swing * (3 - 2 * swing), Math.min(hit * 2, 1));
     });
     this.move.needsUpdate = true;
+    if (tumble) this.turn.needsUpdate = true;
   }
 }
 
@@ -329,11 +368,12 @@ export default function Castle() {
       uRes: { value: new THREE.Vector2(1, 1) },
       uNoise: { value: noise },
     };
-    const kinds = [room, tower, hall, stairs, bridge].map((make, i) => {
+    const kinds = [room, tower, hall, stairs, bridge, lantern, door].map((make, i) => {
       const near = make(true);
       const max = sets[i].reduce((n, r) => n + r.length, 0);
       return {
         rings: sets[i],
+        tumble: i > 4,
         loose: i < 3 ? 1 : i === 3 ? 0.4 : 0.12,
         near: new Crowd(near, max),
         far: new Crowd(i < 3 ? make(false) : near, max),
@@ -374,6 +414,8 @@ export default function Castle() {
     twist: 0,
     twistV: 0,
     roll: 0,
+    sx: 0,
+    sy: 0,
     turn: new Float32Array(RINGS),
     speed: new Float32Array(RINGS),
     goal: new Float32Array(RINGS),
@@ -423,7 +465,7 @@ export default function Castle() {
     // now and then one stretch of the castle turns by itself
     S.next -= dt;
     if (S.next < 0 && !S.calm) {
-      S.next = 2.2 + Math.random() * 2.4;
+      S.next = 1.1 + Math.random() * 1.6;
       const r = Math.floor(Math.random() * RINGS);
       const way = Math.random() < 0.5 ? 1 : -1;
       for (let i = 0; i < 3; i++) {
@@ -454,12 +496,12 @@ export default function Castle() {
 
     // ---------- falling through it: the way ahead curves, and we lean into the curve
     const live = S.calm ? 0.15 : 1;
-    const bx = (Math.sin(time * 0.21) + 0.6 * Math.sin(time * 0.37 + 1)) * 0.0026 * live;
-    const by = (Math.cos(time * 0.17) + 0.6 * Math.sin(time * 0.29 + 2)) * 0.0022 * live;
+    const bx = (Math.sin(time * 0.21) + 0.6 * Math.sin(time * 0.37 + 1)) * 0.0042 * live;
+    const by = (Math.cos(time * 0.17) + 0.6 * Math.sin(time * 0.29 + 2)) * 0.0034 * live;
     u.uBend.value.set(bx, by);
     S.rush = damp(S.rush, clamp(s.y - S.lastY, -300, 300) * 0.006, 5, dt);
     S.lastY = s.y;
-    S.travel += speed * (1 + 0.35 * Math.sin(time * 0.31)) * live * dt + S.rush;
+    S.travel += speed * (1.55 + 0.75 * Math.sin(time * 0.42)) * live * dt + S.rush;
     u.uTravel.value = ((S.travel % span) + span) % span;
     u.uTime.value += dt * live;
     u.uFlash.value = damp(u.uFlash.value, 0, 3, dt);
@@ -473,22 +515,27 @@ export default function Castle() {
       const edge = wide ? 21 : 13;
       const last = Math.sqrt(2.3 / u.uFog.value); // beyond this everything is glow
       for (const k of gl.kinds) {
-        k.near.fill(order.flatMap((o) => (o.d > 2.2 && o.d <= edge ? k.rings[o.r] : [])));
+        k.near.fill(order.flatMap((o) => (o.d > (k.tumble ? 0.7 : 2.2) && o.d <= edge ? k.rings[o.r] : [])));
         k.far.fill(order.flatMap((o) => (o.d > edge && o.d < last ? k.rings[o.r] : [])));
       }
     }
 
     const power = S.wave < 3 ? Math.exp(-S.wave * 0.9) : 0;
     for (const k of gl.kinds)
-      for (const crowd of [k.near, k.far]) crowd.animate(u.uTime.value, S.travel, k.loose, S.wave * 30 - 2, power);
+      for (const crowd of [k.near, k.far]) crowd.animate(u.uTime.value, S.travel, k.loose, S.wave * 30 - 2, power, k.tumble);
 
     const t = Math.tan(degToRad((state.camera as THREE.PerspectiveCamera).fov / 2));
     const aspect = state.size.width / state.size.height;
-    S.roll = damp(S.roll, roll + Math.sin(time * 0.12) * 0.16 - bx * 46, 4, dt);
+    S.roll = damp(S.roll, roll + Math.sin(time * 0.17) * 0.24 - bx * 42, 4, dt);
     const g = group.current;
     if (!g) return;
     g.rotation.set(Math.atan(fy * t), -Math.atan(fx * t * aspect), 0, "YXZ");
-    g.rotateZ(S.roll + state.pointer.x * 0.05);
+    g.rotateZ(S.roll + state.pointer.x * 0.07);
+    // we really move sideways inside the shaft, so near things slide past far ones
+    const room = wide ? 1.15 : 0.75;
+    S.sx = damp(S.sx, (state.pointer.x * 0.75 + Math.sin(time * 0.36) * 0.6 * live) * room, 2.6, dt);
+    S.sy = damp(S.sy, (state.pointer.y * 0.6 + Math.sin(time * 0.27 + 1) * 0.5 * live) * room, 2.6, dt);
+    g.children[0].position.set(-S.sx, -S.sy, -6);
     g.updateMatrixWorld();
     // where the light at the far end really is on the screen
     const deep = 44;

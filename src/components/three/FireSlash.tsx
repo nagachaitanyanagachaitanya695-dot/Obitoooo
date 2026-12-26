@@ -26,7 +26,7 @@ const KINDS: { tone: [number, number, number][]; kind: [number, number, number] 
 // screen), brightness
 const WIDE = [
   [0.5, 0.04, 0.3, 0.9, 1],
-  [0, 0, 1.12, 1.08, 0.36],
+  [0, 0, 1.12, 1.08, 0.28],
   [0, 0, 1.02, 0.95, 0.6],
   [0, 0, 1.02, 0.95, 0.5],
   [0.7, 0.1, 0.3, 0.8, 0.55],
@@ -41,7 +41,7 @@ const WIDE = [
   [0, 0, 0.3, 0.45, 1],
 ];
 const PHONE = WIDE.map(([, y, , , level], i) =>
-  i === 0 ? [0.2, -0.08, 0.6, 0.5, 1] : i === 13 ? [0, 0, 0.7, 0.3, 1] : i === 1 ? [0, 0, 1, 0.66, 0.5] : [0, y, 1.05, 0.95, level * 0.8],
+  i === 0 ? [0.2, -0.13, 0.6, 0.5, 0.9] : i === 13 ? [0, 0, 0.7, 0.3, 1] : i === 1 ? [0, 0, 1, 0.66, 0.4] : [0, y, 1.05, 0.95, level * 0.8],
 );
 
 /** A strip of paint whose spine is rewritten every frame. */
@@ -240,7 +240,7 @@ export default function FireSlash() {
     k.set(damp(k.x, kind.kind[0], 7, dt), damp(k.y, kind.kind[1], 7, dt), damp(k.z, kind.kind[2], 7, dt));
 
     // ---------- fire around the blade, or around the page further down
-    S.run += dt * (1.55 + Math.min(Math.abs(s.vel) / 700, 2.4));
+    S.run += dt * (2.1 + Math.min(Math.abs(s.vel) / 700, 2.4));
     const around = 1 - smoothstep(0.05, 0.75, at);
     const blade = halfH * (wide ? 0.86 : 0.34);
     const lean = degToRad(50);
@@ -253,16 +253,16 @@ export default function FireSlash() {
         const a = S.run * (1 - i * 0.07) + i * 2.4 - u01 * (4.6 + around * 1.2);
         // coil: up the blade and back down again
         const along = -Math.cos(a / 3 + i * 1.9) * blade;
-        const r = (wide ? 0.95 : 0.6) * (0.8 + 0.3 * Math.sin(a * 0.7 + i));
+        const r = (wide ? 1.3 : 0.62) * (0.85 + 0.25 * Math.sin(a * 0.7 + i));
         const side = Math.cos(a) * r;
         const hx = cx + Math.cos(lean) * along - Math.sin(lean) * side;
         const hy = cy + Math.sin(lean) * along + Math.cos(lean) * side;
-        const hz = Math.sin(a) * r;
+        const hz = Math.sin(a) * r * 1.5; // swings out towards us, then round the back
         // loop
         const b = a * 0.62;
         const ox = cx + Math.cos(b) * rw * own + Math.sin(a * 1.7 + i) * 0.16;
         const oy = cy + Math.sin(b) * rh * own + Math.cos(a * 1.3 + i * 2) * 0.2;
-        const oz = -0.9 - i * 0.4 + Math.sin(b * 2 + i) * 0.5;
+        const oz = -1.2 + Math.sin(b + i * 1.3 + t * 0.25) * (wide ? 2.4 : 1.5);
         p.set(lerp(ox, hx, around), lerp(oy, hy, around), lerp(oz, hz, around));
         return [u01, thick * (1 - i * 0.16), a * (wide ? 1.0 : 0.7)];
       });

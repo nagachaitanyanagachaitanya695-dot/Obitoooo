@@ -1,9 +1,12 @@
 export const strokeVertex = /* glsl */ `
   attribute vec3 aInk; // 0 at the head to 1 at the tail, across -1 to 1, length along the stroke
   varying vec3 vInk;
+  varying float vNear;
   void main() {
     vInk = aInk;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vNear = smoothstep(-9.0, -4.6, mv.z);
+    gl_Position = projectionMatrix * mv;
   }
 `;
 
@@ -35,6 +38,7 @@ export const strokeFragment = /* glsl */ `
   uniform float uFade;
   uniform float uGrow;
   varying vec3 vInk;
+  varying float vNear;
   void main() {
     float u = vInk.x;
     float v = vInk.y;
@@ -62,6 +66,12 @@ export const strokeFragment = /* glsl */ `
     vec3 c = paint(f, n2, line);
     // a few brush lines inside the fire
     c = mix(c, uTone[1], (1.0 - uKind.x) * smoothstep(0.06, 0.03, lines) * step(0.16, f) * step(f, 0.5) * 0.8);
+    float l = dot(c, vec3(0.3, 0.55, 0.15));
+    c = max(mix(vec3(l), c, 1.15), 0.0) * mix(0.55, 1.5, smoothstep(0.08, 0.65, l)); // darker edges, hotter heart
+    // round like a tube, lit from one side, and darker as it swings to the back
+    float q = clamp(bend / max(body, 0.05), -1.0, 1.0);
+    float round_ = sqrt(1.0 - q * q);
+    c *= (0.42 + 0.62 * round_ + 0.3 * q * round_) * mix(0.32, 1.25, vNear);
     gl_FragColor = vec4(c * uLevel, cover);
   }
 `;

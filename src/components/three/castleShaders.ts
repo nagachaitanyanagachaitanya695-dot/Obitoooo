@@ -89,6 +89,13 @@ const HAZE = /* glsl */ `
     vec3 warm = mix(vec3(1.0, 0.25, 0.035), uFireTone, 0.25);
     return mix(vec3(0.012, 0.012, 0.018), warm * 0.42, exp(-r * 2.1)) + warm * exp(-r * 1.5) * 0.13 + vec3(1.0, 0.42, 0.1) * exp(-r * r * 34.0) * (0.75 + uFlash);
   }
+  // stronger contrast: shadows sink towards black, lit parts get brighter and more colourful
+  vec3 grade(vec3 c) {
+    float l = dot(c, vec3(0.3, 0.55, 0.15));
+    float warm = smoothstep(-0.005, 0.04, c.r - c.b);
+    c = max(mix(vec3(l), c, 1.2), 0.0) * mix(vec3(0.75, 1.0, 2.1), vec3(1.12, 0.74, 0.8), warm); // hot orange against deep blue
+    return c * mix(0.3, 1.75, smoothstep(0.015, 0.3, l));
+  }
   float focus(vec2 s) {
     vec2 d = s - uFocus.xy;
     return mix(1.0, exp(-dot(d, d) * uFocus.z), 1.0 - uFocus.w);
@@ -149,7 +156,7 @@ export const castleFragment = /* glsl */ `
     float fog = 1.0 - exp(-vI.z * vI.z * uFog);
     vec3 away = plainHaze(s);
     if (fog > 0.9) {
-      gl_FragColor = vec4(away * dim, 1.0);
+      gl_FragColor = vec4(grade(away) * dim, 1.0);
       return;
     }
     float mat = floor(vI.x + 0.5);
@@ -235,7 +242,7 @@ export const castleFragment = /* glsl */ `
     c = mix(c, vec3(0.006, 0.003, 0.004), ink);
 
     c = mix(c, away, fog);
-    gl_FragColor = vec4(min(c, vec3(3.0)) * dim * (1.0 + uFlash * 0.25), 1.0);
+    gl_FragColor = vec4(min(grade(c), vec3(3.0)) * dim * (1.0 + uFlash * 0.25), 1.0);
   }
 `;
 
@@ -248,6 +255,6 @@ export const deepFragment = /* glsl */ `
   ${HAZE}
   void main() {
     vec2 s = gl_FragCoord.xy / uRes * 2.0 - 1.0;
-    gl_FragColor = vec4(haze(s) * uLevel * focus(s), 1.0);
+    gl_FragColor = vec4(grade(haze(s)) * uLevel * focus(s), 1.0);
   }
 `;
