@@ -14,12 +14,19 @@ import { emberFragment, emberVertex, strokeFragment, strokeVertex } from "./slas
 const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
 const TAN = Math.tan(degToRad(20));
 
-/** Every tap changes what the blade is made of. Colours from dark to light; foam, jagged, swirl. */
-const KINDS: { tone: [number, number, number][]; kind: [number, number, number] }[] = [
-  { tone: [[0.2, 0, 0.012], [0.78, 0.018, 0.016], [1, 0.16, 0.012], [1, 0.48, 0.05], [1, 0.86, 0.5]], kind: [0, 0, 0] },
-  { tone: [[0.004, 0.016, 0.075], [0.006, 0.06, 0.3], [0.012, 0.2, 0.58], [0.2, 0.62, 0.86], [0.8, 0.95, 1]], kind: [1, 0, 0] },
-  { tone: [[0.1, 0.03, 0], [0.62, 0.2, 0.004], [1, 0.5, 0.012], [1, 0.8, 0.16], [1, 0.98, 0.8]], kind: [0, 1, 0] },
-  { tone: [[0.12, 0, 0.05], [0.55, 0.012, 0.15], [0.95, 0.12, 0.3], [1, 0.42, 0.55], [1, 0.88, 0.9]], kind: [0, 0, 1] },
+type Element = { tone: [number, number, number][]; kind: [number, number, number] };
+// Colours from dark to light; foam, jagged, swirl.
+const FIRE: Element = { tone: [[0.2, 0, 0.012], [0.78, 0.018, 0.016], [1, 0.16, 0.012], [1, 0.48, 0.05], [1, 0.86, 0.5]], kind: [0, 0, 0] };
+const WATER: Element = { tone: [[0.004, 0.016, 0.075], [0.004, 0.05, 0.36], [0.01, 0.17, 0.8], [0.12, 0.55, 1], [0.8, 0.95, 1]], kind: [1, 0, 0] };
+const THUNDER: Element = { tone: [[0.1, 0.03, 0], [0.62, 0.2, 0.004], [1, 0.5, 0.012], [1, 0.8, 0.16], [1, 0.98, 0.8]], kind: [0, 1, 0] };
+const BLOSSOM: Element = { tone: [[0.12, 0, 0.05], [0.55, 0.012, 0.15], [0.95, 0.12, 0.3], [1, 0.42, 0.55], [1, 0.88, 0.9]], kind: [0, 0, 1] };
+const VIOLET: Element = { tone: [[0.03, 0, 0.1], [0.16, 0.012, 0.5], [0.4, 0.07, 0.95], [0.66, 0.36, 1], [0.95, 0.86, 1]], kind: [0, 0.6, 0] };
+const WIND: Element = { tone: [[0, 0.04, 0.04], [0.004, 0.2, 0.2], [0.012, 0.52, 0.45], [0.25, 0.9, 0.7], [0.88, 1, 0.95]], kind: [1, 0, 0] };
+/** Two elements at a time fight around the blade. Every tap brings the next pair. */
+const PAIRS: [Element, Element][] = [
+  [FIRE, WATER],
+  [THUNDER, VIOLET],
+  [BLOSSOM, WIND],
 ];
 
 // Each section: the loop the fire runs (centre x and y, half width and height, as parts of the
@@ -106,23 +113,25 @@ export default function FireSlash() {
     const noise = cloudTexture();
     const shared = {
       uNoise: { value: noise },
-      uTone: { value: KINDS[0].tone.map((c) => new THREE.Vector3(...c)) },
-      uKind: { value: new THREE.Vector3() },
       uTime: { value: 0 },
       uLevel: { value: 0 },
       uScroll: { value: 0 },
     };
-    const paint = () =>
+    const palettes = PAIRS[0].map((e) => ({
+      uTone: { value: e.tone.map((c) => new THREE.Vector3(...c)) },
+      uKind: { value: new THREE.Vector3(...e.kind) },
+    }));
+    const paint = (i: number) =>
       new THREE.ShaderMaterial({
         vertexShader: strokeVertex,
         fragmentShader: strokeFragment,
         transparent: true,
         side: THREE.DoubleSide,
-        uniforms: { ...shared, uFade: { value: 0 }, uGrow: { value: 1 } },
+        uniforms: { ...shared, ...palettes[i % 2], uFade: { value: 0 }, uGrow: { value: 1 } },
       });
-    const coils = [0, 1, 2].map(() => new Stroke(72, paint()));
-    const finger = new Stroke(40, paint());
-    const arcs = [0, 1, 2].map(() => new Stroke(56, paint()));
+    const coils = [0, 1, 2].map((i) => new Stroke(72, paint(i)));
+    const finger = new Stroke(40, paint(1));
+    const arcs = [0, 1, 2, 3].map((i) => new Stroke(56, paint(i)));
     const sparks = new THREE.BufferGeometry();
     const seeds = new Float32Array(90 * 4).map(() => Math.random());
     sparks.setAttribute("position", new THREE.BufferAttribute(new Float32Array(90 * 3), 3));
@@ -130,9 +139,9 @@ export default function FireSlash() {
     const ember = new THREE.ShaderMaterial({
       vertexShader: emberVertex,
       fragmentShader: emberFragment,
-      uniforms: { ...shared, uHalf: { value: new THREE.Vector2() }, uPx: { value: 900 } },
+      uniforms: { ...shared, ...palettes[0], uTone2: palettes[1].uTone, uHalf: { value: new THREE.Vector2() }, uPx: { value: 900 } },
     });
-    return { noise, shared, coils, finger, arcs, sparks, ember };
+    return { noise, shared, palettes, coils, finger, arcs, sparks, ember };
   }, []);
   useEffect(
     () => () => {
@@ -156,7 +165,7 @@ export default function FireSlash() {
     px: 0,
     py: 0,
     length: 0,
-    arcs: [0, 1, 2].map(() => ({ x: 0, y: 0, z: -1.4, size: 1, from: 0, age: 9, way: 1, flat: 0.5 })),
+    arcs: [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: -1.4, size: 1, from: 0, age: 9, way: 1, flat: 0.5 })),
     nextArc: 0,
     burst: 0,
     cut: false,
@@ -221,7 +230,7 @@ export default function FireSlash() {
       const x = ((h.tap.x / window.innerWidth) * 2 - 1) * halfW * 1.12;
       const y = (1 - (h.tap.y / window.innerHeight) * 2) * halfH * 1.12;
       h.tap = null;
-      S.kind = (S.kind + 1) % KINDS.length;
+      S.kind = (S.kind + 1) % PAIRS.length;
       const a = Math.random() * 6.28;
       arc(x, y, wide ? 1.7 : 1.05, a, 1, 0.55);
       arc(x, y, wide ? 1.15 : 0.7, a + 2.6, -1, 0.8);
@@ -231,13 +240,15 @@ export default function FireSlash() {
     S.cut = cut;
 
     // ---------- the element, changing colour like wet paint
-    const kind = KINDS[S.kind];
-    kind.tone.forEach((c, i) => {
-      const v = u.uTone.value[i];
-      v.set(damp(v.x, c[0], 7, dt), damp(v.y, c[1], 7, dt), damp(v.z, c[2], 7, dt));
+    PAIRS[S.kind].forEach((e, n) => {
+      const p = gl.palettes[n];
+      e.tone.forEach((c, i) => {
+        const v = p.uTone.value[i];
+        v.set(damp(v.x, c[0], 7, dt), damp(v.y, c[1], 7, dt), damp(v.z, c[2], 7, dt));
+      });
+      const k = p.uKind.value;
+      k.set(damp(k.x, e.kind[0], 7, dt), damp(k.y, e.kind[1], 7, dt), damp(k.z, e.kind[2], 7, dt));
     });
-    const k = u.uKind.value;
-    k.set(damp(k.x, kind.kind[0], 7, dt), damp(k.y, kind.kind[1], 7, dt), damp(k.z, kind.kind[2], 7, dt));
 
     // ---------- fire around the blade, or around the page further down
     S.run += dt * (2.1 + Math.min(Math.abs(s.vel) / 700, 2.4));
@@ -311,7 +322,9 @@ export default function FireSlash() {
     // ---------- its light on the castle
     S.burst = damp(S.burst, 0, 2.4, dt);
     flame.at.set(damp(flame.at.x, cx, 4, dt), damp(flame.at.y, cy, 4, dt), Z);
-    flame.tone.lerpVectors(u.uTone.value[1], u.uTone.value[2], 0.75);
+    const [one, two] = gl.palettes;
+    flame.tone.lerpVectors(one.uTone.value[1], one.uTone.value[2], 0.75);
+    flame.tone2.lerpVectors(two.uTone.value[1], two.uTone.value[2], 0.75);
     flame.power = u.uLevel.value * (0.55 + 0.08 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) + S.burst * 1.6);
     u.uScroll.value = damp(u.uScroll.value, s.h * 0.12, 5, dt);
     (gl.ember.uniforms.uHalf.value as THREE.Vector2).set(halfW * 1.5, halfH * 1.4);

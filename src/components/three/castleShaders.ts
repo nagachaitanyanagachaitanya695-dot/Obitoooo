@@ -9,6 +9,7 @@ export const castleVertex = /* glsl */ `
   attribute vec4 aAt;   // x, y, z, ring
   attribute vec4 aRot;
   attribute vec2 aSeed; // seed, size
+  attribute vec3 aTint; // colour of its lamps
   attribute vec4 aMove; // out from the wall, along it, own turn, doors open
   uniform float uTravel;
   uniform float uTwist;
@@ -25,8 +26,10 @@ export const castleVertex = /* glsl */ `
   varying vec3 vIn;
   varying vec3 vHalf;
   varying vec3 vRay;
+  varying vec3 vTint;
   vec3 spin(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
   vec3 yaw(float a, vec3 v) { float c = cos(a); float s = sin(a); return vec3(c * v.x + s * v.z, v.y, c * v.z - s * v.x); }
+  invariant gl_Position;
   void main() {
     float d = mod(6.0 - (aAt.z + uTravel), ${(RINGS * STEP).toFixed(1)});
     float seed = aSeed.x;
@@ -35,7 +38,7 @@ export const castleVertex = /* glsl */ `
 
     float a = uTurn[int(aAt.w)] - d * uTwist;
     mat2 m = mat2(cos(a), sin(a), -sin(a), cos(a));
-    vec2 way = normalize(aAt.xy);
+    vec2 way = abs(aAt.x) > abs(aAt.y) ? vec2(sign(aAt.x), 0.0) : vec2(0.0, sign(aAt.y));
     vec3 mid = vec3(aAt.xy + way * aMove.x, 6.0 - d + aMove.y);
     vec3 p = spin(aRot, yaw(own, position) * aSeed.y * ${STEP.toFixed(1)}) + mid;
     vec3 n = spin(aRot, yaw(own, normal));
@@ -54,6 +57,7 @@ export const castleVertex = /* glsl */ `
     vIn = aIn;
     vHalf = aHalf;
     vFace = aFace;
+    vTint = aTint;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vec4 c = projectionMatrix * modelViewMatrix * vec4(m * mid.xy + uBend * d * d, mid.z, 1.0);
     vec2 e = c.xy / c.w - uTouch.xy;
@@ -69,32 +73,28 @@ const HAZE = /* glsl */ `
   uniform float uFlash;
   uniform vec2 uRes;
   uniform float uTime;
-  uniform vec3 uFireTone;
   uniform sampler2D uNoise;
-  // warm light rising from the bottom of the castle, with slow mist in it
+  const vec3 VOID = vec3(0.0015, 0.0025, 0.008);
+  // night at the bottom of the castle: blue, turning violet, with slow mist in it
   vec3 haze(vec2 s) {
     vec2 d = (s - uFocus.xy) * vec2(uRes.x / uRes.y, 1.0);
     float r = length(d);
     float a = atan(d.y, d.x) / 6.2831853;
     float shaft = texture2D(uNoise, vec2(a * 2.0, uTime * 0.012)).r * texture2D(uNoise, vec2(a * 5.0 + 0.3, 0.4 - uTime * 0.017)).g;
     float mist = texture2D(uNoise, d * 0.22 + vec2(uTime * 0.01, -uTime * 0.016)).r;
-    vec3 warm = mix(vec3(1.0, 0.25, 0.035), uFireTone, 0.25);
-    vec3 c = mix(vec3(0.003, 0.004, 0.009), warm * 0.15, exp(-r * 2.1) * (0.65 + 0.7 * mist));
-    c += warm * exp(-r * 1.9) * shaft * 0.3;
-    return c + vec3(1.0, 0.42, 0.1) * exp(-r * r * 60.0) * (0.75 + uFlash);
+    vec3 night = mix(vec3(0.03, 0.09, 0.36), vec3(0.12, 0.03, 0.3), smoothstep(0.1, 0.9, r + mist - 0.5));
+    return VOID + night * (exp(-r * 2.0) * (0.3 + 0.9 * mist) + exp(-r * 1.6) * shaft * 0.9) + vec3(0.16, 0.36, 1.0) * exp(-r * r * 40.0) * (0.3 + uFlash);
   }
-  // the same light without the mist, for buildings fading into it
+  // the same without the mist, for buildings fading into it
   vec3 plainHaze(vec2 s) {
     float r = length((s - uFocus.xy) * vec2(uRes.x / uRes.y, 1.0));
-    vec3 warm = mix(vec3(1.0, 0.25, 0.035), uFireTone, 0.25);
-    return mix(vec3(0.003, 0.004, 0.009), warm * 0.15, exp(-r * 2.1)) + warm * exp(-r * 1.9) * 0.07 + vec3(1.0, 0.42, 0.1) * exp(-r * r * 60.0) * (0.75 + uFlash);
+    vec3 night = mix(vec3(0.03, 0.09, 0.36), vec3(0.12, 0.03, 0.3), smoothstep(0.1, 0.9, r));
+    return VOID + night * (exp(-r * 2.0) * 0.75 + exp(-r * 1.6) * 0.2) + vec3(0.16, 0.36, 1.0) * exp(-r * r * 40.0) * (0.3 + uFlash);
   }
-  // stronger contrast: shadows sink towards black, lit parts get brighter and more colourful
+  // shadows sink towards black, lit parts get brighter and more colourful
   vec3 grade(vec3 c) {
     float l = dot(c, vec3(0.3, 0.55, 0.15));
-    float warm = smoothstep(-0.005, 0.04, c.r - c.b);
-    c = max(mix(vec3(l), c, 1.2), 0.0) * mix(vec3(0.75, 1.0, 2.1), vec3(1.12, 0.74, 0.8), warm); // hot orange against deep blue
-    return c * mix(0.07, 1.9, smoothstep(0.03, 0.36, l));
+    return max(mix(vec3(l), c, 1.15), 0.0) * mix(0.4, 1.7, smoothstep(0.004, 0.24, l));
   }
   float focus(vec2 s) {
     vec2 d = s - uFocus.xy;
@@ -107,6 +107,8 @@ export const castleFragment = /* glsl */ `
   uniform vec3 uLamp[3]; // lanterns of this building
   uniform float uFog;
   uniform vec4 uFire;    // the fire in front: where, how strong
+  uniform vec3 uFireTone;
+  uniform vec3 uFireTone2;
   varying vec4 vFace;
   varying vec3 vN;
   varying vec3 vP;
@@ -116,7 +118,7 @@ export const castleFragment = /* glsl */ `
   varying vec3 vIn;
   varying vec3 vHalf;
   varying vec3 vRay;
-  const vec3 LAMP = vec3(1.0, 0.33, 0.062);
+  varying vec3 vTint;
   float hash(float n) { return fract(sin(n * 91.17) * 4375.85); }
   float bar(float x, float n, float w, float px) {
     return smoothstep(w + px, w, abs(fract(x * n + 0.5) - 0.5) / n);
@@ -139,7 +141,7 @@ export const castleFragment = /* glsl */ `
       float u = t == t3.x ? q.z : q.x;
       float n = texture2D(uNoise, vec2(u * 0.3 + seed * 5.0, q.y * 0.34 + seed)).r;
       float hill = smoothstep(0.02, 0.05, n * 1.5 - 0.62 - q.y * 0.55);
-      c = mix(vec3(0.98, 0.42, 0.07), vec3(0.25, 0.075, 0.03), hill * 0.85);
+      c = mix(vec3(0.98, 0.42, 0.07), vec3(0.07, 0.05, 0.09), hill * 0.9);
       c *= 1.0 - 0.85 * max(bar(u, 1.5, 0.014, 0.008), step(0.86, abs(q.y)));
     }
     float lamp = 1.0 / (0.55 + dot(q - vec3(0.0, 0.25, 0.0), q - vec3(0.0, 0.25, 0.0)) * 0.85);
@@ -147,7 +149,7 @@ export const castleFragment = /* glsl */ `
     vec3 o = vIn - vec3(0.0, h.y * 0.25, 0.0);
     float s = clamp(-dot(o, ray) / dot(ray, ray), 0.0, t);
     float near = length(o + ray * s);
-    return c * lamp * 0.85 + LAMP * (smoothstep(0.052, 0.045, near) * 1.6 + 0.012 / (near * near + 0.02));
+    return c * lamp * (0.3 + vTint * 0.9) + vTint * (smoothstep(0.052, 0.045, near) * 1.6 + 0.012 / (near * near + 0.02));
   }
 
   void main() {
@@ -173,29 +175,34 @@ export const castleFragment = /* glsl */ `
     vec3 n = normalize(vN);
     bool shines = mat > 0.5 && mat < 1.5 || mat > 2.5 && mat < 3.5; // paper and lanterns bring their own light
     float grain = 0.5;
-    vec3 light = vec3(0.085, 0.092, 0.115) * (0.75 + 0.25 * n.z);
+    vec3 light = vec3(0.03, 0.036, 0.07) + vec3(0.07, 0.13, 0.36) * max(dot(n, vec3(-0.36, 0.56, 0.74)), 0.0) * 0.8; // moonlight
     if (!shines) {
-      vec2 g = f * (size.x > size.y ? vec2(1.0, 7.0) : vec2(7.0, 1.0));
-      grain = texture2D(uNoise, g * 0.55 + seed).r;
-      vec3 ln = normalize(vLN);
-      for (int i = 0; i < 3; i++) {
-      vec3 d = uLamp[i] - vL;
-      float r2 = dot(d, d);
-      light += LAMP * (0.25 + 0.75 * max(dot(ln, d * inversesqrt(r2)), 0.0)) / (0.05 + r2 * 5.5) * 0.24 * awake * flick;
+      // far away the lamps blur into one soft light
+      light += vTint * 0.3 * awake * far;
+      if (far < 0.99) {
+        vec2 g = f * (size.x > size.y ? vec2(1.0, 7.0) : vec2(7.0, 1.0));
+        grain = mix(texture2D(uNoise, g * 0.55 + seed).r, 0.5, far);
+        vec3 ln = normalize(vLN);
+        for (int i = 0; i < 3; i++) {
+          vec3 d = uLamp[i] - vL;
+          float r2 = dot(d, d);
+          light += vTint * (0.25 + 0.75 * max(dot(ln, d * inversesqrt(r2)), 0.0)) / (0.05 + r2 * 5.5) * 0.46 * awake * flick * (1.0 - far);
+        }
       }
     }
-    light += vec3(1.0, 0.4, 0.13) * pow(clamp(0.5 - 0.5 * n.z, 0.0, 1.0), 1.5) * 1.1;
     vec3 fd = uFire.xyz - vP;
     float fr = dot(fd, fd);
-    light += uFireTone * (0.2 + 0.8 * max(dot(n, fd * inversesqrt(fr)), 0.0)) * uFire.w * 16.0 / (14.0 + fr);
+    light += mix(uFireTone, uFireTone2, smoothstep(-2.5, 2.5, uFire.x - vP.x)) * (0.2 + 0.8 * max(dot(n, fd * inversesqrt(fr)), 0.0)) * uFire.w * 16.0 / (14.0 + fr);
 
     vec2 e = min(f, size - f);
     float rim = min(e.x, e.y);
     float corner = 0.62 + 0.38 * smoothstep(0.0, 0.07, rim); // corners sit in soft shadow
     float ink = smoothstep(0.005 + w, 0.005, rim) * (1.0 - far * 0.85) * 0.75;
 
+    // edges catch the moon, the way they are drawn in ink and light
+    vec3 edge = (vec3(0.02, 0.045, 0.13) + light * vec3(0.3, 0.2, 0.16)) * smoothstep(0.007 + w, 0.003, rim) * (1.0 - far) * 0.3;
     vec3 c;
-    if (mat < 0.5) c = mix(vec3(0.17, 0.066, 0.026), vec3(0.33, 0.145, 0.06), smoothstep(0.3, 0.7, grain)) * light * corner;
+    if (mat < 0.5) c = edge + mix(vec3(0.2, 0.075, 0.03), vec3(0.46, 0.19, 0.075), smoothstep(0.3, 0.7, grain)) * light * corner;
     else if (mat < 1.5) {
       vec3 ray = normalize(vRay);
       float open = vI.w * size.x * 0.235;
@@ -210,13 +217,16 @@ export const castleFragment = /* glsl */ `
         vec2 q = vec2(mod(s, panel), f.y);
         float frame = max(smoothstep(0.016 + w, 0.016, min(q.x, panel - q.x)), smoothstep(size.y * 0.2 + w, size.y * 0.2, q.y));
         frame = max(frame, smoothstep(size.y * 0.955 - w, size.y * 0.955, q.y));
-        float grid = max(bar(q.x / panel, 3.0, 0.017, px.x / panel), bar(q.y / size.y, 8.0, 0.0065, px.y / size.y));
+        float grid = max(bar(q.x / panel, 3.0, 0.017, px.x / panel), bar(q.y / size.y, max(floor(size.y / panel * 2.7), 3.0), 0.0065, px.y / size.y));
         // lamplight through paper: brightest where the lamp stands behind it
         float back = -dot(vIn, ray);
         float near = length(vIn + ray * back);
         float fibre = texture2D(uNoise, f * vec2(2.3, 2.9) + seed).g;
-        vec3 paper = LAMP * vec3(1.0, 0.93, 0.85) * (0.34 + 0.95 * exp(-near * near * 13.0)) * (0.82 + 0.36 * fibre) * flick;
-        paper = mix(vec3(0.3, 0.3, 0.33) * light, paper + vec3(0.25, 0.21, 0.17) * light * 0.5, awake);
+        vec3 paper = vTint * vec3(1.0, 0.93, 0.85) * (0.34 + 0.95 * exp(-near * near * 13.0)) * (0.82 + 0.36 * fibre) * flick;
+        // some rooms are dark, and no two are equally bright
+        float who = hash(seed * 7.7 + floor(s / panel) * 0.31 + floor(vL.y * 3.0 + 1.5) * 0.57);
+        paper *= 0.45 + 0.8 * fract(who * 7.0);
+        paper = mix(vec3(0.3, 0.32, 0.4) * light, paper + vec3(0.25, 0.21, 0.17) * light * 0.5, awake * step(0.3, who));
         vec3 bars = vec3(0.1, 0.036, 0.016) * (light + 0.12);
         c = mix(paper, bars, max(frame, grid * (1.0 - far)));
         c *= (1.0 - far * 0.28) * (0.75 + 0.25 * smoothstep(0.0, 0.1, size.y - f.y));
@@ -232,14 +242,14 @@ export const castleFragment = /* glsl */ `
     } else if (mat < 3.5) {
       vec2 q = f / size - 0.5;
       float ribs = bar(f.y / size.y, 6.0, 0.018, px.y / size.y) * 0.45 * (1.0 - far);
-      c = mix(LAMP * 0.75, vec3(1.0, 0.62, 0.24), smoothstep(0.5, 0.05, length(q * vec2(1.2, 0.9)))) * (1.0 - ribs) * mix(0.12, 1.25, awake) * flick;
+      c = mix(vTint * 0.75, vTint * 1.1 + vec3(0.35), smoothstep(0.5, 0.05, length(q * vec2(1.2, 0.9)))) * (1.0 - ribs) * mix(0.12, 1.25, awake) * flick;
       ink *= 0.4;
-    } else if (mat < 4.5) c = vec3(0.5, 0.05, 0.028) * (0.75 + 0.5 * grain) * (light + 0.03) * corner;
+    } else if (mat < 4.5) c = edge * 0.6 + vec3(0.5, 0.05, 0.028) * (0.75 + 0.5 * grain) * (light + 0.03) * corner;
     else {
       float seam = bar(f.x / size.x, 3.0, 0.006, px.x) * (1.0 - far);
-      c = vec3(0.46, 0.32, 0.13) * (0.8 + 0.4 * texture2D(uNoise, f * vec2(1.0, 14.0)).g) * light * (1.0 - seam * 0.75);
+      c = vec3(0.4, 0.36, 0.15) * (0.8 + 0.4 * texture2D(uNoise, f * vec2(1.0, 14.0)).g) * light * (1.0 - seam * 0.75);
     }
-    c = mix(c, vec3(0.006, 0.003, 0.004), ink);
+    if (mat > 0.5 && mat < 3.5 || mat > 4.5) c = mix(c, vec3(0.002, 0.002, 0.005), ink);
 
     c = mix(c, away, fog);
     gl_FragColor = vec4(min(grade(c), vec3(3.0)) * dim * (1.0 + uFlash * 0.25), 1.0);

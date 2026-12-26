@@ -96,6 +96,7 @@ export const emberVertex = /* glsl */ `
 `;
 export const emberFragment = /* glsl */ `
   uniform vec3 uTone[5];
+  uniform vec3 uTone2[5];
   uniform float uLevel;
   uniform float uTime;
   varying float vSeed;
@@ -105,6 +106,7 @@ export const emberFragment = /* glsl */ `
     q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
     float d = abs(q.x) * 1.7 + abs(q.y);
     if (d > 0.48) discard;
-    gl_FragColor = vec4(mix(uTone[2], uTone[4], step(d, 0.24)) * uLevel, 1.0);
+    float two = step(0.5, fract(vSeed * 13.0));
+    gl_FragColor = vec4(mix(mix(uTone[2], uTone[4], step(d, 0.24)), mix(uTone2[2], uTone2[4], step(d, 0.24)), two) * uLevel, 1.0);
   }
 `;

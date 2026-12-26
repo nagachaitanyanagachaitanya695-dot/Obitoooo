@@ -64,7 +64,7 @@ function bladeGeometry() {
 }
 
 /** Steel colour (with a wavy hamon temper line) + an emissive map for the glowing red edge. */
-function bladeTextures(bb: THREE.Box3) {
+function bladeTextures(bb: THREE.Box3, blue: boolean) {
   const W = 256, H = 2048;
   const mk = () => {
     const c = document.createElement("canvas");
@@ -107,7 +107,15 @@ function bladeTextures(bb: THREE.Box3) {
     rou.fillStyle = "#6a6a6a"; // the tempered edge is frostier (rougher)
     rou.fillRect(hamon, r, e - hamon, 1);
     // glowing edge
-    emi.fillStyle = "#ff2030";
+    if (blue) {
+      const glow = emi.createLinearGradient(hamon - 4, 0, e, 0);
+      glow.addColorStop(0, "#000820");
+      glow.addColorStop(0.5, "#04308c");
+      glow.addColorStop(1, "#1478ff");
+      emi.fillStyle = glow;
+      emi.fillRect(hamon - 4, r, e - hamon + 6, 1);
+    }
+    emi.fillStyle = blue ? "#5cc0ff" : "#ff2030";
     emi.fillRect(e - Math.max(2, wpx * 0.05), r, Math.max(2, wpx * 0.05) + 2, 1);
   }
   // fine polishing scratches along the blade
@@ -128,15 +136,15 @@ function bladeTextures(bb: THREE.Box3) {
 }
 
 /** Tsuka-ito: black silk wrap crossing over red ray-skin, as a tiling texture. */
-function wrapTexture() {
+function wrapTexture(blue: boolean) {
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 256;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#7a0710";
+  x.fillStyle = blue ? "#0a2f9a" : "#7a0710";
   x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 900; i++) {
-    x.fillStyle = `rgba(255,${80 + Math.random() * 80},${80 + Math.random() * 60},${Math.random() * 0.25})`;
+    x.fillStyle = `rgba(${blue ? 90 : 255},${80 + Math.random() * 80},${blue ? 255 : 80 + Math.random() * 60},${Math.random() * 0.25})`;
     x.beginPath();
     x.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 0, Math.PI * 2);
     x.fill();
@@ -195,7 +203,7 @@ function tsubaGeometry() {
 }
 
 /** A small dark studio with red and white light panels, baked into an env map for reflections. */
-function useStudioEnvironment() {
+function useStudioEnvironment(blue: boolean) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   useEffect(() => {
@@ -208,8 +216,8 @@ function useStudioEnvironment() {
       env.add(m);
     };
     panel(8, 3, new THREE.Color(6, 6, 6.4), [0, 6, 2]); // white softbox overhead
-    panel(1.2, 10, new THREE.Color(7, 0.25, 0.3), [-6, 0, 1]); // red strip left
-    panel(1.2, 10, new THREE.Color(4, 0.15, 0.2), [6, 0, -2]); // red strip right
+    panel(1.2, 10, blue ? new THREE.Color(0.25, 1.6, 7) : new THREE.Color(7, 0.25, 0.3), [-6, 0, 1]); // red strip left
+    panel(1.2, 10, blue ? new THREE.Color(0.15, 0.9, 4) : new THREE.Color(4, 0.15, 0.2), [6, 0, -2]); // red strip right
     panel(10, 1, new THREE.Color(2.5, 2.4, 2.6), [0, -1, 7]); // low front fill
     const pm = new THREE.PMREMGenerator(gl);
     const rt = pm.fromScene(env, 0.035);
@@ -226,15 +234,15 @@ function useStudioEnvironment() {
         }
       });
     };
-  }, [gl, scene]);
+  }, [gl, scene, blue]);
 }
 
 /* ------------------------------------------------------------------ *
  *  The katana + its choreography                                     *
  * ------------------------------------------------------------------ */
 
-export default function Katana() {
-  useStudioEnvironment();
+export default function Katana({ blue = false }: { blue?: boolean }) {
+  useStudioEnvironment(blue);
   const root = useRef<THREE.Group>(null);
   const sword = useRef<THREE.Group>(null);
   const glint = useRef<THREE.PointLight>(null);
@@ -242,7 +250,7 @@ export default function Katana() {
 
   const parts = useMemo(() => {
     const { g: blade, bb } = bladeGeometry();
-    const tx = bladeTextures(bb);
+    const tx = bladeTextures(bb, blue);
     const bladeMat = new THREE.MeshPhysicalMaterial({
       color: "#ffffff",
       map: tx.map,
@@ -258,7 +266,7 @@ export default function Katana() {
     });
     const iron = new THREE.MeshStandardMaterial({ color: "#1a1416", metalness: 0.9, roughness: 0.42, envMapIntensity: 1.2 });
     const brass = new THREE.MeshStandardMaterial({ color: "#b8863b", metalness: 1, roughness: 0.25 });
-    const wrap = new THREE.MeshStandardMaterial({ map: wrapTexture(), metalness: 0.15, roughness: 0.75 });
+    const wrap = new THREE.MeshStandardMaterial({ map: wrapTexture(blue), metalness: 0.15, roughness: 0.75 });
     const tsuba = tsubaGeometry();
     const handle = new THREE.CylinderGeometry(0.068, 0.074, 1.15, 40, 1);
     const habaki = new THREE.BoxGeometry(0.19, 0.12, 0.07);
@@ -275,7 +283,7 @@ export default function Katana() {
     });
     const slash = new THREE.RingGeometry(2.2, 3.9, 96, 1, 0, Math.PI * 1.15);
     return { blade, bladeMat, iron, brass, wrap, tsuba, handle, habaki, fuchi, kashira, slashMat, slash };
-  }, []);
+  }, [blue]);
 
   useEffect(
     () => () => {
@@ -351,8 +359,8 @@ export default function Katana() {
       </group>
       <ambientLight intensity={0.05} />
       <directionalLight position={[-3, 4, 5]} intensity={1.2} color="#ffe9e6" />
-      <directionalLight position={[4, -1, -3]} intensity={5} color="#ff4a5a" />
-      <pointLight position={[-2.5, -1.5, 2]} intensity={8} distance={7} color="#ff9a45" />
+      <directionalLight position={[4, -1, -3]} intensity={5} color={blue ? "#2f7dff" : "#ff4a5a"} />
+      <pointLight position={[-2.5, -1.5, 2]} intensity={8} distance={7} color={blue ? "#3f8cff" : "#ff9a45"} />
     </group>
   );
 }

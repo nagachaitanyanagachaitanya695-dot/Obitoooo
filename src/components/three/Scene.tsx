@@ -159,7 +159,8 @@ function AdaptiveResolution() {
     a.time = a.frames = 0;
     const dpr = gl.getPixelRatio();
     // One big step when far behind, since every change costs a hitch of its own
-    if (avg > 1 / 45 && dpr > 1) setDpr(Math.max(1, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
+    const least = currentBg() ? 0.75 : 1;
+    if (avg > 1 / 45 && dpr > least) setDpr(Math.max(least, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
   });
   return null;
 }
@@ -203,7 +204,7 @@ export default function Scene() {
           <FireSlash />
         </>
       )}
-      <Katana />
+      <Katana key={bg} blue={bg !== 0} />
       <Eye />
       <WorkGallery />
       <Effects />

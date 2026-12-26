@@ -57,6 +57,8 @@ class Kit {
   half: number[] = [];
   index: number[] = [];
   lamps: V3[] = [];
+  /** Leave out the faces turned away from the shaft, and the ends of long thin pieces. */
+  lean = false;
   /** `top` narrows the upper end (roofs), `tilt` leans the box backwards. */
   box(x: number, y: number, z: number, w: number, h: number, d: number, mat: number, top: [number, number] = [1, 1], tilt = 0) {
     const mid = new THREE.Vector3(x, y, z);
@@ -69,6 +71,7 @@ class Kit {
     };
     const quad = (...v: THREE.Vector3[]) => {
       const n = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).normalize();
+      if (this.lean && (n.z < -0.9 || (Math.abs(n.x) > 0.9 && w > 20 * h) || (Math.abs(n.y) > 0.9 && h > 0.9))) return;
       const su = v[0].distanceTo(v[1]);
       const sv = v[1].distanceTo(v[2]);
       const at = this.mat.length;
@@ -141,18 +144,37 @@ function tower(fine: boolean) {
   return k;
 }
 
-/** An open hall: mats, standing lanterns, a painted screen at the back. */
+/** An open mat floor with screens, posts and beams but no roof, so it can be looked into from above. */
 function hall(fine: boolean) {
   const k = new Kit();
   k.box(0, -0.43, 0, 1.12, 0.09, 1.12, WOOD);
   k.box(0, -0.375, 0, 1, 0.02, 1, MAT);
-  k.box(0, -0.12, -0.44, 0.92, 0.5, 0.06, PAPER);
-  k.roof(0.24, 1.26, 1.26, 0.2);
-  k.lamp(-0.34, -0.29, 0.1, 0.1, 0.16).lamp(0.34, -0.29, 0.1, 0.1, 0.16).lamp(0, 0.1, 0.12, 0.13, 0.17);
+  k.box(0, -0.12, -0.46, 0.94, 0.5, 0.05, PAPER).box(-0.46, -0.12, 0, 0.05, 0.5, 0.94, PAPER);
+  k.lamp(0.34, -0.29, -0.3, 0.1, 0.16).lamp(-0.3, -0.29, 0.3, 0.1, 0.16);
+  k.lamps.push([0, 0, 0]);
+  for (const z of [-0.5, 0, 0.5]) k.box(0, 0.17, z, 1.12, 0.06, 0.05, WOOD);
+  for (const x of [-0.5, 0.5]) k.box(x, 0.17, 0, 0.05, 0.06, 1.05, WOOD);
   if (!fine) return k;
   for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0, 0.5]) k.box(x, -0.08, z, 0.05, 0.6, 0.05, WOOD);
-  for (const x of [-0.5, 0.5]) k.box(x, 0.17, 0, 0.05, 0.06, 1.05, WOOD).box(x, -0.24, 0, 0.022, 0.022, 1.02, RED);
-  k.box(0, 0.17, 0.5, 1.05, 0.06, 0.05, WOOD).box(0, 0.17, 0, 1.05, 0.05, 0.05, WOOD);
+  k.box(0.5, -0.24, 0, 0.022, 0.022, 1.02, RED).box(0, -0.24, 0.5, 1.02, 0.022, 0.022, RED);
+  return k;
+}
+
+/** Three floors of paper rooms behind balconies. Side by side they make walls without an end. */
+function floors(fine: boolean) {
+  const k = new Kit();
+  k.lean = true;
+  for (let i = 0; i < 3; i++) {
+    const y = -0.5 + i / 3;
+    k.box(0, y + 0.018, 0, 1, 0.036, 1, WOOD);
+    k.box(0, y + 0.18, 0, 1, 0.29, 0.6, PAPER);
+    k.lamp([-0.25, 0.25, 0][i], y + 0.25, 0.4, 0.06, 0.09);
+    if (!fine) continue;
+    k.box(0, y + 0.1, 0.47, 1, 0.014, 0.018, RED);
+    for (let j = 0; j < 4; j++) k.box(-0.375 + j * 0.25, y + 0.068, 0.47, 0.012, 0.066, 0.012, RED);
+    k.box(0, y + 0.315, 0.44, 1, 0.036, 0.04, WOOD);
+  }
+  k.box(-0.5, 0, 0.42, 0.05, 1, 0.05, WOOD);
   return k;
 }
 
@@ -208,54 +230,79 @@ function door() {
   return k;
 }
 
-type Piece = { x: number; y: number; ring: number; q: THREE.Quaternion; seed: number; size: number };
-const KINDS = 7;
+type Piece = { x: number; y: number; ring: number; q: THREE.Quaternion; seed: number; size: number; tint: number };
+const KINDS = 8;
 
-/** Phones see a narrow slice of the shaft, so they get only its inner wall. */
+/** The colours of the lamps. Every stretch of wall has its own. */
+const TINTS: V3[] = [
+  [1, 0.36, 0.055], // gold
+  [1, 0.07, 0.045], // red
+  [0.5, 0.11, 1], // violet
+  [0.03, 0.62, 0.72], // teal
+  [0.07, 0.24, 1], // blue
+];
+const MIX = [0, 4, 0, 1, 0, 2, 0, 3, 4, 0, 2];
+
+/**
+ * A square shaft without an end. Its four walls are floors of rooms, each stretch with its own idea
+ * of up; houses, mat rooms, stairs and bridges stick out of them. Phones get a narrower one.
+ */
 function layout(wide: boolean) {
-  let state = 7;
+  let state = 11;
   const rnd = () => (state = (state * 16807) % 2147483647) / 2147483647;
   const pick = () => Math.floor(rnd() * 4096) / 4096; // the shader needs exact steps
   const sets: Piece[][][] = Array.from({ length: KINDS }, () => Array.from({ length: RINGS }, () => []));
   const basis = new THREE.Matrix4();
-  const dirs = [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-  ];
-  const facing = (up: number, front: number) => {
-    // front 0: towards us; 1 and 2: along the wall
-    const u = new THREE.Vector3(dirs[up][0], dirs[up][1], 0);
-    const f = front === 0 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(-u.y, u.x, 0).multiplyScalar(front === 1 ? 1 : -1);
+  const facing = (u: THREE.Vector3, f: THREE.Vector3) => {
     basis.makeBasis(new THREE.Vector3().crossVectors(u, f), u, f);
     return new THREE.Quaternion().setFromRotationMatrix(basis);
   };
-  for (let ring = 0; ring < RINGS; ring++) {
-    for (let i = -3; i <= 3; i++) {
-      for (let j = -3; j <= 3; j++) {
-        const shell = Math.max(Math.abs(i), Math.abs(j));
-        if (shell < 2 || (!wide && shell > 2) || rnd() > (shell === 2 ? 0.6 : 0.42)) continue;
-        const up = rnd() < 0.4 ? 1 : Math.floor(rnd() * 4);
-        const r = rnd();
-        const kind = r < 0.42 ? 0 : r < 0.64 ? 1 : r < 0.86 ? 2 : 3;
-        const q = facing(up, rnd() < 0.7 ? 0 : 1 + Math.floor(rnd() * 2));
-        const size = shell === 3 ? 1.25 + rnd() * 0.35 : 0.85 + rnd() * 0.3;
-        sets[kind][ring].push({ x: i * STEP * (shell === 3 ? 1.1 : 1), y: j * STEP * (shell === 3 ? 1.1 : 1), ring, q, seed: pick(), size });
+  const near = new THREE.Vector3(0, 0, 1);
+  const side = wide ? 3 : 2;
+  const half = (side * STEP) / 2;
+  let hue = 0;
+  for (let w = 0; w < 4; w++) {
+    const way = new THREE.Vector3(Math.round(Math.cos((w * Math.PI) / 2)), Math.round(Math.sin((w * Math.PI) / 2)), 0);
+    const inward = way.clone().negate();
+    const along = new THREE.Vector3(-way.y, way.x, 0);
+    const put = (kind: number, ring: number, out: number, across: number, q: THREE.Quaternion, size: number, tint: number) =>
+      sets[kind][ring].push({ x: way.x * out + along.x * across, y: way.y * out + along.y * across, ring, q, seed: pick(), size, tint });
+    for (let from = 0; from < RINGS; ) {
+      const to = Math.min(from + 2 + Math.floor(rnd() * 4), RINGS);
+      const r = rnd();
+      const up = r < 0.36 ? near : r < 0.46 ? near.clone().negate() : along.clone().multiplyScalar(r < 0.73 ? 1 : -1);
+      const tint = MIX[hue++ % MIX.length];
+      const other = () => (rnd() < 0.72 ? tint : Math.floor(rnd() * TINTS.length));
+      for (let ring = from; ring < to; ring++) {
+        for (let j = 0; j < side; j++) {
+          const across = (j - (side - 1) / 2) * STEP;
+          const c = rnd();
+          if (c < 0.8) put(0, ring, half + STEP / 2, across, facing(up, inward), 1, other());
+          else if (c < 0.93) put(3, ring, half + 0.5, across, facing(rnd() < 0.65 ? near : up, inward), 0.95, other());
+          // a house standing on the wall
+          if (c < 0.8 && rnd() < 0.15) {
+            const size = (wide ? 0.6 : 0.44) + rnd() * 0.16;
+            put(rnd() < 0.6 ? 1 : 2, ring, half - size * STEP * 0.46, across, facing(inward, near), size, other());
+          }
+        }
+        if (rnd() < 0.16) {
+          const size = (wide ? 1.15 : 0.8) + rnd() * 0.5;
+          const u = rnd() < 0.5 ? inward : along;
+          put(4, ring, half - size * STEP * 0.36, (rnd() - 0.5) * half, facing(u, u === inward ? along : near), size, other());
+        }
+        if ((ring + w * 5) % 12 === 3) put(5, ring, half * (0.42 + rnd() * 0.4), 0, facing(way, near), wide ? 1 : 0.72, other());
       }
+      from = to;
     }
+  }
+  for (let ring = 0; ring < RINGS; ring++)
     for (let n = 0; n < (wide ? 2 : 1); n++) {
       const angle = rnd() * 6.283;
       const out = wide ? 1.5 + rnd() * 1.5 : 0.95 + rnd() * 0.8;
       const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), rnd() * 6);
-      sets[rnd() < 0.62 ? 5 : 6][ring].push({ x: Math.cos(angle) * out, y: Math.sin(angle) * out, ring, q, seed: pick(), size: 0.1 + rnd() * 0.13 });
+      const kind = rnd() < 0.62 ? 6 : 7;
+      sets[kind][ring].push({ x: Math.cos(angle) * out, y: Math.sin(angle) * out, ring, q, seed: pick(), size: 0.09 + rnd() * 0.11, tint: MIX[Math.floor(rnd() * MIX.length)] });
     }
-    if (ring % 4 === 2) {
-      const up = Math.floor(rnd() * 4);
-      const off = (rnd() < 0.5 ? -1 : 1) * STEP;
-      sets[4][ring].push({ x: dirs[up][0] * off, y: dirs[up][1] * off, ring, q: facing(up, 0), seed: pick(), size: 1 });
-    }
-  }
   return sets;
 }
 
@@ -287,6 +334,7 @@ class Crowd {
       add("aAt", 4, (p) => [p.x, p.y, -p.ring * STEP, p.ring]),
       add("aRot", 4, (p) => [p.q.x, p.q.y, p.q.z, p.q.w]),
       add("aSeed", 2, (p) => [p.seed, p.size]),
+      add("aTint", 3, (p) => TINTS[p.tint]),
     ];
     this.turn = this.parts[1][0];
     this.move = add("aMove", 4, () => [])[0];
@@ -304,7 +352,7 @@ class Crowd {
    * Every building waits, then glides to a new place and locks: out from the wall, along it, or a
    * quarter turn. `wave` is how deep a tap's shock has reached, `power` how strong it still is.
    */
-  animate(time: number, travel: number, loose: number, wave: number, power: number, tumble: boolean) {
+  animate(time: number, travel: number, loose: number, pull: number, wave: number, power: number, tumble: boolean) {
     const span = RINGS * STEP;
     const to = this.move.array as Float32Array;
     this.pieces.forEach(({ ring, seed }, n) => {
@@ -329,9 +377,9 @@ class Crowd {
       const hit = Math.exp(-(d - wave) * (d - wave) * 0.03) * power;
       const quarter = (j: number) => Math.floor(hash(j * 1.7 + seed * 53) * 3) - 1;
       const swing = clamp((Math.sin(time * (0.16 + 0.2 * hash(seed)) + seed * 40) * 0.5 + 0.5 - 0.62) / 0.28, 0, 1);
-      to[n * 4] = (blend(1, 31) * 1.5 - 0.35) * loose + hit * (1.2 + seed * 1.6);
+      to[n * 4] = 0.1 - blend(1, 31) * pull + hit * (0.9 + seed * 1.3);
       to[n * 4 + 1] = (blend(3, 11) - 0.5) * loose;
-      to[n * 4 + 2] = loose > 0.9 ? ((quarter(i) + (quarter(i + 1) - quarter(i)) * f) * Math.PI) / 2 : 0;
+      to[n * 4 + 2] = loose === 0.5 ? ((quarter(i) + (quarter(i + 1) - quarter(i)) * f) * Math.PI) / 2 : 0;
       to[n * 4 + 3] = Math.max(swing * swing * (3 - 2 * swing), Math.min(hit * 2, 1));
     });
     this.move.needsUpdate = true;
@@ -356,11 +404,12 @@ export default function Castle() {
       uTwist: { value: 0 },
       uBend: { value: new THREE.Vector2() },
       uTurn: { value: new Array<number>(RINGS).fill(0) },
-      uFog: { value: wide ? 0.00095 : 0.0014 },
+      uFog: { value: wide ? 0.0011 : 0.002 },
       uTouch: { value: new THREE.Vector3() },
       uEye: { value: new THREE.Vector3(0, 0, 6) },
       uFire: { value: new THREE.Vector4() },
       uFireTone: { value: flame.tone },
+      uFireTone2: { value: flame.tone2 },
       uTime: { value: 0 },
       uLevel: { value: 0 },
       uFlash: { value: 0 },
@@ -368,18 +417,22 @@ export default function Castle() {
       uRes: { value: new THREE.Vector2(1, 1) },
       uNoise: { value: noise },
     };
-    const kinds = [room, tower, hall, stairs, bridge, lantern, door].map((make, i) => {
+    const kinds = [floors, room, tower, hall, stairs, bridge, lantern, door].map((make, i) => {
       const near = make(true);
       const max = sets[i].reduce((n, r) => n + r.length, 0);
       return {
         rings: sets[i],
-        tumble: i > 4,
-        loose: i < 3 ? 1 : i === 3 ? 0.4 : 0.12,
+        tumble: i > 5,
+        // how far it glides along the wall, and out of it
+        loose: [0.1, 0.5, 0.5, 0.6, 0.5, 0.2, 0, 0][i],
+        pull: [0.75, 0.3, 0.3, 1.7, 0.8, 0, 0, 0][i] * (wide ? 1 : 0.6),
+        edge: (wide ? 19 : 12) * (i ? 1 : 0.72),
         near: new Crowd(near, max),
-        far: new Crowd(i < 3 ? make(false) : near, max),
+        far: new Crowd(i < 4 ? make(false) : near, max),
         material: new THREE.ShaderMaterial({
           vertexShader: castleVertex,
           fragmentShader: castleFragment,
+          depthFunc: THREE.EqualDepth,
           uniforms: { ...uniforms, uLamp: { value: near.lamps.slice(0, 3).map((l) => new THREE.Vector3(...l)) } },
         }),
       };
@@ -388,6 +441,8 @@ export default function Castle() {
       kinds,
       uniforms,
       noise,
+      // finds out what is in front, so that the costly paint is only spent on what is seen
+      shape: new THREE.ShaderMaterial({ vertexShader: castleVertex, fragmentShader: "void main() { gl_FragColor = vec4(0.0); }", uniforms, colorWrite: false }),
       deep: new THREE.ShaderMaterial({ vertexShader: deepVertex, fragmentShader: deepFragment, uniforms, depthWrite: false }),
     };
   }, [wide]);
@@ -400,6 +455,7 @@ export default function Castle() {
       }
       gl.noise.dispose();
       gl.deep.dispose();
+      gl.shape.dispose();
     },
     [gl],
   );
@@ -512,17 +568,16 @@ export default function Castle() {
       S.drawn = { gl, step };
       const order = Array.from({ length: RINGS }, (_, r) => ({ r, d: (((6 + r * STEP - S.travel) % span) + span) % span }));
       order.sort((a, b) => a.d - b.d);
-      const edge = wide ? 21 : 13;
       const last = Math.sqrt(2.3 / u.uFog.value); // beyond this everything is glow
       for (const k of gl.kinds) {
-        k.near.fill(order.flatMap((o) => (o.d > (k.tumble ? 0.7 : 2.2) && o.d <= edge ? k.rings[o.r] : [])));
-        k.far.fill(order.flatMap((o) => (o.d > edge && o.d < last ? k.rings[o.r] : [])));
+        k.near.fill(order.flatMap((o) => (o.d > (k.tumble ? 0.7 : 2.2) && o.d <= k.edge ? k.rings[o.r] : [])));
+        k.far.fill(order.flatMap((o) => (o.d > k.edge && o.d < last ? k.rings[o.r] : [])));
       }
     }
 
     const power = S.wave < 3 ? Math.exp(-S.wave * 0.9) : 0;
     for (const k of gl.kinds)
-      for (const crowd of [k.near, k.far]) crowd.animate(u.uTime.value, S.travel, k.loose, S.wave * 30 - 2, power, k.tumble);
+      for (const crowd of [k.near, k.far]) crowd.animate(u.uTime.value, S.travel, k.loose, k.pull, S.wave * 30 - 2, power, k.tumble);
 
     const t = Math.tan(degToRad((state.camera as THREE.PerspectiveCamera).fov / 2));
     const aspect = state.size.width / state.size.height;
@@ -556,12 +611,20 @@ export default function Castle() {
       <mesh position={[0, 0, -70]} material={gl.deep} frustumCulled={false} renderOrder={-10}>
         <planeGeometry args={[260, 130]} />
       </mesh>
+      {/* buildings never cover the blade; only the lanterns and doors drifting by may */}
+      <mesh renderOrder={-4} frustumCulled={false} onBeforeRender={(renderer) => renderer.clearDepth()}>
+        <planeGeometry args={[0, 0]} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
       <group ref={group} position={[0, 0, 6]}>
         <group position={[0, 0, -6]}>
           {gl.kinds.map((k, i) => (
             <group key={i}>
-              <mesh geometry={k.near.geometry} material={k.material} frustumCulled={false} renderOrder={-6} />
-              <mesh geometry={k.far.geometry} material={k.material} frustumCulled={false} renderOrder={-5} />
+              {[k.near, k.far].map((c, n) => (
+                <mesh key={n} geometry={c.geometry} material={gl.shape} frustumCulled={false} renderOrder={k.tumble ? -3 : -8} />
+              ))}
+              <mesh geometry={k.near.geometry} material={k.material} frustumCulled={false} renderOrder={k.tumble ? -2 : -6} />
+              <mesh geometry={k.far.geometry} material={k.material} frustumCulled={false} renderOrder={k.tumble ? -1 : -5} />
             </group>
           ))}
         </group>
