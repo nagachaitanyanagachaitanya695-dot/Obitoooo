@@ -74,7 +74,7 @@ export default function Hero() {
       </div>
 
       <div className="h-top absolute inset-x-0 top-0 px-5 pt-24 sm:px-10 sm:pt-28">
-        <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/60 sm:text-xs">
+        <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85 sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff2b3f]" />
           <span className="hidden sm:inline">status:</span>
           <span className="h-type inline-block whitespace-nowrap text-bone">
@@ -96,7 +96,7 @@ export default function Hero() {
 
       <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
-          <p className="h-fade text-base leading-relaxed text-bone/70 sm:text-lg">
+          <p className="h-fade rounded-3xl bg-black/45 text-base leading-relaxed text-bone shadow-[0_0_28px_22px_rgb(0_0_0/0.45)] sm:text-lg">
             A creative technology studio. Cinematic 3D websites, e-commerce, branding and ads that stop the scroll — designed &amp; built by {site.name}.
           </p>
           <div className="h-fade mt-6 flex flex-wrap items-center gap-3">
@@ -107,7 +107,7 @@ export default function Hero() {
                   e.preventDefault();
                   scrollToTarget("#book");
                 }}
-                className="inline-block rounded-full border border-bone/25 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
+                className="inline-block rounded-full border border-bone/40 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
               >
                 Start a project →
               </a>
@@ -140,12 +140,12 @@ export default function Hero() {
               data-cursor="GO"
               className="h-card glass group w-44 rounded-2xl p-4 transition-transform duration-500 hover:-translate-y-2"
             >
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ash">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-ash">
                 {c.k}
                 <EyeMark className="h-4 w-4 opacity-70 transition-transform duration-700 group-hover:rotate-180" />
               </div>
               <div className="mt-6 font-serif text-3xl italic leading-none text-bone">{c.v}</div>
-              <div className="mt-2 text-xs leading-snug text-bone/55">{c.d}</div>
+              <div className="mt-2 text-xs leading-snug text-bone/85">{c.d}</div>
             </a>
           ))}
         </div>
@@ -156,7 +156,7 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/25 sm:bottom-5">
+      <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/70 sm:bottom-5">
         <span className="font-mono text-[8px] uppercase tracking-[0.3em]">Scroll</span>
         <div className="h-4 w-px animate-bounce bg-current" style={{ animationDuration: "2s" }} />
       </div>

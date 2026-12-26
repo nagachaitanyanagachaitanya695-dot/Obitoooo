@@ -56,7 +56,7 @@ export default function ContactSheet() {
           <h2 className="mt-3 font-display text-[clamp(3rem,8vw,6.5rem)] uppercase leading-[0.85]">
             Let&apos;s <span className="text-gradient pr-[0.05em]">talk.</span>
           </h2>
-          <p className="mt-4 text-bone/60">Pick how you want to reach me. It opens the app straight away.</p>
+          <p className="mt-4 text-bone/85">Pick how you want to reach me. It opens the app straight away.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -84,7 +84,7 @@ export default function ContactSheet() {
                   </span>
                   <span className="[transform:translateZ(25px)]">
                     <span className="block font-display text-3xl uppercase leading-none sm:mt-6 sm:text-4xl">{c.label}</span>
-                    <span className="mt-2 block text-sm text-bone/55">{c.line}</span>
+                    <span className="mt-2 block text-sm text-bone/85">{c.line}</span>
                   </span>
                   <span className="ml-auto font-mono text-lg text-blood transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 sm:ml-0 sm:mt-auto sm:pt-6">↗</span>
                 </a>
@@ -95,7 +95,7 @@ export default function ContactSheet() {
 
         <button
           onClick={() => setOpen(false)}
-          className={`mx-auto mt-10 block rounded-full border border-bone/20 px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-bone/70 transition-all duration-700 hover:border-bone hover:text-bone ${
+          className={`mx-auto mt-10 block rounded-full border border-bone/35 px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-bone/90 transition-all duration-700 hover:border-bone hover:text-bone ${
             open ? "opacity-100" : "opacity-0"
           }`}
         >

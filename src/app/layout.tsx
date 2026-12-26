@@ -2,16 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Geist, Geist_Mono, Instrument_Serif, Noto_Serif_JP } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
-import Preloader from "@/components/Preloader";
-import Cursor from "@/components/Cursor";
-import Experience from "@/components/three/Experience";
-import Nav from "@/components/Nav";
-import CartDrawer from "@/components/CartDrawer";
-import ContactSheet from "@/components/ContactSheet";
-import RouteWatcher from "@/components/RouteWatcher";
-import Footer from "@/components/sections/Footer";
-import CinematicIntroLoader from "@/components/CinematicIntroLoader";
 import { site } from "@/content/site";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -67,17 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <CinematicIntroLoader />
-        <SmoothScroll />
-        <RouteWatcher />
-        <Preloader />
-        <Cursor />
-        <Experience />
-        <Nav />
-        <div className="relative z-10">{children}</div>
-        <Footer />
-        <CartDrawer />
-        <ContactSheet />
+        {children}
       </body>
     </html>
   );

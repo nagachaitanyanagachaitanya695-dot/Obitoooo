@@ -1,0 +1,48 @@
+# Checks the live site every 10 minutes. When it is down, opens an issue (GitHub emails the owner);
+# when it is back, closes it. Set the repository variable SITE_URL after moving to a new domain.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "4-59/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://obito-dev.vercel.app' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - name: Check the site and alert
+        run: |
+          problem=""
+          for url in "$SITE/" "$SITE/api/health"; do
+            ok=""
+            for wait in 0 5 15 30; do
+              sleep "$wait"
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)
+              if [ "$code" = 200 ]; then ok=1; break; fi
+            done
+            [ -n "$ok" ] || problem="$problem- $url answered ${code:-nothing}"$'\n'
+          done
+
+          gh label create downtime --color B60205 --description "Opened by the uptime check" 2>/dev/null || true
+          open=$(gh issue list --label downtime --state open --json number --jq '.[0].number // empty')
+
+          if [ -n "$problem" ]; then
+            echo "$problem"
+            [ -n "$open" ] || gh issue create --title "The website is down" --label downtime --assignee "$OWNER" \
+              --body "Found at $(date -u '+%Y-%m-%d %H:%M UTC') after 4 tries:"$'\n\n'"$problem"
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Back online at $(date -u '+%Y-%m-%d %H:%M UTC')."
+          fi

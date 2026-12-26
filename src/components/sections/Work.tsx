@@ -82,10 +82,10 @@ export default function Work() {
             ))}
           </h3>
           <div className="overflow-hidden">
-            <p className="w-swap max-w-sm text-bone/70 [text-shadow:0_0_20px_rgba(2,1,3,1)]">{p.desc}</p>
+            <p className="w-swap max-w-sm text-bone/90 [text-shadow:0_0_20px_rgba(2,1,3,1)]">{p.desc}</p>
           </div>
           <div className="overflow-hidden">
-            <span className="w-swap inline-block rounded-full border border-bone/20 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/60">
+            <span className="w-swap inline-block rounded-full border border-bone/35 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/85">
               Concept · {p.year}
             </span>
           </div>

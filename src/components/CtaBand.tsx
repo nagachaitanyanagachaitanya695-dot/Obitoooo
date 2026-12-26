@@ -26,7 +26,7 @@ export default function CtaBand({
         <h2 className="relative mt-5 font-display text-[clamp(2.6rem,7vw,6.5rem)] uppercase leading-[0.9]">
           {title} <span className="block font-serif normal-case italic text-gradient pr-[0.08em]">{accent}</span>
         </h2>
-        <p className="relative mx-auto mt-6 max-w-lg text-bone/70">{text}</p>
+        <p className="relative mx-auto mt-6 max-w-lg text-bone/90">{text}</p>
         <div className="relative mt-10 flex flex-wrap items-center justify-center gap-3">
           <Magnetic strength={0.3}>
             <a
@@ -42,7 +42,7 @@ export default function CtaBand({
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-bone/25 px-7 py-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
+            className="rounded-full border border-bone/40 px-7 py-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
           >
             Chat on WhatsApp ↗
           </a>

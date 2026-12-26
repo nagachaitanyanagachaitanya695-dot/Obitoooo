@@ -205,7 +205,7 @@ export default function Terminal() {
               </span>
             ))}
           </h2>
-          <p className="mt-8 max-w-sm text-bone/65">
+          <p className="mt-8 max-w-sm text-bone/85">
             Everything I do lives in this terminal. Type <span className="font-mono text-blood">help</span>, or
             open a file:
           </p>
@@ -215,7 +215,7 @@ export default function Terminal() {
                 key={s.file}
                 onClick={() => chip(s.file)}
                 data-cursor="RUN"
-                className="rounded-full border border-bone/15 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-bone/75 transition-colors hover:border-blood hover:bg-blood hover:text-ink"
+                className="rounded-full border border-bone/30 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-bone/90 transition-colors hover:border-blood hover:bg-blood hover:text-ink"
               >
                 {s.title}
               </button>
@@ -225,10 +225,10 @@ export default function Terminal() {
 
         <div className="[perspective:1200px]">
           <div
-            className="t-window overflow-hidden rounded-2xl border border-bone/10 bg-ink-2/85 shadow-[0_40px_120px_-30px_rgba(255,43,63,0.35)] backdrop-blur-md"
+            className="t-window overflow-hidden rounded-2xl border border-bone/20 bg-ink-2/85 shadow-[0_40px_120px_-30px_rgba(255,43,63,0.35)] backdrop-blur-md"
             onClick={() => inputRef.current?.focus({ preventScroll: true })}
           >
-            <div className="flex items-center gap-2 border-b border-bone/10 px-4 py-3">
+            <div className="flex items-center gap-2 border-b border-bone/20 px-4 py-3">
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
               <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
               <span className="h-3 w-3 rounded-full bg-[#28c840]" />
@@ -260,7 +260,7 @@ export default function Terminal() {
                   <div
                     key={i}
                     className={`whitespace-pre-wrap ${
-                      l.tone === "accent" ? "text-blood" : l.tone === "dim" ? "text-ash" : "text-bone/85"
+                      l.tone === "accent" ? "text-blood" : l.tone === "dim" ? "text-ash" : "text-bone/95"
                     }`}
                   >
                     {l.text}
@@ -285,7 +285,7 @@ export default function Terminal() {
                     autoCapitalize="off"
                     autoComplete="off"
                     placeholder="type 'help'"
-                    className="min-w-0 flex-1 bg-transparent text-bone caret-blood outline-none placeholder:text-bone/25"
+                    className="min-w-0 flex-1 bg-transparent text-bone caret-blood outline-none placeholder:text-bone/65"
                   />
                 )}
               </form>

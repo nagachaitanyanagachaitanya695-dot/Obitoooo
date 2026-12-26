@@ -80,7 +80,7 @@ export default function Nav() {
                 <a
                   href={l.href}
                   onClick={on(l)}
-                  className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.2em] text-bone/70 transition-colors hover:text-bone focus-visible:text-bone"
+                  className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.2em] text-bone/90 transition-colors hover:text-bone focus-visible:text-bone"
                 >
                   <span className="mr-1.5 text-blood">0{i + 1}</span>
                   <RollText>{l.label}</RollText>
@@ -92,11 +92,11 @@ export default function Nav() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => cartStore.setOpen(true)}
-              className="relative flex h-11 items-center gap-2 rounded-full border border-bone/20 px-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
+              className="relative flex h-11 items-center gap-2 rounded-full border border-bone/35 px-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
               aria-label={`Open cart (${count} items)`}
             >
               Cart
-              <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] ${count ? "bg-blood text-ink" : "bg-bone/10 text-bone/60"}`}>{count}</span>
+              <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] ${count ? "bg-blood text-ink" : "bg-bone/10 text-bone/85"}`}>{count}</span>
             </button>
             <a
               href="/#book"
@@ -107,7 +107,7 @@ export default function Nav() {
             </a>
           <button
               onClick={() => setOpen((v) => !v)}
-              className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/20 xl:hidden"
+              className="relative z-[70] flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-bone/35 xl:hidden"
               aria-label="Toggle menu"
               aria-expanded={open}
             >

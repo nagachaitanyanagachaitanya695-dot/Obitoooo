@@ -2,18 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
-import { scrollToTarget } from "@/lib/lenis";
+import { requestBooking } from "@/lib/booking";
 import { adServices } from "@/content/site";
 import { money } from "@/lib/cart";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
-
-export const BOOK_EVENT = "knc:book";
-export type BookingRequest = { service?: string; pkg?: string; note?: string };
-export const requestBooking = (detail: BookingRequest) => {
-  window.dispatchEvent(new CustomEvent(BOOK_EVENT, { detail }));
-  scrollToTarget("#book");
-};
 
 /** Cinematic frame: letterbox bars, REC dot and a running timecode. */
 function Frame({ children, label, ratio, bare = false }: { children: React.ReactNode; label: string; ratio: string; bare?: boolean }) {
@@ -21,15 +14,15 @@ function Frame({ children, label, ratio, bare = false }: { children: React.React
     <div className={`relative overflow-hidden rounded-2xl bg-ink ${ratio}`}>
       {children}
       {bare ? (
-        <div className="pointer-events-none absolute right-3 top-3 z-10 font-mono text-[9px] tracking-[0.2em] text-bone/60">{label}</div>
+        <div className="pointer-events-none absolute right-3 top-3 z-10 font-mono text-[11px] tracking-[0.2em] text-bone/85">{label}</div>
       ) : (<>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[9%] bg-black" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[9%] bg-black" />
-      <div className="pointer-events-none absolute left-3 top-[11%] flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-bone/70">
+      <div className="pointer-events-none absolute left-3 top-[11%] flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/90">
         <span className="h-1.5 w-1.5 rounded-full bg-blood" style={{ animation: "rec 1.2s steps(1) infinite" }} />
         rec
       </div>
-      <div className="pointer-events-none absolute right-3 top-[11%] font-mono text-[9px] tracking-[0.2em] text-bone/50">{label}</div>
+      <div className="pointer-events-none absolute right-3 top-[11%] font-mono text-[11px] tracking-[0.2em] text-bone/80">{label}</div>
       <div className="pointer-events-none absolute inset-0 bg-white" style={{ animation: "flash 4s infinite" }} />
       </>)}
     </div>
@@ -63,7 +56,7 @@ function AdVideo() {
       <button
         onClick={() => setMuted((m) => !m)}
         data-cursor={muted ? "SOUND" : "MUTE"}
-        className="absolute bottom-3 left-3 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-bone backdrop-blur"
+        className="absolute bottom-3 left-3 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-bone backdrop-blur"
         aria-label={muted ? "Turn sound on" : "Turn sound off"}
       >
         {muted ? "Sound off" : "Sound on"}
@@ -110,7 +103,7 @@ export default function Ads() {
             <span className="a-line block font-serif text-[clamp(3rem,8vw,8rem)] italic"><span className="text-gradient pr-[0.08em]">feel like ads.</span></span>
           </span>
         </h2>
-        <p className="max-w-sm text-bone/65">
+        <p className="max-w-sm text-bone/85">
           I direct and build cinematic ads for brands: 3D, motion and kinetic type, made to stop thumbs mid-scroll.
         </p>
       </div>
@@ -125,7 +118,7 @@ export default function Ads() {
           <div className="absolute inset-0" style={{ background: "radial-gradient(60% 80% at 50% 50%, #2a0509, #020102 75%)" }}>
             <div className="absolute inset-0 grid place-items-center">
               <div className="relative overflow-hidden px-6 text-center">
-                <div className="font-mono text-[10px] uppercase tracking-[0.5em] text-bone/50">this winter</div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.5em] text-bone/80">this winter</div>
                 <div className="mt-2 font-serif text-[clamp(2.4rem,6vw,5rem)] italic leading-none text-bone">Coming soon</div>
                 <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" style={{ animation: "sweep 3.5s ease-in-out infinite" }} />
               </div>
@@ -164,11 +157,11 @@ export default function Ads() {
         {adServices.map((a) => (
           <div key={a.id} className="a-svc">
             <Tilt className="glass flex h-full flex-col rounded-3xl p-6" max={8}>
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ash">{a.format}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ash">{a.format}</div>
               <h3 className="mt-5 font-serif text-3xl italic leading-none">{a.title}</h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-bone/60">{a.desc}</p>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-bone/85">{a.desc}</p>
               <div className="mt-6 flex items-center justify-between">
-                <span className="font-mono text-xs text-bone/70">from {money(a.from)}</span>
+                <span className="font-mono text-xs text-bone/90">from {money(a.from)}</span>
                 <button
                   onClick={() => requestBooking({ service: "Ad / video", note: `Ad: ${a.title}` })}
                   data-cursor="ORDER"

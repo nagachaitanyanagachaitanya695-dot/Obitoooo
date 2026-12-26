@@ -19,7 +19,7 @@ export default function Privacy() {
           list: [
             "Project inquiries: the name, email address, WhatsApp number, service, budget, deadline and project description you enter in the inquiry form.",
             "Messages you send on WhatsApp, Instagram or by email after tapping a contact or checkout button.",
-            "Your shopping cart, which is stored only in your own browser (local storage) and is never sent to us unless you send an order message.",
+            "Your shopping cart, which is stored only in your own browser (local storage), like the scroll position kept for the current tab, and is never sent to us unless you send an order message.",
             "Standard technical logs kept by our hosting provider (for example IP address, browser type and the page requested), used for security and reliability.",
           ],
         },
@@ -42,6 +42,7 @@ export default function Privacy() {
           p: ["Only with the services needed to run the website and reply to you:"],
           list: [
             "Vercel, which hosts this website.",
+            "A database provider that stores inquiry-form messages for KNC, when saving is switched on.",
             "An email delivery service (Resend or Formspree) that forwards inquiry-form messages to KNC, when online sending is switched on.",
             "Meta (WhatsApp, Instagram) or your email provider, when you choose to contact us that way. Their own privacy policies apply.",
           ],

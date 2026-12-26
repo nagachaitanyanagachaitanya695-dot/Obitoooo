@@ -15,7 +15,7 @@ function ProjectCard({ p, big }: { p: CaseStudy; big?: boolean }) {
     <Link
       href={`/work/${p.slug}`}
       data-cursor="VIEW"
-      className="pj-card group relative block overflow-hidden rounded-3xl border border-bone/10 bg-ink/70 transition-colors duration-500 hover:border-blood/60 focus-visible:border-blood"
+      className="pj-card group relative block overflow-hidden rounded-3xl border border-bone/20 bg-ink/70 transition-colors duration-500 hover:border-blood/60 focus-visible:border-blood"
     >
       <div className={`relative overflow-hidden ${big ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
         {p.coverTall ? (
@@ -41,17 +41,17 @@ function ProjectCard({ p, big }: { p: CaseStudy; big?: boolean }) {
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
         <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-blood/25 to-transparent transition-transform duration-[1.1s] ease-out group-hover:translate-x-full" />
-        <div className="absolute left-4 top-4 flex gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+        <div className="absolute left-4 top-4 flex gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
           <span className="rounded-full bg-ink/70 px-3 py-1 text-blood backdrop-blur">{p.category}</span>
-          <span className="rounded-full bg-ink/70 px-3 py-1 text-bone/70 backdrop-blur">{p.year}</span>
+          <span className="rounded-full bg-ink/70 px-3 py-1 text-bone/90 backdrop-blur">{p.year}</span>
         </div>
       </div>
       <div className="relative -mt-14 p-6 sm:p-8">
         <h3 className={`font-display uppercase leading-[0.9] ${big ? "text-[clamp(2.6rem,6vw,5.5rem)]" : "text-[clamp(2.2rem,4vw,3.4rem)]"}`}>{p.title}</h3>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-bone/70 sm:text-base">{p.summary}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-bone/90 sm:text-base">{p.summary}</p>
         <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
           {p.tech.slice(0, big ? 7 : 4).map((t) => (
-            <li key={t} className="rounded-full border border-bone/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-bone/60">
+            <li key={t} className="rounded-full border border-bone/30 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone/85">
               {t}
             </li>
           ))}
@@ -67,14 +67,14 @@ function ProjectCard({ p, big }: { p: CaseStudy; big?: boolean }) {
 function PlaceholderCard({ title, text, category }: { title: string; text: string; category: Category }) {
   const go = useGo();
   return (
-    <div className="pj-card relative flex flex-col justify-between overflow-hidden rounded-3xl border border-dashed border-bone/20 bg-ink/50 p-6 sm:p-8">
-      <div className="flex gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
-        <span className="rounded-full border border-bone/20 px-3 py-1 text-bone/60">{category}</span>
-        <span className="rounded-full bg-bone/10 px-3 py-1 text-bone/80">Placeholder</span>
+    <div className="pj-card relative flex flex-col justify-between overflow-hidden rounded-3xl border border-dashed border-bone/35 bg-ink/50 p-6 sm:p-8">
+      <div className="flex gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
+        <span className="rounded-full border border-bone/35 px-3 py-1 text-bone/85">{category}</span>
+        <span className="rounded-full bg-bone/10 px-3 py-1 text-bone/95">Placeholder</span>
       </div>
       <div className="mt-16">
-        <h3 className="font-display text-[clamp(2.2rem,4vw,3.4rem)] uppercase leading-[0.9] text-bone/80">{title}</h3>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-bone/60">{text}</p>
+        <h3 className="font-display text-[clamp(2.2rem,4vw,3.4rem)] uppercase leading-[0.9] text-bone/95">{title}</h3>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-bone/85">{text}</p>
         <a
           href="/#book"
           onClick={linkHandler(go, "/#book")}
@@ -125,7 +125,7 @@ export default function Projects() {
             </span>
           </span>
         </h2>
-        <p className="readable max-w-sm text-bone/75">
+        <p className="readable max-w-sm text-bone/90">
           Every project here was designed and built by KNC and is live today. Categories without a shipped project yet are marked as placeholders, never filled with fake work.
         </p>
       </div>
@@ -138,10 +138,10 @@ export default function Projects() {
             aria-selected={filter === c}
             onClick={() => setFilter(c)}
             className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors ${
-              filter === c ? "border-blood bg-blood text-ink" : "border-bone/15 text-bone/70 hover:border-bone/40 hover:text-bone"
+              filter === c ? "border-blood bg-blood text-ink" : "border-bone/30 text-bone/90 hover:border-bone/40 hover:text-bone"
             }`}
           >
-            {c} <span className={filter === c ? "text-ink/60" : "text-bone/35"}>{counts(c)}</span>
+            {c} <span className={filter === c ? "text-ink/95" : "text-bone/70"}>{counts(c)}</span>
           </button>
         ))}
       </div>

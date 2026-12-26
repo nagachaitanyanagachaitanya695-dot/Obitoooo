@@ -43,7 +43,7 @@ export default function Process() {
                 {s.title}
                 {i < processSteps.length - 1 && <span className="ml-2 text-blood lg:hidden">→</span>}
               </h3>
-              <p className="readable mt-3 text-sm leading-relaxed text-bone/80">{s.text}</p>
+              <p className="readable mt-3 text-sm leading-relaxed text-bone/95">{s.text}</p>
             </li>
           ))}
         </ol>

@@ -12,6 +12,10 @@ export default function Preloader() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    if (appState.ready) {
+      const id = requestAnimationFrame(() => setDone(true));
+      return () => cancelAnimationFrame(id);
+    }
     const q = gsap.utils.selector(el);
     const counter = { v: 0 };
 
@@ -96,10 +100,10 @@ export default function Preloader() {
 
       <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-6">
         <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
-        <div className="font-mono text-[10px] tracking-[0.5em] text-bone/50">LOADING</div>
+        <div className="font-mono text-[11px] tracking-[0.5em] text-bone/80">LOADING</div>
       </div>
 
-      <div className="absolute bottom-6 left-6 font-mono text-[10px] tracking-[0.3em] text-bone/40 sm:left-10">
+      <div className="absolute bottom-6 left-6 font-mono text-[11px] tracking-[0.3em] text-bone/75 sm:left-10">
         KNC.DEV
       </div>
     </div>

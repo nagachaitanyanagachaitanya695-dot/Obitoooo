@@ -30,16 +30,16 @@ export default function Faq() {
             </span>
           </span>
         </h2>
-        <div className="fq-list divide-y divide-bone/10 border-y border-bone/10">
+        <div className="fq-list divide-y divide-bone/10 border-y border-bone/20">
           {faq.map((f) => (
             <details key={f.q} className="fq-item group py-1">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg text-bone transition-colors hover:text-blood [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-bone/20 font-mono text-sm text-bone/70 transition-transform duration-500 group-open:rotate-45 group-open:border-blood group-open:text-blood">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-bone/35 font-mono text-sm text-bone/90 transition-transform duration-500 group-open:rotate-45 group-open:border-blood group-open:text-blood">
                   +
                 </span>
               </summary>
-              <p className="max-w-2xl pb-6 leading-relaxed text-bone/70">{f.a}</p>
+              <p className="max-w-2xl pb-6 leading-relaxed text-bone/90">{f.a}</p>
             </details>
           ))}
         </div>

@@ -42,7 +42,7 @@ export default function Contact() {
         ))}
       </h2>
 
-      <p className="c-meta mx-auto mt-8 max-w-md text-bone/70">
+      <p className="c-meta mx-auto mt-8 max-w-md text-bone/90">
         Tell me what you&apos;re building. Tap the orb, pick WhatsApp, Instagram or email. I reply to every message, usually within a day, with honest
         thoughts on scope, timeline and price.
       </p>
@@ -77,7 +77,7 @@ export default function Contact() {
             <span className="relative grid h-16 w-16 place-items-center rounded-2xl border border-blood/40 bg-ink-2/80 text-blood shadow-[0_0_30px_-5px_rgba(255,43,63,0.5)] backdrop-blur-md transition-all duration-700 group-hover:-translate-y-2 group-hover:rotate-y-[360deg] group-hover:bg-blood group-hover:text-ink sm:h-20 sm:w-20">
               <ChannelIcon id={c.id} className="h-7 w-7 sm:h-9 sm:w-9" />
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-bone/60 transition-colors group-hover:text-bone">
+            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-bone/85 transition-colors group-hover:text-bone">
               {c.label}
             </span>
           </a>

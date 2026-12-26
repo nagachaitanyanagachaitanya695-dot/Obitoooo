@@ -1,48 +1,68 @@
-import { inquiryText, validateInquiry } from "@/lib/inquiry";
+import { after } from "next/server";
+import { inquiryText, validateInquiry, type Inquiry } from "@/lib/inquiry";
+import { fetchWithRetry } from "@/lib/retry";
+import { dbConfigured } from "@/lib/server/db";
+import { clientIp, json, limiter, readJson, sameOrigin } from "@/lib/server/guard";
+import { emailProvider, inquiryMode, markEmailed, saveInquiry } from "@/lib/server/inbox";
 import { site } from "@/content/site";
 
 /**
  * Project inquiries.
  *
  * Delivery is real or it fails loudly: there is no "pretend it worked" path.
- * Configure ONE of these in Vercel → Project → Settings → Environment Variables, then redeploy:
+ * Configure in Vercel → Project → Settings → Environment Variables, then redeploy:
  *
+ *   DATABASE_URL        Saves every inquiry (see src/lib/server/db.ts).
  *   RESEND_API_KEY      API key from resend.com. Emails go to INQUIRY_TO_EMAIL (defaults to the
  *                       site's contact email). With Resend's test sender the recipient must be the
  *                       email of the Resend account; verify a domain and set RESEND_FROM to send elsewhere.
  *   FORMSPREE_FORM_ID   The id from a formspree.io form URL (https://formspree.io/f/<id>).
  */
+export const maxDuration = 30;
 
 const MAX_BODY = 20_000;
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>(); // best-effort, per server instance
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const limit = limiter(8, 10 * 60 * 1000);
 
-const provider = () => (process.env.RESEND_API_KEY ? "resend" : process.env.FORMSPREE_FORM_ID ? "formspree" : null);
-
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-export async function GET() {
-  return json({ configured: provider() !== null });
+function email(which: "resend" | "formspree", key: string, data: Inquiry) {
+  const subject = `New project inquiry: ${data.service} (${data.name})`;
+  const text = inquiryText(data);
+  const signal = () => AbortSignal.timeout(8_000);
+  if (which === "resend")
+    return fetchWithRetry("https://api.resend.com/emails", () => ({
+      method: "POST",
+      // Resend drops a repeat with the same key, so a retry can never send the email twice
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || `${site.name} Inquiries <onboarding@resend.dev>`,
+        to: [process.env.INQUIRY_TO_EMAIL || site.email],
+        reply_to: data.email,
+        subject,
+        text,
+      }),
+      signal: signal(),
+    }));
+  // Formspree has no such key: one attempt, so nothing is ever sent twice
+  return fetchWithRetry(
+    `https://formspree.io/f/${process.env.FORMSPREE_FORM_ID}`,
+    () => ({
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, _subject: subject, _replyto: data.email, message: text }),
+      signal: signal(),
+    }),
+    { tries: 1 },
+  );
 }
 
 export async function POST(request: Request) {
-  const len = Number(request.headers.get("content-length") || 0);
-  if (len > MAX_BODY) return json({ ok: false, error: "That message is too long." }, 413);
+  if (!sameOrigin(request)) return json({ ok: false, error: "Request blocked." }, 403);
 
-  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) return json({ ok: false, error: "Too many requests. Please wait a few minutes, or message on WhatsApp." }, 429);
+  const ip = clientIp(request);
+  if (limit.blocked(ip)) return json({ ok: false, error: "Too many requests. Please wait a few minutes, or message on WhatsApp." }, 429);
 
-  let body: Record<string, unknown>;
-  try {
-    const text = await request.text();
-    if (text.length > MAX_BODY) return json({ ok: false, error: "That message is too long." }, 413);
-    body = JSON.parse(text);
-  } catch {
-    return json({ ok: false, error: "Invalid request." }, 400);
-  }
+  const body = await readJson(request, MAX_BODY);
+  if (!body) return json({ ok: false, error: "Invalid request, or the message is too long." }, 400);
 
   const { data, errors, ok } = validateInquiry(body, { serverTolerance: true });
   if (!ok) return json({ ok: false, error: "Please fix the highlighted fields.", fields: errors }, 422);
@@ -50,51 +70,36 @@ export async function POST(request: Request) {
   // Bots fill the hidden field. Drop silently so they don't learn the trick.
   if (data.website) return json({ ok: true });
 
-  const which = provider();
-  if (!which) {
-    return json(
-      { ok: false, code: "not_configured", error: "Online sending isn't switched on yet. Your message was not sent. Please use WhatsApp instead." },
-      503,
-    );
+  if (inquiryMode() === "whatsapp")
+    return json({ ok: false, code: "not_configured", error: "Online sending isn't switched on yet. Your message was not sent. Please use WhatsApp instead." }, 501);
+
+  limit.hit(ip);
+  const key = typeof body.key === "string" && UUID.test(body.key) ? body.key : crypto.randomUUID();
+
+  let saved = false;
+  if (dbConfigured()) {
+    try {
+      await saveInquiry(key, data);
+      saved = true;
+    } catch (err) {
+      console.error("inquiry not saved:", (err as Error).message);
+    }
   }
 
-  recent.push(now);
-  hits.set(ip, recent);
-
-  const subject = `New project inquiry: ${data.service} (${data.name})`;
-  const text = inquiryText(data);
-
-  try {
-    let res: Response;
-    if (which === "resend") {
-      res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: process.env.RESEND_FROM || `${site.name} Inquiries <onboarding@resend.dev>`,
-          to: [process.env.INQUIRY_TO_EMAIL || site.email],
-          reply_to: data.email,
-          subject,
-          text,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-    } else {
-      res = await fetch(`https://formspree.io/f/${process.env.FORMSPREE_FORM_ID}`, {
-        method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, _subject: subject, _replyto: data.email, message: text }),
-        signal: AbortSignal.timeout(10_000),
-      });
+  const which = emailProvider();
+  let emailed = false;
+  if (which) {
+    try {
+      const res = await email(which, key, data);
+      emailed = res.ok;
+      if (!res.ok) console.error("inquiry email failed:", which, res.status, await res.text().catch(() => ""));
+    } catch (err) {
+      console.error("inquiry email error:", which, (err as Error).message);
     }
-    if (!res.ok) {
-      console.error("inquiry delivery failed", which, res.status, await res.text().catch(() => ""));
-      return json({ ok: false, error: "The message couldn't be delivered right now. Please try again, or use WhatsApp." }, 502);
-    }
-  } catch (err) {
-    console.error("inquiry delivery error", which, err);
-    return json({ ok: false, error: "The message couldn't be delivered right now. Please try again, or use WhatsApp." }, 502);
   }
+  if (saved && emailed) after(() => markEmailed(key).catch(() => {}));
 
-  return json({ ok: true });
+  if (saved || emailed) return json({ ok: true });
+  if (!which) return json({ ok: false, error: "The server is busy. Please try again, or use WhatsApp." }, 503, { "Retry-After": "2" });
+  return json({ ok: false, error: "The message couldn't be delivered right now. Please try again, or use WhatsApp." }, 502);
 }

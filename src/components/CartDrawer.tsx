@@ -53,20 +53,20 @@ export default function CartDrawer() {
         className={`fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
-        className={`fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col border-l border-bone/10 bg-ink-2/95 backdrop-blur-xl transition-transform duration-700 [transition-timing-function:cubic-bezier(.7,0,.2,1)] ${
+        className={`fixed inset-y-0 right-0 z-[90] flex w-full max-w-md flex-col border-l border-bone/20 bg-ink-2/95 backdrop-blur-xl transition-transform duration-700 [transition-timing-function:cubic-bezier(.7,0,.2,1)] ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!open}
         aria-label="Cart"
       >
-        <div className="flex items-center justify-between border-b border-bone/10 px-6 py-5">
+        <div className="flex items-center justify-between border-b border-bone/20 px-6 py-5">
           <div className="font-display text-3xl uppercase">Cart</div>
-          <button onClick={() => cartStore.setOpen(false)} className="font-mono text-xs uppercase tracking-[0.2em] text-bone/60 hover:text-bone">
+          <button onClick={() => cartStore.setOpen(false)} className="font-mono text-xs uppercase tracking-[0.2em] text-bone/85 hover:text-bone">
             Close ✕
           </button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6" data-lenis-prevent>
-          {lines.length === 0 && <p className="text-bone/50">Your cart is empty. The store is waiting.</p>}
+          {lines.length === 0 && <p className="text-bone/80">Your cart is empty. The store is waiting.</p>}
           {lines.map(({ product: p, qty }) => (
             <div key={p.id} className="flex gap-4">
               <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle,#2a0509,#010001_75%)]">
@@ -74,12 +74,12 @@ export default function CartDrawer() {
               </div>
               <div className="flex flex-1 flex-col">
                 <div className="font-serif text-2xl italic leading-none">{p.name}</div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ash">{p.kind}</div>
+                <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.15em] text-ash">{p.kind}</div>
                 <div className="mt-auto flex items-center justify-between pt-2">
                   <div className="flex items-center gap-3 font-mono text-sm">
-                    <button onClick={() => cartStore.setQty(p.id, qty - 1)} className="h-7 w-7 rounded-full border border-bone/20 hover:border-bone" aria-label={`Remove one ${p.name}`}>−</button>
+                    <button onClick={() => cartStore.setQty(p.id, qty - 1)} className="h-7 w-7 rounded-full border border-bone/35 hover:border-bone" aria-label={`Remove one ${p.name}`}>−</button>
                     {qty}
-                    <button onClick={() => cartStore.setQty(p.id, qty + 1)} className="h-7 w-7 rounded-full border border-bone/20 hover:border-bone" aria-label={`Add one ${p.name}`}>+</button>
+                    <button onClick={() => cartStore.setQty(p.id, qty + 1)} className="h-7 w-7 rounded-full border border-bone/35 hover:border-bone" aria-label={`Add one ${p.name}`}>+</button>
                   </div>
                   <span className="font-mono text-sm">{p.price ? money(p.price * qty) : "Ask price"}</span>
                 </div>
@@ -87,12 +87,12 @@ export default function CartDrawer() {
             </div>
           ))}
         </div>
-        <div className="border-t border-bone/10 px-6 py-6">
+        <div className="border-t border-bone/20 px-6 py-6">
           <div className="flex items-baseline justify-between">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-ash">Total</span>
             <span className="font-display text-4xl">{money(total)}</span>
           </div>
-          {hasAsk && <p className="mt-2 text-xs text-bone/50">Items marked “Ask price” aren’t in the total. I’ll confirm their price on WhatsApp.</p>}
+          {hasAsk && <p className="mt-2 text-xs text-bone/80">Items marked “Ask price” aren’t in the total. I’ll confirm their price on WhatsApp.</p>}
           <button
             disabled={!lines.length}
             onClick={() => sendViaWhatsApp(orderMessage())}
@@ -103,17 +103,17 @@ export default function CartDrawer() {
           <button
             disabled={!lines.length}
             onClick={() => sendViaInstagram(orderMessage())}
-            className="mt-3 w-full rounded-full border border-bone/20 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
+            className="mt-3 w-full rounded-full border border-bone/35 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/95 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
           >
             Or via Instagram DM ↗
           </button>
-          <p className="mt-3 text-center text-xs text-bone/45">Your order is sent as a message. I&apos;ll reply with payment details.</p>
+          <p className="mt-3 text-center text-xs text-bone/80">Your order is sent as a message. I&apos;ll reply with payment details.</p>
         </div>
       </aside>
 
       <div
         role="status"
-        className={`fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full border border-bone/15 bg-ink-2/90 px-5 py-3 font-mono text-xs uppercase tracking-[0.15em] text-bone shadow-2xl backdrop-blur-md transition-all duration-500 ${
+        className={`fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full border border-bone/30 bg-ink-2/90 px-5 py-3 font-mono text-xs uppercase tracking-[0.15em] text-bone shadow-2xl backdrop-blur-md transition-all duration-500 ${
           toastMsg ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
         }`}
       >

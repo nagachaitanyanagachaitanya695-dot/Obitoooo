@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { studioServices } from "@/content/studio";
 import { money } from "@/lib/cart";
-import { requestBooking } from "./Ads";
+import { requestBooking } from "@/lib/booking";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
 
@@ -42,7 +42,7 @@ export default function Services() {
             </span>
           </span>
         </h2>
-        <p className="readable max-w-sm text-bone/75">
+        <p className="readable max-w-sm text-bone/90">
           From a single cinematic landing page to a full store or web app. Every project is designed and coded by hand, then tested on phones, tablets and desktops before launch.
         </p>
       </div>
@@ -51,12 +51,12 @@ export default function Services() {
         {studioServices.map((s, i) => (
           <div key={s.id} className="sv-card">
             <Tilt className="glass flex h-full flex-col rounded-3xl p-7" max={6}>
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-ash">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.25em] text-ash">
                 <span className="text-blood">{String(i + 1).padStart(2, "0")}</span>
                 <span>{s.from ? `from ${money(s.from)}` : "Quoted per project"}</span>
               </div>
               <h3 className="mt-10 font-serif text-[2.1rem] italic leading-none">{s.title}</h3>
-              <p className="mt-4 flex-1 text-sm leading-relaxed text-bone/65">{s.text}</p>
+              <p className="mt-4 flex-1 text-sm leading-relaxed text-bone/85">{s.text}</p>
               <button
                 onClick={() => requestBooking({ service: SERVICE_FOR[s.id] })}
                 data-cursor="START"

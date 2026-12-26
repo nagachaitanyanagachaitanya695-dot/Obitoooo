@@ -4,20 +4,16 @@ import Manifesto from "@/components/sections/Manifesto";
 import Work from "@/components/sections/Work";
 import Projects from "@/components/sections/Projects";
 import Services from "@/components/sections/Services";
-import Shop from "@/components/sections/Shop";
-import Ads from "@/components/sections/Ads";
 import About from "@/components/sections/About";
 import Process from "@/components/sections/Process";
-import Pricing from "@/components/sections/Pricing";
-import Booking from "@/components/sections/Booking";
-import Faq from "@/components/sections/Faq";
-import Terminal from "@/components/sections/Terminal";
 import Contact from "@/components/sections/Contact";
+import { Ads, Booking, Faq, Pricing, Shop, Terminal } from "@/components/sections/later";
 import Band from "@/components/fx/Band";
 import ScrollFX from "@/components/fx/ScrollFX";
 import CtaBand from "@/components/CtaBand";
 import { site } from "@/content/site";
 import { faq, studioServices } from "@/content/studio";
+import { inquiryMode } from "@/lib/server/inbox";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -85,7 +81,7 @@ export default function Home() {
           <Pricing />
         </FX>
         <FX>
-          <Booking />
+          <Booking mode={inquiryMode()} />
         </FX>
         <Faq />
         <CtaBand />

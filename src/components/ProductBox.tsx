@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { products } from "@/content/site";
 import EyeMark from "./EyeMark";
@@ -86,8 +87,7 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       fh: h,
       bg: face(40),
       content: p.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image} alt={p.name} className="h-full w-full object-cover" draggable={false} />
+        <Image src={p.image} alt={p.name} fill sizes={`${Math.ceil(size)}px`} loading="eager" className="object-cover" draggable={false} />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3">
           <EyeMark className="h-[38%] w-[38%] drop-shadow-[0_0_18px_rgba(255,43,63,0.7)]" />
@@ -110,7 +110,7 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       fh: h,
       bg: face(20),
       content: !p.image && (
-        <div className="flex h-full items-center justify-center font-mono text-[0.55em] uppercase tracking-[0.4em] text-bone/50 [writing-mode:vertical-rl]">
+        <div className="flex h-full items-center justify-center font-mono text-[0.55em] uppercase tracking-[0.4em] text-bone/80 [writing-mode:vertical-rl]">
           knc.dev
         </div>
       ),

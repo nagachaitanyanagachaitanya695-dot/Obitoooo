@@ -20,7 +20,7 @@ function Row({ red, words }: { red?: boolean; words: string[] }) {
           >
             {w}
           </span>
-          <span className={`text-2xl ${red ? "text-ink/70" : "text-blood"}`}>✦</span>
+          <span className={`text-2xl ${red ? "text-ink/95" : "text-blood"}`}>✦</span>
         </span>
       ))}
     </>
@@ -87,7 +87,7 @@ export default function Band({ reverse = false }: { reverse?: boolean }) {
         </div>
       </div>
       <div
-        className="band -mt-6 border-y border-bone/10 bg-ink/85 py-4 backdrop-blur-sm"
+        className="band -mt-6 border-y border-bone/20 bg-ink/85 py-4 backdrop-blur-sm"
         style={{ ["--tilt" as string]: "3deg" }}
       >
         <div ref={b} className="band-track">

@@ -5,6 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { products } from "@/content/site";
 import { cartId, cartStore, money, toast, useCart } from "@/lib/cart";
 import Chapter from "./Chapter";
+import Near from "../Near";
 import ProductBox from "../ProductBox";
 import Tilt from "../Tilt";
 import Magnetic from "../Magnetic";
@@ -48,13 +49,13 @@ export default function Shop() {
               <span className="s-line block font-display text-[clamp(3.4rem,9vw,9rem)] uppercase">The Store</span>
             </span>
             <span className="block overflow-hidden pb-[0.1em]">
-              <span className="s-line block font-serif text-[clamp(2.2rem,5vw,5rem)] italic text-bone/85">
+              <span className="s-line block font-serif text-[clamp(2.2rem,5vw,5rem)] italic text-bone/95">
                 fresh drops, <span className="text-gradient pr-[0.08em]">made to stand out</span>
               </span>
             </span>
           </h2>
         </div>
-        <p className="max-w-sm text-bone/65">
+        <p className="max-w-sm text-bone/85">
           Spin every piece in 3D, drag it, flick it. Add what you like to the cart and order straight on WhatsApp.
         </p>
       </div>
@@ -73,25 +74,27 @@ export default function Shop() {
                   className="relative aspect-[4/3] overflow-hidden rounded-t-3xl"
                   style={{ background: `radial-gradient(70% 70% at 50% 45%, hsl(${p.hue} 90% 14% / 0.9), #010001 75%)` }}
                 >
-                  <ProductBox p={p} />
+                  <Near className="absolute inset-0">
+                    <ProductBox p={p} />
+                  </Near>
                   {p.badge && (
-                    <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-bone px-3 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-ink">
+                    <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-bone px-3 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-ink">
                       {p.badge}
                     </span>
                   )}
                   <span className="glass pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs text-bone">{price ? money(price) : "Ask price"}</span>
                 </div>
                 <div className="p-6 [transform:translateZ(30px)]">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
                   <h3 className="mt-2 font-serif text-4xl italic leading-none">{p.name}</h3>
                   {p.maker && (
-                    <a href={p.maker.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50 hover:text-bone">
+                    <a href={p.maker.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 hover:text-bone">
                       by {p.maker.name} ↗
                     </a>
                   )}
                   {p.variants && (
                     <div className="mt-4" role="radiogroup" aria-label={`${p.name} option`}>
-                      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/50">{p.variantLabel ?? "Option"}</div>
+                      <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80">{p.variantLabel ?? "Option"}</div>
                       <div className="flex flex-wrap gap-2">
                         {p.variants.map((o) => (
                           <button
@@ -100,7 +103,7 @@ export default function Shop() {
                             aria-checked={o.id === v?.id}
                             onClick={() => setSel((s) => ({ ...s, [p.id]: o.id }))}
                             className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors ${
-                              o.id === v?.id ? "border-blood bg-blood/15 text-bone" : "border-bone/20 text-bone/60 hover:border-bone"
+                              o.id === v?.id ? "border-blood bg-blood/15 text-bone" : "border-bone/35 text-bone/85 hover:border-bone"
                             }`}
                           >
                             {o.label} · {money(o.price)}
@@ -111,20 +114,20 @@ export default function Shop() {
                   )}
                   {p.desc && (
                     <details className="mt-4 group">
-                      <summary className="cursor-pointer list-none font-mono text-[11px] uppercase tracking-[0.2em] text-bone/70 hover:text-bone">
+                      <summary className="cursor-pointer list-none font-mono text-[11px] uppercase tracking-[0.2em] text-bone/90 hover:text-bone">
                         Details <span className="inline-block transition-transform group-open:rotate-45">+</span>
                       </summary>
-                      <div className="mt-3 space-y-4 text-sm leading-relaxed text-bone/70">
+                      <div className="mt-3 space-y-4 text-sm leading-relaxed text-bone/90">
                         <p>{p.desc}</p>
                         {p.features && <ul className="list-disc space-y-1.5 pl-5">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
                         {p.specs && (
                           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
-                            {p.specs.map(([k, v]) => (<Fragment key={k}><dt className="text-bone/45">{k}</dt><dd>{v}</dd></Fragment>))}
+                            {p.specs.map(([k, v]) => (<Fragment key={k}><dt className="text-bone/80">{k}</dt><dd>{v}</dd></Fragment>))}
                           </dl>
                         )}
-                        {p.inBox && (<div><div className="font-mono text-[10px] uppercase tracking-[0.2em] text-blood">In the box</div><ul className="mt-1 list-disc space-y-1 pl-5">{p.inBox.map((f) => <li key={f}>{f}</li>)}</ul></div>)}
-                        {p.options && <p className="text-bone/80">{p.options}</p>}
-                        {p.note && <p className="text-xs text-bone/45">{p.note}</p>}
+                        {p.inBox && (<div><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">In the box</div><ul className="mt-1 list-disc space-y-1 pl-5">{p.inBox.map((f) => <li key={f}>{f}</li>)}</ul></div>)}
+                        {p.options && <p className="text-bone/95">{p.options}</p>}
+                        {p.note && <p className="text-xs text-bone/80">{p.note}</p>}
                       </div>
                     </details>
                   )}
@@ -141,7 +144,7 @@ export default function Shop() {
                     {inCart > 0 && (
                       <button
                         onClick={() => cartStore.setOpen(true)}
-                        className="rounded-full border border-bone/20 px-4 py-3 font-mono text-xs uppercase tracking-[0.18em] text-bone hover:border-bone"
+                        className="rounded-full border border-bone/35 px-4 py-3 font-mono text-xs uppercase tracking-[0.18em] text-bone hover:border-bone"
                       >
                         Cart
                       </button>

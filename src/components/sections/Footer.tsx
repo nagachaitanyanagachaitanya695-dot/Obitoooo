@@ -55,14 +55,14 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer ref={root} className="relative z-10 overflow-hidden border-t border-bone/10 bg-ink/85 px-5 pt-16 backdrop-blur-sm sm:px-10">
+    <footer ref={root} className="relative z-10 overflow-hidden border-t border-bone/20 bg-ink/85 px-5 pt-16 backdrop-blur-sm sm:px-10">
       <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div>
           <div className="font-display text-3xl uppercase leading-none">{site.name}</div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/60">
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/85">
             Independent creative technology studio. Cinematic 3D websites, e-commerce, branding and ads, designed and built by {site.name}.
           </p>
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/45">Replies within a day · India · Remote worldwide</p>
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80">Replies within a day · India · Remote worldwide</p>
         </div>
 
         {COLUMNS.map((c) => (
@@ -71,7 +71,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[0.18em]">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} onClick={linkHandler(go, l.href)} className="text-bone/70 transition-colors hover:text-bone">
+                  <a href={l.href} onClick={linkHandler(go, l.href)} className="text-bone/90 transition-colors hover:text-bone">
                     <RollText>{l.label}</RollText>
                   </a>
                 </li>
@@ -89,17 +89,17 @@ export default function Footer() {
                   href={c.href}
                   target={c.external ? "_blank" : undefined}
                   rel={c.external ? "noopener noreferrer" : undefined}
-                  className="text-bone/70 transition-colors hover:text-blood"
+                  className="text-bone/90 transition-colors hover:text-blood"
                 >
                   <RollText>{`${c.label} ↗`}</RollText>
                 </a>
               </li>
             ))}
-            <li className="pt-1 normal-case tracking-[0.1em] text-bone/45">@{site.handle}</li>
+            <li className="pt-1 normal-case tracking-[0.1em] text-bone/80">@{site.handle}</li>
           </ul>
           <button
             onClick={() => scrollToTarget(0)}
-            className="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-bone/70 transition-colors hover:text-bone"
+            className="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-bone/90 transition-colors hover:text-bone"
           >
             <RollText>Back to top ↑</RollText>
           </button>
@@ -114,7 +114,7 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="flex flex-col justify-between gap-2 border-t border-bone/10 py-6 font-mono text-[10px] uppercase tracking-[0.2em] text-bone/45 sm:flex-row">
+      <div className="flex flex-col justify-between gap-2 border-t border-bone/20 py-6 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 sm:flex-row">
         <span>
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </span>

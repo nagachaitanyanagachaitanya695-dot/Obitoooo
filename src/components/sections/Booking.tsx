@@ -6,13 +6,15 @@ import { packages } from "@/content/site";
 import { inquiryBudgets, inquiryServices } from "@/content/studio";
 import { money } from "@/lib/cart";
 import { LIMITS, inquiryWhatsAppLink, todayISO, validateInquiry, type Inquiry, type InquiryErrors } from "@/lib/inquiry";
-import { BOOK_EVENT, type BookingRequest } from "./Ads";
+import { onBooking } from "@/lib/booking";
+import { fetchWithRetry } from "@/lib/retry";
+import type { InquiryMode } from "@/lib/server/inbox";
 import Chapter from "./Chapter";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
 const field =
-  "w-full rounded-2xl border bg-ink/60 px-4 py-3.5 text-bone outline-none transition-colors placeholder:text-bone/30 focus:border-blood aria-[invalid=true]:border-blood/80";
+  "w-full rounded-2xl border bg-ink/60 px-4 py-3.5 text-bone outline-none transition-colors placeholder:text-bone/65 focus:border-blood aria-[invalid=true]:border-blood/80";
 
 function Field({
   id,
@@ -38,7 +40,7 @@ function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-2 text-xs text-bone/45">
+        <p id={`${id}-hint`} className="mt-2 text-xs text-bone/80">
           {hint}
         </p>
       ) : null}
@@ -48,7 +50,7 @@ function Field({
 
 const EMPTY: Inquiry = { name: "", email: "", whatsapp: "", service: "", budget: "", description: "", deadline: "", pkg: "", website: "" };
 
-export default function Booking() {
+export default function Booking({ mode }: { mode: InquiryMode }) {
   const root = useRef<HTMLElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const uid = useId();
@@ -59,7 +61,9 @@ export default function Booking() {
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
-  const [configured, setConfigured] = useState<boolean | null>(null);
+  const online = mode === "online";
+  // One key per message: however often it is retried, it is delivered once
+  const sent = useRef({ body: "", key: "" });
   const [minDate, setMinDate] = useState("");
 
   const set = <K extends keyof Inquiry>(k: K, val: Inquiry[K]) => {
@@ -67,30 +71,22 @@ export default function Booking() {
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  // Is online delivery switched on? (Never assume it is.)
-  useEffect(() => {
-    setMinDate(todayISO());
-    fetch("/api/inquiry", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => setConfigured(Boolean(d.configured)))
-      .catch(() => setConfigured(false));
-  }, []);
+  useEffect(() => setMinDate(todayISO()), []);
 
   // Other sections (services, pricing, ads) can prefill the form
-  useEffect(() => {
-    const on = (e: Event) => {
-      const d = (e as CustomEvent<BookingRequest>).detail;
-      setV((s) => ({
-        ...s,
-        service: d.service ?? s.service,
-        pkg: d.pkg ?? s.pkg,
-        description: d.note && !s.description.includes(d.note) ? `${d.note}\n${s.description}`.trim() : s.description,
-      }));
-      setStatus("idle");
-    };
-    window.addEventListener(BOOK_EVENT, on);
-    return () => window.removeEventListener(BOOK_EVENT, on);
-  }, []);
+  useEffect(
+    () =>
+      onBooking((d) => {
+        setV((s) => ({
+          ...s,
+          service: d.service ?? s.service,
+          pkg: d.pkg ?? s.pkg,
+          description: d.note && !s.description.includes(d.note) ? `${d.note}\n${s.description}`.trim() : s.description,
+        }));
+        setStatus("idle");
+      }),
+    [],
+  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -115,23 +111,28 @@ export default function Booking() {
     return r;
   };
 
+  /** Sends the inquiry. A dropped connection or a busy server is retried, waiting longer each time. */
+  const post = (keepalive = false) => {
+    const body = JSON.stringify(payload());
+    if (sent.current.body !== body) sent.current = { body, key: crypto.randomUUID() };
+    const withKey = JSON.stringify({ ...payload(), key: sent.current.key });
+    return fetchWithRetry("/api/inquiry", () => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: withKey, keepalive }));
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === "sending") return;
     const r = check();
     if (!r.ok) return;
-    if (!configured) {
+    if (!online) {
       window.open(inquiryWhatsAppLink(r.data), "_blank", "noopener");
+      if (mode === "saved") post(true).catch(() => {}); // a copy, in case the WhatsApp message is never sent
       return;
     }
     setStatus("sending");
     setMessage("");
     try {
-      const res = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload()),
-      });
+      const res = await post();
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.ok) {
         setStatus("sent");
@@ -141,7 +142,6 @@ export default function Booking() {
         setErrors(d.fields);
         focusFirstError(d.fields);
       }
-      if (d.code === "not_configured") setConfigured(false);
       setStatus("error");
       setMessage(d.error || "Something went wrong. Your message was not sent.");
     } catch {
@@ -167,7 +167,7 @@ export default function Booking() {
             </span>
           </span>
         </h2>
-        <p className="readable max-w-sm text-bone/75">
+        <p className="readable max-w-sm text-bone/90">
           Share a few details and you&apos;ll get a reply within a day with honest thoughts on scope, timeline and a fixed price. No commitment.
         </p>
       </div>
@@ -176,7 +176,7 @@ export default function Booking() {
         <div className="b-form glass mt-16 rounded-3xl p-8 text-center sm:p-14" role="status" aria-live="polite">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-blood text-3xl text-ink">✓</div>
           <h3 className="mt-6 font-display text-4xl uppercase sm:text-5xl">Inquiry sent</h3>
-          <p className="mx-auto mt-4 max-w-md text-bone/70">
+          <p className="mx-auto mt-4 max-w-md text-bone/90">
             Thanks, {v.name.split(" ")[0]}. Your inquiry has been delivered. You&apos;ll hear back at {v.email} or on WhatsApp, usually within a day.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -184,7 +184,7 @@ export default function Booking() {
               href={inquiryWhatsAppLink(payload())}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-bone/25 px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone hover:border-bone"
+              className="rounded-full border border-bone/40 px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone hover:border-bone"
             >
               Also message on WhatsApp ↗
             </a>
@@ -194,7 +194,7 @@ export default function Booking() {
                 setFlexible(false);
                 setStatus("idle");
               }}
-              className="rounded-full px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/60 hover:text-bone"
+              className="rounded-full px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/85 hover:text-bone"
             >
               Send another
             </button>
@@ -217,7 +217,7 @@ export default function Booking() {
                   id={id("name")}
                   name="name"
                   autoComplete="name"
-                  className={`${field} border-bone/12`}
+                  className={`${field} border-bone/30`}
                   value={v.name}
                   maxLength={LIMITS.name}
                   onChange={(e) => set("name", e.target.value)}
@@ -233,7 +233,7 @@ export default function Booking() {
                   type="email"
                   autoComplete="email"
                   inputMode="email"
-                  className={`${field} border-bone/12`}
+                  className={`${field} border-bone/30`}
                   value={v.email}
                   maxLength={LIMITS.email}
                   onChange={(e) => set("email", e.target.value)}
@@ -251,7 +251,7 @@ export default function Booking() {
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
-                className={`${field} border-bone/12`}
+                className={`${field} border-bone/30`}
                 value={v.whatsapp}
                 placeholder="+91"
                 onChange={(e) => set("whatsapp", e.target.value)}
@@ -266,7 +266,7 @@ export default function Booking() {
                 <select
                   id={id("service")}
                   name="service"
-                  className={`${field} border-bone/12 appearance-none`}
+                  className={`${field} border-bone/30 appearance-none`}
                   value={v.service}
                   onChange={(e) => set("service", e.target.value)}
                   aria-invalid={!!errors.service}
@@ -287,7 +287,7 @@ export default function Booking() {
                 <select
                   id={id("budget")}
                   name="budget"
-                  className={`${field} border-bone/12 appearance-none`}
+                  className={`${field} border-bone/30 appearance-none`}
                   value={v.budget}
                   onChange={(e) => set("budget", e.target.value)}
                   aria-invalid={!!errors.budget}
@@ -316,7 +316,7 @@ export default function Booking() {
                     onClick={() => set("pkg", p.id)}
                     aria-pressed={(v.pkg || "") === p.id}
                     className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${
-                      (v.pkg || "") === p.id ? "border-blood bg-blood text-ink" : "border-bone/15 text-bone/70 hover:border-bone/40"
+                      (v.pkg || "") === p.id ? "border-blood bg-blood text-ink" : "border-bone/30 text-bone/90 hover:border-bone/40"
                     }`}
                   >
                     {p.name}
@@ -334,13 +334,13 @@ export default function Booking() {
                   type="date"
                   min={minDate || undefined}
                   disabled={flexible}
-                  className={`${field} border-bone/12 max-w-[14rem] [color-scheme:dark] disabled:opacity-40`}
+                  className={`${field} border-bone/30 max-w-[14rem] [color-scheme:dark] disabled:opacity-40`}
                   value={v.deadline}
                   onChange={(e) => set("deadline", e.target.value)}
                   aria-invalid={!!errors.deadline}
                   aria-describedby={describedBy("deadline")}
                 />
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-bone/70">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-bone/90">
                   <input
                     type="checkbox"
                     checked={flexible}
@@ -366,7 +366,7 @@ export default function Booking() {
               <textarea
                 id={id("description")}
                 name="description"
-                className={`${field} border-bone/12 min-h-56 resize-y`}
+                className={`${field} border-bone/30 min-h-56 resize-y`}
                 value={v.description}
                 maxLength={LIMITS.description}
                 onChange={(e) => set("description", e.target.value)}
@@ -377,9 +377,11 @@ export default function Booking() {
               />
             </Field>
 
-            {configured === false && (
-              <div className="rounded-2xl border border-bone/15 bg-bone/[0.03] p-4 text-sm text-bone/70" role="note">
-                Online sending isn&apos;t switched on yet, so this form sends your inquiry through WhatsApp with every detail already written.
+            {!online && (
+              <div className="rounded-2xl border border-bone/30 bg-bone/[0.03] p-4 text-sm text-bone/90" role="note">
+                {mode === "saved"
+                  ? "This opens WhatsApp with every detail already written, and saves a copy of your inquiry with us so it doesn't get lost."
+                  : "This form sends your inquiry through WhatsApp with every detail already written."}
               </div>
             )}
 
@@ -394,30 +396,28 @@ export default function Booking() {
 
             <button
               type="submit"
-              disabled={status === "sending" || configured === null}
+              disabled={status === "sending"}
               data-cursor="SEND"
               className="btn-glow mt-auto flex items-center justify-center gap-3 rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink transition-transform hover:scale-[1.01] disabled:cursor-wait disabled:opacity-60"
             >
               {status === "sending" && <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" aria-hidden />}
               {status === "sending"
                 ? "Sending…"
-                : configured === null
-                  ? "Loading…"
-                  : configured
-                    ? `Send inquiry${chosenPkg ? ` · ${chosenPkg.name}` : ""} →`
-                    : "Send via WhatsApp ↗"}
+                : online
+                  ? `Send inquiry${chosenPkg ? ` · ${chosenPkg.name}` : ""} →`
+                  : "Send via WhatsApp ↗"}
             </button>
-            {configured && (
+            {online && (
               <a
                 href={inquiryWhatsAppLink(payload())}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-bone/20 py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 transition-colors hover:border-blood hover:text-bone"
+                className="rounded-full border border-bone/35 py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-bone/95 transition-colors hover:border-blood hover:text-bone"
               >
                 Prefer WhatsApp? Chat now ↗
               </a>
             )}
-            <p id={id("note")} className="text-center text-xs text-bone/45">
+            <p id={id("note")} className="text-center text-xs text-bone/80">
               Your details are used only to reply to this inquiry. See the{" "}
               <a href="/privacy" className="underline underline-offset-2 hover:text-bone">
                 Privacy Policy

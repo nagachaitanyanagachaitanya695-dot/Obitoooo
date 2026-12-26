@@ -33,7 +33,7 @@ export default function About() {
               </span>
             </span>
           </h2>
-          <div className="ab-body readable mt-10 max-w-xl space-y-5 text-lg leading-relaxed text-bone/85">
+          <div className="ab-body readable mt-10 max-w-xl space-y-5 text-lg leading-relaxed text-bone/95">
             {about.body.map((p) => (
               <p key={p} className="ab-fade">
                 {p}
@@ -56,17 +56,17 @@ export default function About() {
                 <span className="font-mono text-xs text-blood">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="font-display text-3xl uppercase leading-none">{pr.k}</h3>
               </div>
-              <p className="mt-3 text-bone/70">{pr.v}</p>
+              <p className="mt-3 text-bone/90">{pr.v}</p>
             </div>
           ))}
 
           {/* Honest testimonials slot: nothing invented */}
-          <div className="ab-fade rounded-3xl border border-dashed border-bone/20 p-7">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em]">
+          <div className="ab-fade rounded-3xl border border-dashed border-bone/35 p-7">
+            <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.25em]">
               <span className="text-ash">Client reviews</span>
-              <span className="rounded-full bg-bone/10 px-3 py-1 text-bone/70">Placeholder</span>
+              <span className="rounded-full bg-bone/10 px-3 py-1 text-bone/90">Placeholder</span>
             </div>
-            <p className="mt-4 text-bone/70">
+            <p className="mt-4 text-bone/90">
               No client reviews are published yet, and none will be made up. Reviews from real clients, with their permission, will appear here as projects are delivered.
             </p>
           </div>

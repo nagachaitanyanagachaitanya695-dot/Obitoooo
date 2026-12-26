@@ -75,7 +75,7 @@ export default function Cursor() {
       />
       <div
         ref={label}
-        className="pointer-events-none fixed left-0 top-0 z-[96] font-mono text-[10px] font-semibold tracking-[0.2em] text-ink opacity-0"
+        className="pointer-events-none fixed left-0 top-0 z-[96] font-mono text-[11px] font-semibold tracking-[0.2em] text-ink opacity-0"
       />
       <div
         ref={dot}

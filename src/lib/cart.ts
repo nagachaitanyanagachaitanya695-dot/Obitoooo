@@ -55,6 +55,7 @@ export const cartStore = {
 
 const EMPTY: Cart = {};
 export const useCart = () => useSyncExternalStore(cartStore.subscribe, () => cart, () => EMPTY);
+export const isCartOpen = () => open;
 export const useCartOpen = () => useSyncExternalStore(cartStore.subscribe, () => open, () => false);
 
 export const money = (n: number) => `${currency}${n.toLocaleString("en-IN")}`;

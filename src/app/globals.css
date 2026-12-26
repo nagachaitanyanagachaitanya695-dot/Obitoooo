@@ -4,7 +4,7 @@
   --color-ink: #000000;
   --color-ink-2: #000000;
   --color-bone: #f6f1ec;
-  --color-ash: #b9aeb4;
+  --color-ash: #dcd3d8;
   --color-blood: #ff4a5a;
   --color-crimson: #e0152b;
   --color-ember: #ff9a45;
@@ -98,8 +98,8 @@ body {
 
 /* Frosted glass cards */
 .glass {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), rgb(0 0 0 / 0.45);
-  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), rgb(0 0 0 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.18);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -108,7 +108,7 @@ body {
 /* Touch screens: blurring the moving 3D scene behind every card is too heavy, so use darker glass instead */
 @media (pointer: coarse) {
   .glass {
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)), rgb(0 0 0 / 0.66);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)), rgb(0 0 0 / 0.8);
   }
   .glass,
   main [class*="backdrop-blur"],
@@ -262,6 +262,44 @@ body {
 /* Legible copy over the 3D scene */
 .readable {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.9);
+}
+
+/* Phones and tablets are the screens people hold in bright sun: put more dark between the moving 3D
+   scene and the words, and give small text a firmer weight. */
+@media (pointer: coarse) {
+  main p,
+  main li,
+  main dd,
+  footer p {
+    font-weight: 450;
+  }
+  main :is(p, h1, h2, h3, li, dt, dd, summary) {
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 14px rgb(0 0 0 / 0.75);
+  }
+  /* dark words on a coloured card need no shadow */
+  main .bg-blood :is(p, h1, h2, h3, li, dt, dd, summary) {
+    text-shadow: none;
+  }
+  /* small red labels: same colour, a little lighter */
+  .font-mono.text-blood {
+    color: #ff7d88;
+  }
+  /* The hero, manifesto and work chapters keep the 3D at full strength; chapters with reading in them dim it */
+  :is(#services, #shop, #ads, #about, #process, #pricing, #book, #faq, #terminal, #contact) {
+    background-image: linear-gradient(transparent, rgb(0 0 0 / 0.6) 10rem, rgb(0 0 0 / 0.6) calc(100% - 10rem), transparent);
+  }
+}
+
+/* "Increase contrast" in the phone or computer settings */
+@media (prefers-contrast: more) {
+  .glass {
+    background: #000;
+    border-color: rgb(255 255 255 / 0.6);
+  }
+  :is(main, footer, header) [class*="text-bone/"],
+  :is(main, footer, header) .text-ash {
+    color: #fff;
+  }
 }
 
 /* Entrance used on server-rendered pages (case studies, policies) */
