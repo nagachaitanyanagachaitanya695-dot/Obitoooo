@@ -10,7 +10,9 @@ import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
 import Vortex from "./Vortex";
-import Gadget from "./Gadget";
+import Castle from "./Castle";
+import FireSlash from "./FireSlash";
+import Slice from "./Slice";
 import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
@@ -196,8 +198,12 @@ export default function Scene() {
           <Particles />
           <Shards />
         </>
+      ) : bg === 1 ? (
+        <Castle />
+      ) : bg === 2 ? (
+        <FireSlash />
       ) : (
-        <Gadget />
+        <Slice />
       )}
       <Katana />
       <Eye />

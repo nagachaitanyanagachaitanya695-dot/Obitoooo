@@ -1,0 +1,355 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { appState } from "@/lib/state";
+import { sceneState, smoothstep } from "./sceneState";
+import { blendLooks, SectionTracker } from "./sections";
+import { useHands } from "./hands";
+import { cloudTexture } from "./noise";
+import { emberFragment, emberVertex, strokeFragment, strokeVertex, wallFragment, wallVertex } from "./slashShaders";
+
+const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
+const TAN = Math.tan(degToRad(20));
+const WALL = -9;
+
+/** Every tap changes what the blade is made of. Colours from dark to light; foam, jagged, swirl. */
+const KINDS: { tone: [number, number, number][]; kind: [number, number, number] }[] = [
+  { tone: [[0.2, 0, 0.012], [0.78, 0.018, 0.016], [1, 0.16, 0.012], [1, 0.48, 0.05], [1, 0.86, 0.5]], kind: [0, 0, 0] },
+  { tone: [[0.004, 0.016, 0.075], [0.006, 0.06, 0.3], [0.012, 0.2, 0.58], [0.2, 0.62, 0.86], [0.8, 0.95, 1]], kind: [1, 0, 0] },
+  { tone: [[0.1, 0.03, 0], [0.62, 0.2, 0.004], [1, 0.5, 0.012], [1, 0.8, 0.16], [1, 0.98, 0.8]], kind: [0, 1, 0] },
+  { tone: [[0.12, 0, 0.05], [0.55, 0.012, 0.15], [0.95, 0.12, 0.3], [1, 0.42, 0.55], [1, 0.88, 0.9]], kind: [0, 0, 1] },
+];
+
+// Each section: the loop the fire runs (centre x and y, half width and height, as parts of the
+// screen), brightness, height of the flames along the bottom, radius of the brushed circle
+const WIDE = [
+  [0.5, 0.04, 0.3, 0.9, 1, 2.6, 3.7],
+  [0, 0, 0.9, 0.8, 0.72, 2.4, 4.6],
+  [0, 0, 1.02, 0.95, 0.6, 1.6, 6],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0.7, 0.1, 0.3, 0.8, 0.55, 1.8, 4],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0.68, 0, 0.3, 0.8, 0.55, 1.8, 4],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [-0.7, 0, 0.3, 0.85, 0.55, 1.8, 4],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0, 0, 1.02, 0.95, 0.5, 1.6, 6],
+  [0, 0, 0.3, 0.45, 1, 3, 3],
+];
+const PHONE = WIDE.map(([, y, , , level, floor], i) =>
+  i === 0 ? [0.2, -0.08, 0.6, 0.5, 1, 1.6, 2.1] : i === 13 ? [0, 0, 0.7, 0.3, 1, 2, 2] : i === 1 ? [0, 0, 1, 0.62, 0.75, 2, 2.3] : [0, y, 1.05, 0.95, level * 0.8, floor * 0.8, 3.4],
+);
+
+/** A strip of paint whose spine is rewritten every frame. */
+class Stroke {
+  mesh: THREE.Mesh;
+  private pos: THREE.BufferAttribute;
+  private ink: THREE.BufferAttribute;
+  constructor(
+    public n: number,
+    material: THREE.Material,
+  ) {
+    const g = new THREE.BufferGeometry();
+    this.pos = new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage);
+    this.ink = new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("position", this.pos);
+    g.setAttribute("aInk", this.ink);
+    const index: number[] = [];
+    for (let i = 0; i < n - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    g.setIndex(index);
+    this.mesh = new THREE.Mesh(g, material);
+    this.mesh.frustumCulled = false;
+  }
+  /** `at` gives a point of the spine and returns [0..1 head to tail, half width, length along]. */
+  write(at: (i: number, out: THREE.Vector3) => [number, number, number]) {
+    const pts: THREE.Vector3[] = [];
+    const info: [number, number, number][] = [];
+    for (let i = 0; i < this.n; i++) {
+      const p = new THREE.Vector3();
+      info.push(at(i, p));
+      pts.push(p);
+    }
+    const t = new THREE.Vector3();
+    const eye = new THREE.Vector3();
+    const old = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < this.n; i++) {
+      t.subVectors(pts[Math.max(i - 1, 0)], pts[Math.min(i + 1, this.n - 1)]);
+      eye.set(-pts[i].x, -pts[i].y, 6 - pts[i].z);
+      t.cross(eye);
+      if (t.lengthSq() < 1e-8) t.copy(old);
+      t.normalize();
+      old.copy(t);
+      const [u, w, s] = info[i];
+      for (let k = 0; k < 2; k++) {
+        const side = k ? 1 : -1;
+        this.pos.setXYZ(i * 2 + k, pts[i].x + t.x * w * side, pts[i].y + t.y * w * side, pts[i].z + t.z * w * side);
+        this.ink.setXYZ(i * 2 + k, u, side, s);
+      }
+    }
+    this.pos.needsUpdate = this.ink.needsUpdate = true;
+  }
+}
+
+/**
+ * Hand-painted anime fire that coils around the katana. The finger leaves burning slashes, and
+ * every tap changes the element: fire, water, thunder, blossom.
+ */
+export default function FireSlash() {
+  const hands = useHands();
+  const wide = useThree((s) => s.size.width / s.size.height > 1.1);
+  const count = wide ? 3 : 2;
+  const gl = useMemo(() => {
+    const noise = cloudTexture();
+    const shared = {
+      uNoise: { value: noise },
+      uTone: { value: KINDS[0].tone.map((c) => new THREE.Vector3(...c)) },
+      uKind: { value: new THREE.Vector3() },
+      uTime: { value: 0 },
+      uLevel: { value: 0 },
+      uScroll: { value: 0 },
+    };
+    const paint = () =>
+      new THREE.ShaderMaterial({
+        vertexShader: strokeVertex,
+        fragmentShader: strokeFragment,
+        transparent: true,
+        side: THREE.DoubleSide,
+        uniforms: { ...shared, uFade: { value: 0 }, uGrow: { value: 1 } },
+      });
+    const coils = [0, 1, 2].map(() => new Stroke(72, paint()));
+    const finger = new Stroke(40, paint());
+    const arcs = [0, 1, 2].map(() => new Stroke(56, paint()));
+    const wall = new THREE.ShaderMaterial({
+      vertexShader: wallVertex,
+      fragmentShader: wallFragment,
+      depthWrite: false,
+      uniforms: {
+        ...shared,
+        uRing: { value: new THREE.Vector3(0, 0, 3) },
+        uHit: { value: new THREE.Vector4(0, 0, 9, 0) },
+        uFloor: { value: 2 },
+        uBottom: { value: -5.5 },
+      },
+    });
+    const sparks = new THREE.BufferGeometry();
+    const seeds = new Float32Array(90 * 4).map(() => Math.random());
+    sparks.setAttribute("position", new THREE.BufferAttribute(new Float32Array(90 * 3), 3));
+    sparks.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
+    const ember = new THREE.ShaderMaterial({
+      vertexShader: emberVertex,
+      fragmentShader: emberFragment,
+      uniforms: { ...shared, uHalf: { value: new THREE.Vector2() }, uPx: { value: 900 } },
+    });
+    return { noise, shared, coils, finger, arcs, wall, sparks, ember };
+  }, []);
+  useEffect(
+    () => () => {
+      gl.noise.dispose();
+      for (const s of [...gl.coils, ...gl.arcs, gl.finger]) {
+        s.mesh.geometry.dispose();
+        (s.mesh.material as THREE.Material).dispose();
+      }
+      gl.wall.dispose();
+      gl.sparks.dispose();
+      gl.ember.dispose();
+    },
+    [gl],
+  );
+
+  const sim = useRef({
+    tracker: new SectionTracker(),
+    look: [] as number[],
+    kind: 0,
+    run: 4,
+    trail: [] as { x: number; y: number; age: number; s: number; w: number }[],
+    px: 0,
+    py: 0,
+    length: 0,
+    arcs: [0, 1, 2].map(() => ({ x: 0, y: 0, z: -1.4, size: 1, from: 0, age: 9, way: 1, flat: 0.5 })),
+    nextArc: 0,
+    cut: false,
+    orb: { y: 0, r: 0, age: Infinity },
+  });
+
+  useFrame((state, delta) => {
+    const S = sim.current;
+    const h = hands.current;
+    const s = sceneState;
+    const u = gl.shared;
+    const dt = Math.min(delta, 0.04);
+    const t = (u.uTime.value += dt);
+    const aspect = state.size.width / state.size.height;
+    const Z = -0.6;
+    const halfH = (6 - Z) * TAN;
+    const halfW = halfH * aspect;
+    const at = S.tracker.update(delta);
+    const [lx, ly, lw, lh, level, floor, ring] = blendLooks(wide ? WIDE : PHONE, at, S.look);
+    let cx = lx * halfW;
+    let cy = ly * halfH;
+    let rw = lw * halfW;
+    let rh = lh * halfH;
+
+    // at the end of the page the fire circles the contact button
+    const last = smoothstep(12.2, 13, at);
+    if (last > 0) {
+      if (++S.orb.age > 15) {
+        const box = document.querySelector("#contact .btn-orb")?.getBoundingClientRect();
+        if (box) S.orb = { y: box.top + box.height / 2 + window.scrollY, r: box.height / 2, age: 0 };
+      }
+      const px = (halfH * 2) / window.innerHeight;
+      if (S.orb.r) {
+        cx *= 1 - last;
+        cy += (halfH - (S.orb.y - s.y) * px - cy) * last;
+        rw += (S.orb.r * px * 1.7 - rw) * last;
+        rh += (S.orb.r * px * 1.6 - rh) * last;
+      }
+    }
+
+    const arc = (x: number, y: number, size: number, from: number, way: number, flat: number, z = -1.4) => {
+      S.arcs[S.nextArc] = { x, y, z, size, from, age: 0, way, flat };
+      S.nextArc = (S.nextArc + 1) % S.arcs.length;
+      (gl.wall.uniforms.uHit.value as THREE.Vector4).set((x * (6 - WALL)) / (6 - z), (y * (6 - WALL)) / (6 - z), 0, 1);
+    };
+
+    // ---------- hands
+    const px = state.pointer.x * halfW;
+    const py = state.pointer.y * halfH;
+    const step = Math.hypot(px - S.px, py - S.py);
+    if (step > halfH * 0.9) S.trail.length = 0; // a new touch, not a stroke
+    else if (step > 0.015 && h.active > 0) {
+      S.length += step;
+      S.trail.unshift({ x: px, y: py, age: 0, s: S.length, w: clamp((step / dt) * 0.055, 0.1, wide ? 0.6 : 0.42) });
+      if (S.trail.length > gl.finger.n) S.trail.pop();
+    }
+    S.px = px;
+    S.py = py;
+    h.dx = h.dy = 0;
+    h.active = Math.max(0, h.active - dt);
+    if (h.tap) {
+      const x = ((h.tap.x / window.innerWidth) * 2 - 1) * halfW * 1.12;
+      const y = (1 - (h.tap.y / window.innerHeight) * 2) * halfH * 1.12;
+      h.tap = null;
+      S.kind = (S.kind + 1) % KINDS.length;
+      const a = Math.random() * 6.28;
+      arc(x, y, wide ? 1.7 : 1.05, a, 1, 0.55);
+      arc(x, y, wide ? 1.15 : 0.7, a + 2.6, -1, 0.8);
+    }
+    const cut = at > 0.06;
+    if (cut && !S.cut && !s.sub) arc(0, 0, halfW * 0.95, 2.5, -1, wide ? 0.34 : 0.7, -0.2);
+    S.cut = cut;
+
+    // ---------- the element, changing colour like wet paint
+    const kind = KINDS[S.kind];
+    kind.tone.forEach((c, i) => {
+      const v = u.uTone.value[i];
+      v.set(damp(v.x, c[0], 7, dt), damp(v.y, c[1], 7, dt), damp(v.z, c[2], 7, dt));
+    });
+    const k = u.uKind.value;
+    k.set(damp(k.x, kind.kind[0], 7, dt), damp(k.y, kind.kind[1], 7, dt), damp(k.z, kind.kind[2], 7, dt));
+
+    // ---------- fire around the blade, or around the page further down
+    S.run += dt * (1.55 + Math.min(Math.abs(s.vel) / 700, 2.4));
+    const around = 1 - smoothstep(0.05, 0.75, at);
+    const blade = halfH * (wide ? 0.86 : 0.34);
+    const lean = degToRad(50);
+    const thick = wide ? 0.47 : 0.31;
+    for (let i = 0; i < count; i++) {
+      const stroke = gl.coils[i];
+      const own = 0.86 + i * 0.16;
+      stroke.write((j, p) => {
+        const u01 = j / (stroke.n - 1);
+        const a = S.run * (1 - i * 0.07) + i * 2.4 - u01 * (4.6 + around * 1.2);
+        // coil: up the blade and back down again
+        const along = -Math.cos(a / 3 + i * 1.9) * blade;
+        const r = (wide ? 0.95 : 0.6) * (0.8 + 0.3 * Math.sin(a * 0.7 + i));
+        const side = Math.cos(a) * r;
+        const hx = cx + Math.cos(lean) * along - Math.sin(lean) * side;
+        const hy = cy + Math.sin(lean) * along + Math.cos(lean) * side;
+        const hz = Math.sin(a) * r;
+        // loop
+        const b = a * 0.62;
+        const ox = cx + Math.cos(b) * rw * own + Math.sin(a * 1.7 + i) * 0.16;
+        const oy = cy + Math.sin(b) * rh * own + Math.cos(a * 1.3 + i * 2) * 0.2;
+        const oz = -0.9 - i * 0.4 + Math.sin(b * 2 + i) * 0.5;
+        p.set(lerp(ox, hx, around), lerp(oy, hy, around), lerp(oz, hz, around));
+        return [u01, thick * (1 - i * 0.16), a * (wide ? 1.0 : 0.7)];
+      });
+    }
+
+    // ---------- the finger's slash
+    for (const q of S.trail) q.age += dt * 1.9;
+    while (S.trail.length && S.trail[S.trail.length - 1].age > 1) S.trail.pop();
+    gl.finger.mesh.visible = S.trail.length > 3;
+    if (gl.finger.mesh.visible) {
+      const n = S.trail.length;
+      gl.finger.write((j, p) => {
+        const f = (j / (gl.finger.n - 1)) * (n - 1);
+        const a = S.trail[Math.floor(f)];
+        const b = S.trail[Math.min(Math.floor(f) + 1, n - 1)];
+        const m = f - Math.floor(f);
+        p.set(lerp(a.x, b.x, m), lerp(a.y, b.y, m), Z + 1.1);
+        p.x *= 5.5 / 6.6;
+        p.y *= 5.5 / 6.6;
+        return [Math.max(j / (gl.finger.n - 1), lerp(a.age, b.age, m)), lerp(a.w, b.w, m), lerp(a.s, b.s, m)];
+      });
+    }
+
+    // ---------- crescents
+    S.arcs.forEach((a, i) => {
+      const stroke = gl.arcs[i];
+      a.age += dt;
+      const life = a.age / 0.95;
+      stroke.mesh.visible = life < 1;
+      if (life >= 1) return;
+      const open = 1 - Math.pow(1 - Math.min(life * 1.9, 1), 3);
+      const r = a.size * (0.65 + 0.5 * (1 - Math.pow(1 - life, 3)));
+      stroke.write((j, p) => {
+        const u01 = j / (stroke.n - 1);
+        const ang = a.from + a.way * (open * 5 - u01 * 4.4 * open);
+        const x = Math.cos(ang) * r;
+        const y = Math.sin(ang) * r * a.flat;
+        p.set(a.x + x * 0.86 - y * 0.5, a.y + x * 0.5 + y * 0.86, a.z + Math.sin(ang) * r * 0.35);
+        return [u01, a.size * 0.34, -a.way * ang * a.size + i];
+      });
+      const m = (stroke.mesh.material as THREE.ShaderMaterial).uniforms;
+      m.uFade.value = smoothstep(0.45, 1, life);
+      m.uGrow.value = 1.05;
+    });
+
+    // ---------- behind
+    const far = (6 - WALL) / (6 - Z);
+    const w = gl.wall.uniforms;
+    const r3 = w.uRing.value as THREE.Vector3;
+    r3.set(damp(r3.x, cx * far, 4, dt), damp(r3.y, cy * far, 4, dt), damp(r3.z, ring * (1 - last) + rh * far * 1.25 * last, 3, dt));
+    w.uFloor.value = floor;
+    w.uBottom.value = -(6 - WALL) * TAN;
+    const hit = w.uHit.value as THREE.Vector4;
+    hit.z += dt;
+    hit.w = Math.max(0, 1 - hit.z * 2.2);
+    u.uScroll.value = damp(u.uScroll.value, s.h * 0.12, 5, dt);
+    (gl.ember.uniforms.uHalf.value as THREE.Vector2).set(halfW * 1.5, halfH * 1.4);
+    gl.ember.uniforms.uPx.value = state.size.height * state.gl.getPixelRatio() * 2.7;
+    const bright = level * (1 - s.workVis * 0.35) * (s.sub ? 0.7 : 1);
+    u.uLevel.value = damp(u.uLevel.value, appState.ready ? bright : 0, 3, dt);
+  });
+
+  return (
+    <>
+      <mesh position={[0, 0, WALL]} material={gl.wall} frustumCulled={false} renderOrder={-10}>
+        <planeGeometry args={[48, 20]} />
+      </mesh>
+      <points geometry={gl.sparks} material={gl.ember} frustumCulled={false} />
+      {gl.coils.slice(0, count).map((c, i) => (
+        <primitive key={`c${i}`} object={c.mesh} renderOrder={1} />
+      ))}
+      {gl.arcs.map((c, i) => (
+        <primitive key={`a${i}`} object={c.mesh} renderOrder={2} />
+      ))}
+      <primitive object={gl.finger.mesh} renderOrder={3} />
+    </>
+  );
+}
