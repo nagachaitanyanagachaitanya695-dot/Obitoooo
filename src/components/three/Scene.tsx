@@ -10,7 +10,7 @@ import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
 import Vortex from "./Vortex";
-import { HexWall, LiquidMetal, SilkLight } from "./Backdrop";
+import Gadget from "./Gadget";
 import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
@@ -190,12 +190,15 @@ export default function Scene() {
       <ScrollSampler />
       <AdaptiveResolution />
       <Rig />
-      {bg === 0 && <Vortex />}
-      {bg === 1 && <LiquidMetal />}
-      {bg === 2 && <SilkLight />}
-      {bg === 3 && <HexWall />}
-      <Particles />
-      {bg === 0 && <Shards />}
+      {bg === 0 ? (
+        <>
+          <Vortex />
+          <Particles />
+          <Shards />
+        </>
+      ) : (
+        <Gadget />
+      )}
       <Katana />
       <Eye />
       <WorkGallery />

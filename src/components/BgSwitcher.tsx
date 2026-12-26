@@ -18,7 +18,7 @@ export default function BgSwitcher() {
           }}
           className={`min-h-10 rounded-full px-3 whitespace-nowrap ${on === i ? "bg-bone text-ink" : "text-bone"}`}
         >
-          {i ? `${i}. ${name}` : name}
+          {name}
         </button>
       ))}
     </div>

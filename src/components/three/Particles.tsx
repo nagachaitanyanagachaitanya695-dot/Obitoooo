@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { currentBg } from "@/lib/bg-preview";
 import { sceneState, smoothstep } from "./sceneState";
 import { particlesFragment, particlesVertex } from "./shaders";
 import { brainPoints, STAGES } from "./shapes";
@@ -70,7 +69,6 @@ export default function Particles() {
           uTo: { value: 0 },
           uMix: { value: 0 },
           uGlow: { value: 1 },
-          uHero: { value: 1 },
           uFit: { value: 1 },
           uVel: { value: 0 },
           uPulse: { value: 0 },
@@ -132,8 +130,6 @@ export default function Particles() {
     u.uFrom.value = a.shape;
     u.uTo.value = b.shape;
     u.uMix.value = mix;
-    // the new backgrounds carry the hero, so its ring of embers stays away
-    u.uHero.value = currentBg() ? 0 : 1;
     u.uGlow.value = lerp(a.glow, b.glow, mix) * (wide ? 1.7 : 1.05);
     u.uFit.value = wide ? 1 : 0.72;
     (u.uOffset.value as THREE.Vector3).set(

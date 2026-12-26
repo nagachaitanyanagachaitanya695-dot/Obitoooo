@@ -152,7 +152,6 @@ export const particlesVertex = /* glsl */ `
   uniform float uTo;
   uniform float uMix;
   uniform float uGlow;
-  uniform float uHero;    // 0 hides the ring of embers in the hero
   uniform float uFit;
   uniform float uVel;     // -1..1 scroll speed
   uniform float uPulse;   // 0..1 after a tap
@@ -239,7 +238,7 @@ export const particlesVertex = /* glsl */ `
     if (id < 0.5) {
       view = discView.xyz;
       col = discCol;
-      alpha = discAlpha * (1.0 - aExtra) * uHero;
+      alpha = discAlpha * (1.0 - aExtra);
       size = 1.0;
       return;
     }

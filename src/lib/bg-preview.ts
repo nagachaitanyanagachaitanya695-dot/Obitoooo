@@ -1,6 +1,6 @@
 /** Preview only: which 3D background to show. 0 is the current one. */
 export const BG_EVENT = "knc:bg";
-export const BG_NAMES = ["Now", "Liquid metal", "Silk light", "Hex wall"];
+export const BG_NAMES = ["Old", "New"];
 
 let bg: number | null = null;
 

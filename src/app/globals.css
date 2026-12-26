@@ -353,3 +353,12 @@ select option {
     animation: none;
   }
 }
+
+/* The 3D gadget can be picked up */
+.can-hold body {
+  cursor: grab;
+}
+.holding body {
+  cursor: grabbing;
+  user-select: none;
+}
