@@ -79,22 +79,22 @@ const HAZE = /* glsl */ `
     float shaft = texture2D(uNoise, vec2(a * 2.0, uTime * 0.012)).r * texture2D(uNoise, vec2(a * 5.0 + 0.3, 0.4 - uTime * 0.017)).g;
     float mist = texture2D(uNoise, d * 0.22 + vec2(uTime * 0.01, -uTime * 0.016)).r;
     vec3 warm = mix(vec3(1.0, 0.25, 0.035), uFireTone, 0.25);
-    vec3 c = mix(vec3(0.012, 0.012, 0.018), warm * 0.42, exp(-r * 2.1) * (0.65 + 0.7 * mist));
-    c += warm * exp(-r * 1.5) * shaft * 0.55;
-    return c + vec3(1.0, 0.42, 0.1) * exp(-r * r * 34.0) * (0.75 + uFlash);
+    vec3 c = mix(vec3(0.003, 0.004, 0.009), warm * 0.15, exp(-r * 2.1) * (0.65 + 0.7 * mist));
+    c += warm * exp(-r * 1.9) * shaft * 0.3;
+    return c + vec3(1.0, 0.42, 0.1) * exp(-r * r * 60.0) * (0.75 + uFlash);
   }
   // the same light without the mist, for buildings fading into it
   vec3 plainHaze(vec2 s) {
     float r = length((s - uFocus.xy) * vec2(uRes.x / uRes.y, 1.0));
     vec3 warm = mix(vec3(1.0, 0.25, 0.035), uFireTone, 0.25);
-    return mix(vec3(0.012, 0.012, 0.018), warm * 0.42, exp(-r * 2.1)) + warm * exp(-r * 1.5) * 0.13 + vec3(1.0, 0.42, 0.1) * exp(-r * r * 34.0) * (0.75 + uFlash);
+    return mix(vec3(0.003, 0.004, 0.009), warm * 0.15, exp(-r * 2.1)) + warm * exp(-r * 1.9) * 0.07 + vec3(1.0, 0.42, 0.1) * exp(-r * r * 60.0) * (0.75 + uFlash);
   }
   // stronger contrast: shadows sink towards black, lit parts get brighter and more colourful
   vec3 grade(vec3 c) {
     float l = dot(c, vec3(0.3, 0.55, 0.15));
     float warm = smoothstep(-0.005, 0.04, c.r - c.b);
     c = max(mix(vec3(l), c, 1.2), 0.0) * mix(vec3(0.75, 1.0, 2.1), vec3(1.12, 0.74, 0.8), warm); // hot orange against deep blue
-    return c * mix(0.3, 1.75, smoothstep(0.015, 0.3, l));
+    return c * mix(0.07, 1.9, smoothstep(0.03, 0.36, l));
   }
   float focus(vec2 s) {
     vec2 d = s - uFocus.xy;

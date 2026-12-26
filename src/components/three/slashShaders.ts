@@ -67,11 +67,11 @@ export const strokeFragment = /* glsl */ `
     // a few brush lines inside the fire
     c = mix(c, uTone[1], (1.0 - uKind.x) * smoothstep(0.06, 0.03, lines) * step(0.16, f) * step(f, 0.5) * 0.8);
     float l = dot(c, vec3(0.3, 0.55, 0.15));
-    c = max(mix(vec3(l), c, 1.15), 0.0) * mix(0.55, 1.5, smoothstep(0.08, 0.65, l)); // darker edges, hotter heart
+    c = max(mix(vec3(l), c, 1.15), 0.0) * mix(0.55, 1.02, smoothstep(0.08, 0.65, l)); // darker edges, hotter heart
     // round like a tube, lit from one side, and darker as it swings to the back
     float q = clamp(bend / max(body, 0.05), -1.0, 1.0);
     float round_ = sqrt(1.0 - q * q);
-    c *= (0.42 + 0.62 * round_ + 0.3 * q * round_) * mix(0.32, 1.25, vNear);
+    c *= (0.42 + 0.62 * round_ + 0.3 * q * round_) * mix(0.3, 1.1, vNear);
     gl_FragColor = vec4(c * uLevel, cover);
   }
 `;
