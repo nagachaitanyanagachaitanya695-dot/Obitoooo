@@ -18,7 +18,7 @@ export default function NotFound() {
       </div>
       <h1 className="reveal mt-8 font-display text-[clamp(4rem,16vw,14rem)] uppercase leading-[0.85]" style={{ animationDelay: "100ms" }}>
         Lost in
-        <span className="block font-serif normal-case italic text-gradient pr-[0.08em]">the void.</span>
+        <span className="block font-serif normal-case italic text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">the void.</span>
       </h1>
       <p className="reveal mt-8 max-w-md text-bone/90" style={{ animationDelay: "200ms" }}>
         The only boring thing on this site: a page that doesn&apos;t exist. Let&apos;s get you back to the good part.

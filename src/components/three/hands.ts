@@ -27,12 +27,14 @@ export function useHands() {
     let from = { x: 0, y: 0, at: 0 };
     let moved = false;
     let grab = false;
+    let mouse = false;
     const down = (e: PointerEvent) => {
       const el = e.target instanceof Element ? e.target : null;
       if (e.button !== 0 || !e.isPrimary || el?.closest(CONTROLS)) return;
       h.down = true;
       moved = false;
-      grab = e.pointerType !== "mouse" || !hasText(el); // words can still be selected with a mouse
+      mouse = e.pointerType === "mouse";
+      grab = !mouse || !hasText(el); // words can still be selected with a mouse
       from = { x: (x = e.clientX), y: (y = e.clientY), at: e.timeStamp };
     };
     const move = (e: PointerEvent) => {
@@ -55,7 +57,8 @@ export function useHands() {
       h.down = false;
     };
     const select = (e: Event) => {
-      if (h.down && grab && moved) e.preventDefault();
+      // turning the castle must not mark the page's words; a long press on them still does
+      if (h.down && grab && (mouse || moved)) e.preventDefault();
     };
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });

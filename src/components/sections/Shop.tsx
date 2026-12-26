@@ -48,9 +48,9 @@ export default function Shop() {
             <span className="block overflow-hidden">
               <span className="s-line block font-display text-[clamp(3.4rem,9vw,9rem)] uppercase">The Store</span>
             </span>
-            <span className="block overflow-hidden pb-[0.1em]">
-              <span className="s-line block font-serif text-[clamp(2.2rem,5vw,5rem)] italic text-bone/95">
-                fresh drops, <span className="text-gradient pr-[0.08em]">made to stand out</span>
+            <span className="-ml-3 block overflow-hidden pl-3">
+              <span className="s-line block pb-[0.18em] font-serif text-[clamp(2.2rem,5vw,5rem)] italic text-bone/95">
+                fresh drops, <span className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">made to stand out</span>
               </span>
             </span>
           </h2>

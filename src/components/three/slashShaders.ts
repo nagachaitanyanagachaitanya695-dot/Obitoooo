@@ -90,7 +90,7 @@ export const emberVertex = /* glsl */ `
     p.x += sin(uTime * (0.5 + aSeed.z) + aSeed.x * 40.0) * 0.35;
     vSeed = aSeed.z;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = uPx * (0.02 + 0.06 * aSeed.z * aSeed.z) / -mv.z * smoothstep(0.0, 0.15, t) * smoothstep(1.0, 0.6, t);
+    gl_PointSize = uPx * (0.009 + 0.028 * aSeed.z * aSeed.z) / -mv.z * smoothstep(0.0, 0.15, t) * smoothstep(1.0, 0.6, t);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -108,5 +108,31 @@ export const emberFragment = /* glsl */ `
     if (d > 0.48) discard;
     float two = step(0.5, fract(vSeed * 13.0));
     gl_FragColor = vec4(mix(mix(uTone[2], uTone[4], step(d, 0.24)), mix(uTone2[2], uTone2[4], step(d, 0.24)), two) * uLevel, 1.0);
+  }
+`;
+
+/** The sword's own cut: a crescent of light that hangs behind the point while the blade swings. */
+export const cutFragment = /* glsl */ `
+  uniform float uSpread; // how far it reaches back, in radians
+  uniform float uOpacity;
+  varying vec2 vPos;
+  float lane(float n) { return fract(sin(n * 91.7 + 3.1) * 4375.5); }
+  void main() {
+    float r = length(vPos) / 3.79;
+    float back = (1.5708 + 0.07 * r * r - atan(vPos.y, vPos.x)) / uSpread; // 0 at the blade, 1 at the tail
+    if (back < 0.0 || back > 1.0) discard;
+    float x = (0.995 - r) / (0.5 * pow(1.0 - back, 0.75) + 0.001); // 0 on the outer edge, 1 on the inner one
+    float w = fwidth(x) + 0.002;
+    // white heat on the edge, thinning towards the tail, then the blues of the sword
+    float hot = 0.15 * (1.0 - back * 0.6) + 0.016 * sin(back * 37.0) + 0.01 * sin(back * 91.0 + 2.0);
+    vec3 c = mix(vec3(1.3), vec3(0.1, 0.52, 1.0), smoothstep(hot - w, hot + w, x));
+    c = mix(c, vec3(0.012, 0.13, 0.85), smoothstep(0.32 - w, 0.32 + w, x + 0.02 * sin(back * 23.0)));
+    // the inside breaks up into loose strands, each with a pointed end, like a dry brush
+    float s = r * 40.0 + back * 1.4;
+    float end = 0.16 + 1.1 * lane(floor(s)) * (1.2 - x) - 1.5 * pow(abs(fract(s) - 0.5) * 2.0, 2.0) * smoothstep(0.42, 0.7, x);
+    float b = fwidth(back) + 0.004;
+    float strand = smoothstep(-b, b, end - back);
+    float a = smoothstep(0.0, w, x) * mix(1.0, strand * smoothstep(1.0, 0.36, x) * 0.9, smoothstep(0.42, 0.44, x));
+    gl_FragColor = vec4(c, a * (1.0 - smoothstep(0.7, 1.0, back)) * uOpacity);
   }
 `;

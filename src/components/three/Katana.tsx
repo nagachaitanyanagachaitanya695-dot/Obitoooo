@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { appState } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import { slashFragment, slashVertex } from "./shaders";
+import { cutFragment } from "./slashShaders";
 
 const damp = THREE.MathUtils.damp;
 const lerp = THREE.MathUtils.lerp;
@@ -17,6 +18,7 @@ const lerp = THREE.MathUtils.lerp;
 const L = 3.4; // blade length (habaki → start of tip)
 const CURVE = 0.2; // sori (curvature)
 const W0 = 0.16; // blade width at the base
+const TIP = 3.79; // from the hand to the point
 
 const center = (t: number) => -CURVE * t * t;
 const width = (t: number) => W0 * (1 - 0.32 * t);
@@ -246,6 +248,8 @@ export default function Katana({ blue = false }: { blue?: boolean }) {
   const root = useRef<THREE.Group>(null);
   const sword = useRef<THREE.Group>(null);
   const glint = useRef<THREE.PointLight>(null);
+  const cut = useRef<THREE.Mesh>(null);
+  const speed = useRef(0);
   const enter = useRef(0);
 
   const parts = useMemo(() => {
@@ -282,7 +286,16 @@ export default function Katana({ blue = false }: { blue?: boolean }) {
       side: THREE.DoubleSide,
     });
     const slash = new THREE.RingGeometry(2.2, 3.9, 96, 1, 0, Math.PI * 1.15);
-    return { blade, bladeMat, iron, brass, wrap, tsuba, handle, habaki, fuchi, kashira, slashMat, slash };
+    const cutMat = new THREE.ShaderMaterial({
+      vertexShader: slashVertex,
+      fragmentShader: cutFragment,
+      uniforms: { uSpread: { value: 1 }, uOpacity: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const cut = new THREE.RingGeometry(TIP * 0.45, TIP, 72, 1, Math.PI / 2 - 2.2, 2.28);
+    return { blade, bladeMat, iron, brass, wrap, tsuba, handle, habaki, fuchi, kashira, slashMat, slash, cutMat, cut };
   }, [blue]);
 
   useEffect(
@@ -325,6 +338,7 @@ export default function Katana({ blue = false }: { blue?: boolean }) {
     // idle pose: diagonal, edge facing the viewer, breathing slightly; follows the cursor
     const idleZ = -0.62 + Math.sin(t * 0.5) * 0.03;
     const rz = lerp(idleZ, idleZ + 2.4, swing) + (1 - e) * -0.6;
+    const before = sw.rotation.z;
     sw.rotation.z = damp(sw.rotation.z, rz, 6, dt);
     sw.rotation.y = damp(sw.rotation.y, -0.5 + state.pointer.x * 0.35 + Math.sin(t * 0.4) * 0.08 + swing * 1.2, 3, dt);
     sw.rotation.x = damp(sw.rotation.x, 0.15 - state.pointer.y * 0.2, 3, dt);
@@ -333,6 +347,14 @@ export default function Katana({ blue = false }: { blue?: boolean }) {
     const u = parts.slashMat.uniforms;
     u.uProgress.value = swing;
     u.uOpacity.value = Math.sin(Math.PI * Math.min(1, swing * 1.05)) * (1 - leave);
+    if (cut.current) {
+      speed.current = damp(speed.current, (sw.rotation.z - before) / Math.max(dt, 0.001), 16, dt);
+      const v = Math.abs(speed.current);
+      cut.current.visible = v > 1.2 && leave < 1;
+      cut.current.scale.x = Math.sign(speed.current) || 1; // always behind the blade, both ways
+      parts.cutMat.uniforms.uSpread.value = Math.min(0.2 + v * 0.26, 2.2);
+      parts.cutMat.uniforms.uOpacity.value = smoothstep(1.2, 3, v) * (1 - leave);
+    }
 
     // a light glint runs up the blade every few seconds
     if (glint.current) {
@@ -347,9 +369,10 @@ export default function Katana({ blue = false }: { blue?: boolean }) {
 
   return (
     <group ref={root}>
-      <mesh geometry={parts.slash} material={parts.slashMat} rotation={[0, 0, -0.35]} position={[0, -0.6, -0.3]} />
+      {!blue && <mesh geometry={parts.slash} material={parts.slashMat} rotation={[0, 0, -0.35]} position={[0, -0.6, -0.3]} />}
       <group ref={sword} position={[0, -1.2, 0]}>
         <pointLight ref={glint} color="#ffffff" distance={2.2} decay={2} />
+        {blue && <mesh ref={cut} geometry={parts.cut} material={parts.cutMat} position={[0, 0, -0.05]} />}
         <mesh geometry={parts.blade} material={parts.bladeMat} position={[0, 0.08, 0]} />
         <mesh geometry={parts.habaki} material={parts.brass} position={[spineX(0) + W0 / 2, 0.06, 0]} />
         <mesh geometry={parts.tsuba} material={parts.iron} position={[0, -0.02, 0]} />

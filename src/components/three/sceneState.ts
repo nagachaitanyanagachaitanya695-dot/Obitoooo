@@ -11,6 +11,7 @@ export const sceneState = {
   workVis: 0, // 0..1 visibility of the 3D gallery
   pulse: 0, // 0..1 energy from the last click/tap, decays quickly
   shape: 0, // 0..1 how much the particles have left the hero disc for a section shape
+  lite: false, // true once a device has shown it can't keep up: the scene drops what costs most
   sub: false, // true on inner pages (case studies, policies): calm ambient scene
 };
 

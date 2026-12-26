@@ -24,7 +24,7 @@ export default function CtaBand({
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[50vmin] w-[50vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blood/15 blur-[90px]" />
         <div className="relative font-mono text-[11px] uppercase tracking-[0.3em] text-blood">{kicker}</div>
         <h2 className="relative mt-5 font-display text-[clamp(2.6rem,7vw,6.5rem)] uppercase leading-[0.9]">
-          {title} <span className="block font-serif normal-case italic text-gradient pr-[0.08em]">{accent}</span>
+          {title} <span className="block font-serif normal-case italic text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">{accent}</span>
         </h2>
         <p className="relative mx-auto mt-6 max-w-lg text-bone/90">{text}</p>
         <div className="relative mt-10 flex flex-wrap items-center justify-center gap-3">

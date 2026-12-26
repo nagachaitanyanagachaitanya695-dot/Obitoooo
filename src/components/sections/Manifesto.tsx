@@ -50,7 +50,7 @@ export default function Manifesto() {
 
   return (
     <section ref={root} id="manifesto" className="relative" style={{ height: `${manifesto.length * 90 + 60}svh` }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-28 sm:px-10">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden bg-[radial-gradient(ellipse_80%_40%_at_50%_52%,rgb(5_2_10/0.6),rgb(5_2_10/0.36)_60%,transparent)] px-5 pb-8 pt-28 sm:px-10">
         <Chapter n={1} name="Manifesto" />
 
         <div className="relative grid flex-1 place-items-center">

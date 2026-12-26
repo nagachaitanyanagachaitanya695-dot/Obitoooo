@@ -52,6 +52,8 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         ],
       },
+      // Never changes: a new castle gets a new folder
+      { source: "/castle/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/ads/:file*", headers: media },
       { source: "/products/:file*", headers: media },
       { source: "/work/:file(.+\\.(?:jpg|png|webp|avif|mp4))", headers: media },

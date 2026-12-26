@@ -82,13 +82,17 @@ export default function Hero() {
           </span>
         </div>
 
-        <h1 className="mt-10 sm:mt-[11vh]" aria-label="Crafting the extraordinary.">
+        {/* a soft dark patch travels with the headline, so it stays readable when a lit room turns behind it */}
+        <h1
+          className="relative isolate mt-10 w-fit [text-shadow:0_2px_16px_rgb(8_3_14/0.75)] before:pointer-events-none before:absolute before:-bottom-[22%] before:-left-[30%] before:-right-[16%] before:-top-[6%] before:-z-10 before:bg-[radial-gradient(closest-side,rgb(8_3_14/0.68),rgb(8_3_14/0.42)_55%,transparent)] sm:mt-[11vh]"
+          aria-label="Crafting the extraordinary."
+        >
           <span className="block overflow-hidden">
             <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88]">Crafting</span>
           </span>
-          <span className="block overflow-hidden pb-[0.1em]">
-            <span className="h-line block font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
-              the <span className="text-gradient pr-[0.08em]">extraordinary.</span>
+          <span className="block overflow-hidden">
+            <span className="h-line block pb-[0.2em] font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
+              the <span className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">extraordinary.</span>
             </span>
           </span>
         </h1>
@@ -107,7 +111,7 @@ export default function Hero() {
                   e.preventDefault();
                   scrollToTarget("#book");
                 }}
-                className="inline-block rounded-full border border-bone/40 px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
+                className="inline-block rounded-full border border-bone/40 bg-[rgb(8_3_14/0.5)] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
               >
                 Start a project →
               </a>
@@ -127,7 +131,7 @@ export default function Hero() {
 
         <div className="hidden gap-3 lg:flex">
           {[
-            { k: "Pricing", v: "From ₹14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
+            { k: "Pricing", v: "From ₹\u200a14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
             { k: "Store", v: "New drops", d: "Order straight on WhatsApp", href: "#shop" },
           ].map((c) => (
             <a
@@ -144,7 +148,7 @@ export default function Hero() {
                 {c.k}
                 <EyeMark className="h-4 w-4 opacity-70 transition-transform duration-700 group-hover:rotate-180" />
               </div>
-              <div className="mt-6 font-serif text-3xl italic leading-none text-bone">{c.v}</div>
+              <div className="mt-6 whitespace-nowrap font-serif text-3xl italic leading-none text-bone">{c.v}</div>
               <div className="mt-2 text-xs leading-snug text-bone/85">{c.d}</div>
             </a>
           ))}
@@ -154,6 +158,17 @@ export default function Hero() {
       <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
         一閃
       </div>
+
+      {/* What the 3D behind the page answers to */}
+      <p aria-hidden className="h-fade pointer-events-none absolute bottom-9 right-5 text-right font-mono text-[10px] uppercase leading-5 tracking-[0.16em] text-bone/85 rounded-2xl bg-[rgb(8_3_14/0.45)] shadow-[0_0_14px_12px_rgb(8_3_14/0.45)] [text-shadow:0_0_8px_#000,0_0_3px_#000] lg:right-auto lg:bottom-16 lg:left-1/2 lg:-translate-x-1/2 lg:text-center">
+        <span className="text-ember">
+          <span className="pointer-fine:hidden">Tap</span>
+          <span className="hidden pointer-fine:inline">Click</span>
+        </span>{" "}
+        to strike
+        <br />
+        <span className="text-ember">Drag</span> to turn gravity
+      </p>
 
       {/* Scroll indicator */}
       <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/70 sm:bottom-5">

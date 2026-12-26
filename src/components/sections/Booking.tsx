@@ -161,9 +161,9 @@ export default function Booking({ mode }: { mode: InquiryMode }) {
           <span className="block overflow-hidden">
             <span className="b-line block font-display text-[clamp(3.2rem,8.5vw,8.5rem)] uppercase">Start your</span>
           </span>
-          <span className="block overflow-hidden pb-[0.1em]">
-            <span className="b-line block font-serif text-[clamp(3rem,8vw,8rem)] italic">
-              <span className="text-gradient pr-[0.08em]">project.</span>
+          <span className="-ml-3 block overflow-hidden pl-3">
+            <span className="b-line block pb-[0.18em] font-serif text-[clamp(3rem,8vw,8rem)] italic">
+              <span className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">project.</span>
             </span>
           </span>
         </h2>

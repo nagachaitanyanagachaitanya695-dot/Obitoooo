@@ -27,9 +27,9 @@ export default function About() {
             <span className="block overflow-hidden">
               <span className="ab-line block font-display text-[clamp(2.8rem,6.5vw,6.5rem)] uppercase">A one-person studio</span>
             </span>
-            <span className="block overflow-hidden pb-[0.1em]">
-              <span className="ab-line block font-serif text-[clamp(2.6rem,6vw,6rem)] italic">
-                <span className="text-gradient pr-[0.08em]">that builds like a team.</span>
+            <span className="-ml-3 block overflow-hidden pl-3">
+              <span className="ab-line block pb-[0.18em] font-serif text-[clamp(2.6rem,6vw,6rem)] italic">
+                <span className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">that builds like a team.</span>
               </span>
             </span>
           </h2>

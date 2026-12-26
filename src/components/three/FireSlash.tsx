@@ -18,7 +18,7 @@ type Element = { tone: [number, number, number][]; kind: [number, number, number
 // Colours from dark to light; foam, jagged, swirl.
 const FIRE: Element = { tone: [[0.2, 0, 0.012], [0.78, 0.018, 0.016], [1, 0.16, 0.012], [1, 0.48, 0.05], [1, 0.86, 0.5]], kind: [0, 0, 0] };
 const WATER: Element = { tone: [[0.004, 0.016, 0.075], [0.004, 0.05, 0.36], [0.01, 0.17, 0.8], [0.12, 0.55, 1], [0.8, 0.95, 1]], kind: [1, 0, 0] };
-const THUNDER: Element = { tone: [[0.1, 0.03, 0], [0.62, 0.2, 0.004], [1, 0.5, 0.012], [1, 0.8, 0.16], [1, 0.98, 0.8]], kind: [0, 1, 0] };
+const THUNDER: Element = { tone: [[0.13, 0.045, 0], [0.86, 0.36, 0.004], [1, 0.74, 0.02], [1, 0.95, 0.34], [1, 1, 0.92]], kind: [0, 1, 0] };
 const BLOSSOM: Element = { tone: [[0.12, 0, 0.05], [0.55, 0.012, 0.15], [0.95, 0.12, 0.3], [1, 0.42, 0.55], [1, 0.88, 0.9]], kind: [0, 0, 1] };
 const VIOLET: Element = { tone: [[0.03, 0, 0.1], [0.16, 0.012, 0.5], [0.4, 0.07, 0.95], [0.66, 0.36, 1], [0.95, 0.86, 1]], kind: [0, 0.6, 0] };
 const WIND: Element = { tone: [[0, 0.04, 0.04], [0.004, 0.2, 0.2], [0.012, 0.52, 0.45], [0.25, 0.9, 0.7], [0.88, 1, 0.95]], kind: [1, 0, 0] };
@@ -255,7 +255,7 @@ export default function FireSlash() {
     const around = 1 - smoothstep(0.05, 0.75, at);
     const blade = halfH * (wide ? 0.86 : 0.34);
     const lean = degToRad(50);
-    const thick = wide ? 0.47 : 0.31;
+    const thick = wide ? 0.27 : 0.18;
     for (let i = 0; i < count; i++) {
       const stroke = gl.coils[i];
       const own = 0.86 + i * 0.16;
@@ -264,7 +264,7 @@ export default function FireSlash() {
         const a = S.run * (1 - i * 0.07) + i * 2.4 - u01 * (4.6 + around * 1.2);
         // coil: up the blade and back down again
         const along = -Math.cos(a / 3 + i * 1.9) * blade;
-        const r = (wide ? 1.3 : 0.62) * (0.85 + 0.25 * Math.sin(a * 0.7 + i));
+        const r = (wide ? 0.86 : 0.5) * (0.85 + 0.25 * Math.sin(a * 0.7 + i));
         const side = Math.cos(a) * r;
         const hx = cx + Math.cos(lean) * along - Math.sin(lean) * side;
         const hy = cy + Math.sin(lean) * along + Math.cos(lean) * side;
@@ -273,7 +273,8 @@ export default function FireSlash() {
         const b = a * 0.62;
         const ox = cx + Math.cos(b) * rw * own + Math.sin(a * 1.7 + i) * 0.16;
         const oy = cy + Math.sin(b) * rh * own + Math.cos(a * 1.3 + i * 2) * 0.2;
-        const oz = -1.2 + Math.sin(b + i * 1.3 + t * 0.25) * (wide ? 2.4 : 1.5);
+        // one loop always stays in front of the next, so they never cut through each other
+        const oz = -1 - i * 0.5 + Math.sin(b + t * 0.25) * (wide ? 2.4 : 1.5);
         p.set(lerp(ox, hx, around), lerp(oy, hy, around), lerp(oz, hz, around));
         return [u01, thick * (1 - i * 0.16), a * (wide ? 1.0 : 0.7)];
       });
@@ -293,7 +294,9 @@ export default function FireSlash() {
         p.set(lerp(a.x, b.x, m), lerp(a.y, b.y, m), Z + 1.1);
         p.x *= 5.5 / 6.6;
         p.y *= 5.5 / 6.6;
-        return [Math.max(j / (gl.finger.n - 1), lerp(a.age, b.age, m)), lerp(a.w, b.w, m), lerp(a.s, b.s, m)];
+        const own = j / (gl.finger.n - 1);
+        // the front stays pointed while the slash burns out
+        return [Math.max(own, lerp(a.age, b.age, m)), lerp(a.w, b.w, m) * smoothstep(0, 0.2, own), lerp(a.s, b.s, m)];
       });
     }
 
@@ -312,7 +315,7 @@ export default function FireSlash() {
         const x = Math.cos(ang) * r;
         const y = Math.sin(ang) * r * a.flat;
         p.set(a.x + x * 0.86 - y * 0.5, a.y + x * 0.5 + y * 0.86, a.z + Math.sin(ang) * r * 0.35);
-        return [u01, a.size * 0.34, -a.way * ang * a.size + i];
+        return [u01, Math.min(a.size * 0.34, 0.6) * smoothstep(0, 0.6, open), -a.way * ang * a.size + i];
       });
       const m = (stroke.mesh.material as THREE.ShaderMaterial).uniforms;
       m.uFade.value = smoothstep(0.45, 1, life);

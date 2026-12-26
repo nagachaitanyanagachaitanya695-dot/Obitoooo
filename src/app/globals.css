@@ -159,7 +159,8 @@ body {
   background-clip: text;
   color: transparent;
   text-shadow: none;
-  filter: drop-shadow(0 0 22px rgb(255 43 63 / 0.35));
+  /* a soft dark edge lifts the words off the glowing castle */
+  filter: drop-shadow(0 1px 9px rgb(8 3 14 / 0.9));
   animation: grad-shift 6s ease-in-out infinite;
 }
 @media (pointer: coarse) {
@@ -264,6 +265,12 @@ body {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.9);
 }
 
+/* The hero, manifesto and concept chapters keep the 3D at full strength; chapters with reading in them dim it */
+section:is(#projects, #services, #shop, #ads, #about, #process, #pricing, #book, #faq, #terminal, #contact) {
+  --dim: rgb(0 0 0 / 0.38);
+  background-image: linear-gradient(transparent, var(--dim) 10rem, var(--dim) calc(100% - 10rem), transparent);
+}
+
 /* Phones and tablets are the screens people hold in bright sun: put more dark between the moving 3D
    scene and the words, and give small text a firmer weight. */
 @media (pointer: coarse) {
@@ -284,9 +291,8 @@ body {
   .font-mono.text-blood {
     color: #ff7d88;
   }
-  /* The hero, manifesto and work chapters keep the 3D at full strength; chapters with reading in them dim it */
-  :is(#services, #shop, #ads, #about, #process, #pricing, #book, #faq, #terminal, #contact) {
-    background-image: linear-gradient(transparent, rgb(0 0 0 / 0.6) 10rem, rgb(0 0 0 / 0.6) calc(100% - 10rem), transparent);
+  section:is(#projects, #services, #shop, #ads, #about, #process, #pricing, #book, #faq, #terminal, #contact) {
+    --dim: rgb(0 0 0 / 0.6);
   }
 }
 

@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { BloomEffect, ChromaticAberrationEffect } from "postprocessing";
+import { BloomEffect, ChromaticAberrationEffect, FXAAEffect } from "postprocessing";
 import * as THREE from "three";
 import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
 import Vortex from "./Vortex";
-import Castle from "./Castle";
+import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
 import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
@@ -115,15 +115,28 @@ function Effects() {
     () =>
       new HalfResBloom({
         mipmapBlur: true,
-        intensity: 1.9,
-        luminanceThreshold: 0.38,
+        intensity: currentBg() ? 1.15 : 1.9,
+        luminanceThreshold: currentBg() ? 0.55 : 0.38,
         luminanceSmoothing: 0.25,
         radius: 0.82,
         levels: 7,
       }),
     [],
   );
-  useEffect(() => () => bloom.dispose(), [bloom]);
+  const smooth = useMemo(() => {
+    const e = new FXAAEffect();
+    e.minEdgeThreshold = 0.003;
+    e.maxEdgeThreshold = 0.1;
+    e.samples = 6;
+    return e;
+  }, []);
+  useEffect(
+    () => () => {
+      bloom.dispose();
+      smooth.dispose();
+    },
+    [bloom, smooth],
+  );
   const offset = useRef(new THREE.Vector2(0.0006, 0.0006));
   useFrame(() => {
     const s = sceneState;
@@ -133,6 +146,8 @@ function Effects() {
   });
   return (
     <EffectComposer multisampling={mobile ? 0 : 4}>
+      {/* phones get their edges smoothed here, which costs far less than drawing them finer */}
+      {mobile && currentBg() ? <primitive object={smooth} /> : <></>}
       <primitive object={bloom} />
       {/* an extra full-screen pass, too subtle to be worth it on a phone */}
       {mobile ? (
@@ -140,29 +155,46 @@ function Effects() {
       ) : (
         <ChromaticAberration ref={ca} offset={offset.current} radialModulation={false} modulationOffset={0} />
       )}
-      <Vignette darkness={1} offset={0.16} />
+      <Vignette darkness={currentBg() ? 0.72 : 1} offset={currentBg() ? 0.2 : 0.16} />
     </EffectComposer>
   );
 }
 
-/** Steps the render resolution down on devices that can't hold a smooth frame rate. */
+/** Finds how sharp this device can draw the scene without stuttering. */
 function AdaptiveResolution() {
   const setDpr = useThree((s) => s.setDpr);
   const gl = useThree((s) => s.gl);
-  const acc = useRef({ time: 0, frames: 0 });
+  const acc = useRef({ time: 0, frames: 0, slow: 0, from: 0, done: false });
   useFrame((_, dt) => {
     const a = acc.current;
-    if (!appState.ready || dt > 0.25) return;
+    if (a.done || !appState.ready || dt > 0.25) return;
     a.time += dt;
     if (++a.frames < 30) return;
     const avg = a.time / a.frames;
     a.time = a.frames = 0;
+    if (avg < 1 / 45) return;
     const dpr = gl.getPixelRatio();
-    // One big step when far behind, since every change costs a hitch of its own
     const least = currentBg() ? 0.75 : 1;
-    if (avg > 1 / 45 && dpr > least) setDpr(Math.max(least, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
+    a.from ||= dpr;
+    a.slow ||= avg;
+    // One big step when far behind, since every change costs a hitch of its own
+    if (dpr > least) return setDpr(Math.max(least, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
+    a.done = true;
+    if (avg < a.slow * 0.93) sceneState.lite = avg > 1 / 40;
+    else {
+      // Fewer pixels changed nothing. Battery savers hold phones at 30 frames, and then sharp is better
+      setDpr(a.from);
+      sceneState.lite = avg > 1 / 28;
+    }
   });
   return null;
+}
+
+/** Phones start a little less sharp, unless they are strong ones. */
+function sharpest() {
+  if (window.innerWidth >= 768) return 1.5;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  return !/Android/.test(navigator.userAgent) || (memory ?? 4) >= 8 ? 1.5 : 1.25;
 }
 
 export default function Scene() {
@@ -182,7 +214,7 @@ export default function Scene() {
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={[1, bg === 1 && window.innerWidth < 768 ? 1.25 : 1.5]}
+      dpr={[1, bg === 1 ? sharpest() : 1.5]}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
