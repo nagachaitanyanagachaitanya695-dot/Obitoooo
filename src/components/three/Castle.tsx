@@ -143,7 +143,8 @@ function bridge() {
 
 type Piece = { x: number; y: number; ring: number; q: THREE.Quaternion; seed: number };
 
-function layout() {
+/** Phones see a narrow slice of the shaft, so they get only its inner wall. */
+function layout(wide: boolean) {
   let state = 7;
   const rnd = () => (state = (state * 16807) % 2147483647) / 2147483647;
   const sets: Piece[][] = [[], [], [], []];
@@ -165,7 +166,7 @@ function layout() {
     for (let i = -3; i <= 3; i++) {
       for (let j = -3; j <= 3; j++) {
         const shell = Math.max(Math.abs(i), Math.abs(j));
-        if (shell < 2 || rnd() > (shell === 2 ? 0.62 : 0.5)) continue;
+        if (shell < 2 || (!wide && shell > 2) || rnd() > (shell === 2 ? 0.66 : 0.5)) continue;
         const up = Math.floor(rnd() * 4);
         const r = rnd();
         const kind = r < 0.6 ? 0 : r < 0.84 ? 1 : 2;
@@ -206,7 +207,7 @@ export default function Castle() {
   const wide = useThree((s) => s.size.width / s.size.height > 1.1);
   const group = useRef<THREE.Group>(null);
   const gl = useMemo(() => {
-    const sets = layout();
+    const sets = layout(wide);
     const geometry = [room(), tower(), stairs(), bridge()].map((k, i) => build(k, sets[i]));
     const uniforms = {
       uTravel: { value: 0 },
@@ -224,7 +225,7 @@ export default function Castle() {
       castle: new THREE.ShaderMaterial({ vertexShader: castleVertex, fragmentShader: castleFragment, uniforms }),
       deep: new THREE.ShaderMaterial({ vertexShader: deepVertex, fragmentShader: deepFragment, uniforms, depthWrite: false }),
     };
-  }, []);
+  }, [wide]);
   useEffect(
     () => () => {
       for (const g of gl.geometry) g.dispose();
