@@ -10,6 +10,8 @@ import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
 import Particles from "./Particles";
 import Vortex from "./Vortex";
+import { HexWall, LiquidMetal, SilkLight } from "./Backdrop";
+import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
 import Shards from "./Shards";
@@ -169,6 +171,12 @@ export default function Scene() {
     window.addEventListener(INTRO_EVENT, on);
     return () => window.removeEventListener(INTRO_EVENT, on);
   }, []);
+  const [bg, setBg] = useState(currentBg);
+  useEffect(() => {
+    const on = () => setBg(currentBg());
+    window.addEventListener(BG_EVENT, on);
+    return () => window.removeEventListener(BG_EVENT, on);
+  }, []);
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
@@ -182,9 +190,12 @@ export default function Scene() {
       <ScrollSampler />
       <AdaptiveResolution />
       <Rig />
-      <Vortex />
+      {bg === 0 && <Vortex />}
+      {bg === 1 && <LiquidMetal />}
+      {bg === 2 && <SilkLight />}
+      {bg === 3 && <HexWall />}
       <Particles />
-      <Shards />
+      {bg === 0 && <Shards />}
       <Katana />
       <Eye />
       <WorkGallery />

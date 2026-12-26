@@ -7,6 +7,7 @@ import RouteWatcher from "./RouteWatcher";
 import Footer from "./sections/Footer";
 import CinematicIntroLoader from "./CinematicIntroLoader";
 import LateDrawers from "./LateDrawers";
+import BgSwitcher from "./BgSwitcher";
 
 /** Everything around the public pages. The private console doesn't load any of it. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <div className="relative z-10">{children}</div>
       <Footer />
       <LateDrawers />
+      <BgSwitcher />
     </>
   );
 }
