@@ -194,10 +194,10 @@ export const products: Product[] = [
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
     id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1634, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
-    brand: "RDH Robotics", short: "a 2.4 GHz radio research tool with an OLED screen and a robot eye", unlisted: true,
+    brand: "RDH Robotics", short: "a 2.4 GHz scanner with an OLED screen and a robot eye",
     desc: "Scan. Hop. Chat. Play. A pocket-sized 2.4 GHz RF research tool and robot eye companion, all in 48 × 40 × 22 mm.",
     features: [
-      "Wi-Fi Hopper & BLE Sweeper: fast 2.4 GHz channel hopping (Wi-Fi 1-11, full-band CH 0-124) for authorized interference testing",
+      "Wi-Fi channel analyzer & BLE sweeper: shows how busy each 2.4 GHz channel is (Wi-Fi 1-11, full band CH 0-124) on the OLED screen",
       "Wi-Fi Channel Analyzer: scans channels 1-13, live congestion graph on the OLED, recommends the cleanest channel",
       "2.4 GHz Drone Detector: live FHSS spectrum scanner (CH 10-74) with RF activity meter and LED alert",
       "P2P Radio Chat: text between two Tinny Hunters on CH 76, no pairing needed",
