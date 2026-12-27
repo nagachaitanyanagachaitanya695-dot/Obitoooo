@@ -11,6 +11,8 @@ export const sceneState = {
   workVis: 0, // 0..1 visibility of the 3D gallery
   pulse: 0, // 0..1 energy from the last click/tap, decays quickly
   shape: 0, // 0..1 how much the particles have left the hero disc for a section shape
+  px: 1, // how finely the 3D is drawn: its own pixels for each CSS pixel
+  bias: 0, // how much finer textures are read than that (negative is finer)
   lite: false, // true once a device has shown it can't keep up: the scene drops what costs most
   covered: false, // true while the menu or the cart hides the whole page: nobody sees the scene then
   sub: false, // true on inner pages (case studies, policies): calm ambient scene

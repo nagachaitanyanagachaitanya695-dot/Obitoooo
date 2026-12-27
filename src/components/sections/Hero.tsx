@@ -4,8 +4,10 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
 import { appState, READY_EVENT } from "@/lib/state";
+import { web } from "@/content/prices";
 import { site } from "@/content/site";
 import Magnetic from "../Magnetic";
+import { DealLink } from "../store/Deals";
 import EyeMark from "../EyeMark";
 
 /** What the 3D behind the page answers to. */
@@ -87,6 +89,7 @@ export default function Hero() {
       </div>
 
       <div className="h-top absolute inset-x-0 top-0 px-5 pt-[8.6rem] sm:px-10 sm:pt-[9.6rem]">
+        <DealLink className="h-fade mb-5 flex min-h-10 w-fit lg:hidden" />
         <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85 sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff2b3f]" />
           <span className="hidden sm:inline">status:</span>
@@ -146,7 +149,7 @@ export default function Hero() {
 
         <div className="hidden gap-3 lg:flex">
           {[
-            { k: "Pricing", v: "From ₹\u200a14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
+            { k: "Pricing", v: `From ${web.launch.replace("₹", "₹\u200a")}`, d: "Fixed quotes, clear terms", href: "#pricing" },
             { k: "Store", v: "One cart", d: "Buy anything, order on WhatsApp", href: "#store" },
           ].map((c) => (
             <a
@@ -170,7 +173,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] [@media(max-height:700px)]:hidden text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
+      <div className="h-fade pointer-events-none absolute right-5 top-[57%] -translate-y-1/2 lg:top-1/2 font-jp text-2xl tracking-[0.4em] [@media(max-height:700px)]:hidden text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
         一閃
       </div>
 

@@ -1,3 +1,4 @@
+import { dealText, deals } from "@/content/deals";
 import { products, site, type Product } from "@/content/site";
 import { money } from "./cart-text";
 
@@ -93,6 +94,8 @@ export const shopFaq = [
 export const storeFaq = [
   { q: "Can I buy a website and a gadget together?", a: "Yes. Websites, video ads, combos and gadgets go into the same cart and into the same WhatsApp message." },
   { q: "Why do some prices say \"from\"?", a: "Websites and ads are made for you, so the final price depends on what you need. You get a fixed written quote before any work begins. Gadgets have the price that is shown." },
+  { q: "Is there a discount?", a: `Yes, two. ${dealText.follow} ${dealText.first} ${dealText.both}` },
+  { q: "What are the free ads on my first order?", a: `${dealText.ads} The ads run for ${deals.first.days}.` },
   { q: "What is a combo?", a: "Things that belong together in one order, for example a website and the reel that announces it. You talk to one person, and the website and the ad are made in the same style." },
   { q: "When do I pay?", a: "Not in the cart. After your message KNC404 confirms the price and the delivery time. Websites and ads: 50% to start and 50% before launch. You pay by UPI or bank transfer." },
   { q: "Can I cancel?", a: "A gadget can be cancelled for a full refund any time before it is dispatched. Websites and ads: if you cancel before the design work has started, your advance is refunded in full." },

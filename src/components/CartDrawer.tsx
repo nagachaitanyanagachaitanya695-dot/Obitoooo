@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { category, goesWith } from "@/content/store";
-import { cartLines, cartStore, cartTotal, money, orderMessage, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
+import { cartLines, cartStore, money, orderMessage, reckon, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
+import { useClaim } from "@/lib/deals";
 import { getLenis } from "@/lib/lenis";
+import CartDeals from "./store/CartDeals";
 import { sceneState } from "./three/sceneState";
 
 export default function CartDrawer() {
   const cart = useCart();
   const open = useCartOpen();
   const lines = cartLines(cart);
-  const total = cartTotal(lines);
+  const claim = useClaim();
+  const total = reckon(lines, claim);
   const quoted = lines.some((l) => l.from);
   const gadgets = lines.some((l) => l.cat === "gadgets" || (l.cat === "combos" && !l.from));
   const extra = goesWith(lines.map((l) => l.id));
@@ -115,27 +118,34 @@ export default function CartDrawer() {
               </button>
             </div>
           )}
+          {lines.length > 0 && <CartDeals r={total} />}
         </div>
-        <div className="border-t border-bone/20 px-6 py-6">
-          <div className="flex items-baseline justify-between">
+        <div className="border-t border-bone/20 px-6 py-5">
+          <div className="flex items-baseline justify-between gap-3">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-ash">Total</span>
-            <span className="font-display text-4xl">
+            <span className="text-right font-display text-4xl">
+              {total.total < total.sum && <s className="mr-3 font-mono text-sm text-bone/70">{money(total.sum)}</s>}
               {total.from && <span className="mr-2 font-mono text-xs uppercase tracking-[0.1em] text-bone/85">from</span>}
-              {money(total.sum)}
+              {money(total.total)}
             </span>
           </div>
+          {(total.follow > 0 || total.off > 0 || total.ads) && (
+            <p className="mt-1 text-right text-xs leading-snug text-ember">
+              {[total.follow > 0 && `−${money(total.follow)} Instagram`, total.off > 0 && `−${money(total.off)} first order`, total.ads && "+ free ads"].filter(Boolean).join(" · ")}
+            </p>
+          )}
           {quoted && <p className="mt-2 text-xs leading-snug text-bone/90">Websites and ads: you get a fixed written quote first. 50% starts the work, 50% before launch.</p>}
           {gadgets && <p className="mt-2 text-xs leading-snug text-bone/90">Gadgets: availability and delivery time are confirmed in the chat. Free to cancel until dispatch.</p>}
           <button
             disabled={!lines.length}
-            onClick={() => sendViaWhatsApp(orderMessage(lines))}
-            className="btn-glow mt-5 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
+            onClick={() => sendViaWhatsApp(orderMessage(lines, claim))}
+            className="btn-glow mt-4 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
           >
             Checkout on WhatsApp ↗
           </button>
           <button
             disabled={!lines.length}
-            onClick={() => sendViaInstagram(orderMessage(lines))}
+            onClick={() => sendViaInstagram(orderMessage(lines, claim))}
             className="mt-3 w-full rounded-full border border-bone/35 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/95 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
           >
             Or via Instagram DM ↗

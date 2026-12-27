@@ -105,6 +105,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const shared = {
       uWood: { value: kit.wood },
       uLight: { value: kit.light },
+      uBias: { value: 0 },
       uEye: { value: new THREE.Matrix3() },
       uLens: { value: new THREE.Vector4() },
       uShift: { value: new THREE.Vector2() },
@@ -462,7 +463,8 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const sx = look[5];
     const sy = look[6];
     u.uShift.value.set(sx, sy);
-    const px = state.gl.getPixelRatio();
+    u.uBias.value = s.bias;
+    const px = s.px;
     u.uPixel.value = 1 / (ly * 0.5 * height * px);
     u.uScreen.value.set(width * px, height * px);
     u.uDark.value = smoothstep(0, 0.6, S.lit) * (1 - s.workVis * 0.35) * (s.sub ? 0.4 : 1);

@@ -77,7 +77,7 @@ export async function loadKit(small: boolean, signal: AbortSignal): Promise<Kit>
     picture(`wood-${size}`, true, signal),
     picture(`light-${size}`, false, signal),
   ]);
-  wood.anisotropy = small ? 1 : 8;
+  wood.anisotropy = small ? 4 : 8; // boards and paper walls are mostly seen at a slant
   return {
     ...shape,
     wood,

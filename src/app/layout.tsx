@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Geist, Geist_Mono, Instrument_Serif, Noto_Serif_JP } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import { web } from "@/content/prices";
 import { site } from "@/content/site";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -17,7 +18,7 @@ const notoJp = Noto_Serif_JP({
 
 const TITLE = `${site.brand}: 3D Website Design Studio & Gadget Shop, India`;
 const DESCRIPTION =
-  "One-person studio from India: cinematic websites from ₹14,999, online stores, branding and ads. Plus a shop for Flipper Zero, ESP32 and RP2040 gadgets.";
+  `One-person studio from India: cinematic websites from ${web.launch}, online stores, branding and ads. Plus a shop for Flipper Zero, ESP32 and RP2040 gadgets.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

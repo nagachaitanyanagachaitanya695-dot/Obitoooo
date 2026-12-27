@@ -1,5 +1,5 @@
-import { adServices, packages, products, type Product } from "./site";
-import { studioServices } from "./studio";
+import { deals } from "./deals";
+import { adServices, packages, products, storeFrom, type Product } from "./site";
 
 /** The four things people can buy, each with a colour of its own everywhere on the site. */
 export type Category = "websites" | "ads" | "combos" | "gadgets";
@@ -31,13 +31,14 @@ export type Offer = {
   items?: string[];
   /** Gadgets come in versions: those are picked on the product's page. */
   product?: Product;
+  /** The offers (deals.ts) count for it. */
+  deal: boolean;
 };
 
 /** What a combo saves compared to buying its parts one by one, in percent. 0 means it costs what the parts cost. */
 export const comboSaving = 0;
 
 const art = (name: string) => `/store/${name}.webp`;
-const store = studioServices.find((s) => s.id === "store")!;
 
 const websites: Offer[] = [
   ...packages.map((p) => ({
@@ -51,6 +52,7 @@ const websites: Offer[] = [
     points: p.features,
     href: p.id === "launch" ? "/services/business-websites" : "/services/3d-websites",
     image: art(`web-${p.id}`),
+    deal: true,
   })),
 ];
 websites.splice(2, 0, {
@@ -58,11 +60,12 @@ websites.splice(2, 0, {
   cat: "websites",
   name: "Online store",
   line: "Sell your own products, with orders on WhatsApp or online payment",
-  price: store.from!,
+  price: storeFrom,
   from: true,
   points: ["Product pages with options", "Cart and checkout", "WhatsApp orders or a payment gateway", "Made for phones first"],
   href: "/services/ecommerce-websites",
   image: art("web-store"),
+  deal: true,
 });
 
 const ADS: Record<string, [name: string, ...points: string[]]> = {
@@ -82,6 +85,7 @@ const ads: Offer[] = adServices.map((a) => ({
   points: ADS[a.id].slice(1),
   href: "/services/video-ads",
   image: art(`ad-${a.id}`),
+  deal: true,
 }));
 
 const gadgets: Offer[] = products.map((p) => ({
@@ -96,6 +100,7 @@ const gadgets: Offer[] = products.map((p) => ({
   image: p.image,
   badge: p.badge,
   product: p,
+  deal: deals.gadgets,
 }));
 
 const single = [...websites, ...ads, ...gadgets];
@@ -113,6 +118,7 @@ const combo = (id: string, name: string, line: string, items: string[]): Offer =
     href: "/store#combos",
     image: art(`combo-${id}`),
     items,
+    deal: parts.some((o) => o.deal),
   };
 };
 const combos: Offer[] = [
@@ -128,6 +134,8 @@ export const offer = (id: string) => offers.find((o) => o.id === id);
 export const offersIn = (cat: Category) => offers.filter((o) => o.cat === cat);
 /** What the parts of a combo cost one by one. */
 export const partsPrice = (o: Offer) => (o.items ?? []).reduce((n, i) => n + (offer(i)?.price ?? 0), 0);
+/** What something costs with every offer it can get. */
+export const bestPrice = (o: Offer) => (o.deal ? o.price - Math.round((o.price * deals.follow) / 100) - (o.price >= deals.first.from ? deals.first.off : 0) : o.price);
 /** The lowest price in a category. */
 export const startsAt = (cat: Category) => Math.min(...offersIn(cat).map((o) => o.price));
 

@@ -225,6 +225,29 @@ body {
   pointer-events: none;
 }
 
+/* Offers: paper tickets with a stub to tear off */
+.ticket {
+  --stub: 5.4rem;
+  display: grid;
+  grid-template-columns: var(--stub) 1fr;
+  min-height: 8.6rem;
+  border-radius: 1.1rem;
+  background: var(--look);
+  color: #000;
+  text-shadow: none;
+  -webkit-mask:
+    radial-gradient(circle 0.6rem at var(--stub) 0, #0000 96%, #000),
+    radial-gradient(circle 0.6rem at var(--stub) 100%, #0000 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.ticket :is(h2, h3, p) {
+  text-shadow: none;
+}
+.ticket > :first-child {
+  border-right: 2px dashed rgb(0 0 0 / 0.4);
+}
+
 /* Endless animations nobody can see are paused by <Loops />; those inside a closed sheet wait here */
 :is([role="dialog"], aside)[aria-hidden="true"] *,
 :is([role="dialog"], aside)[aria-hidden="true"] *::before,

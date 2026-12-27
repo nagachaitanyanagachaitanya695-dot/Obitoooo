@@ -1,9 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { deals } from "@/content/deals";
 import { products, site } from "@/content/site";
 import { category, offer, type Category } from "@/content/store";
 import { money } from "./cart-text";
+import type { Claim } from "./deals";
 
 /** Tiny cart store (localStorage-backed) shared by the Shop, the Nav badge and the cart drawer. */
 type Cart = Record<string, number>;
@@ -74,6 +76,8 @@ export type Line = {
   cat: Category;
   parts: string[];
   qty: number;
+  /** The offers count for it. */
+  deal: boolean;
 };
 
 /** Cart ids are "productId", "productId:variantId", or the id of a website, ad or combo from the store. */
@@ -87,11 +91,11 @@ export function cartLines(c: Cart): Line[] {
       if (p) {
         const v = vid ? p.variants?.find((x) => x.id === vid) : undefined;
         if (vid && !v) return null;
-        return { id, name: v ? `${p.name} (${v.label})` : p.name, kind: p.kind, price: v?.price ?? p.price, from: false, image: p.image, cat: "gadgets", parts: [], qty };
+        return { id, name: v ? `${p.name} (${v.label})` : p.name, kind: p.kind, price: v?.price ?? p.price, from: false, image: p.image, cat: "gadgets", parts: [], qty, deal: deals.gadgets };
       }
       const o = offer(id);
       if (!o) return null;
-      return { id, name: o.name, kind: o.items ? category(o.cat).one : `${category(o.cat).one}${o.time ? ` · ${o.time}` : ""}`, price: o.price, from: o.from, image: o.image, cat: o.cat, parts: o.items ? o.points : [], qty };
+      return { id, name: o.name, kind: o.items ? category(o.cat).one : `${category(o.cat).one}${o.time ? ` · ${o.time}` : ""}`, price: o.price, from: o.from, image: o.image, cat: o.cat, parts: o.items ? o.points : [], qty, deal: o.deal };
     })
     .filter((l) => l !== null);
 }
@@ -99,13 +103,31 @@ export function cartLines(c: Cart): Line[] {
 /** What the cart adds up to, and if that is a price or where it starts. */
 export const cartTotal = (lines: Line[]) => ({ sum: lines.reduce((n, l) => n + l.price * l.qty, 0), from: lines.some((l) => l.from) });
 
-/** The order as a message, ready to send. */
-export function orderMessage(lines: Line[]) {
+/** What a cart costs with the offers that were picked. */
+export function reckon(lines: Line[], c: Claim) {
   const { sum, from } = cartTotal(lines);
+  /** The part of the cart the offers count for. */
+  const base = lines.reduce((n, l) => n + (l.deal ? l.price * l.qty : 0), 0);
+  const big = base >= deals.first.from;
+  const follow = c.follow ? Math.round((base * deals.follow) / 100) : 0;
+  const off = c.gift === "off" && big ? deals.first.off : 0;
+  return { sum, from, base, big, follow, off, ads: c.gift === "ads" && base > 0, total: sum - follow - off };
+}
+
+/** The order as a message, ready to send. */
+export function orderMessage(lines: Line[], claim: Claim) {
+  const r = reckon(lines, claim);
+  const name = claim.name.trim().replace(/^@+/, "");
+  const picked = [
+    r.follow && `• ${deals.follow}% off, I follow @${site.handle}${name ? ` (I am @${name})` : ""}: −${money(r.follow)}`,
+    r.off && `• First order, ${money(r.off)} off`,
+    r.ads && `• First order, free ads for ${deals.first.days}`,
+  ].filter(Boolean);
   return [
     `Hi ${site.name}! I'd like to buy:`,
     ...lines.map((l) => `• ${l.name}${l.parts.length ? ` (${l.parts.join(" + ")})` : l.cat === "gadgets" ? ` (${l.kind})` : ""} × ${l.qty} — ${l.from ? "from " : ""}${money(l.price * l.qty)}`),
-    `Total: ${from ? "from " : ""}${money(sum)}`,
+    ...(picked.length ? ["Offers:", ...picked] : []),
+    `Total: ${r.from ? "from " : ""}${money(r.total)}`,
   ].join("\n");
 }
 

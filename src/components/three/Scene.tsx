@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { BloomEffect, ChromaticAberrationEffect, FXAAEffect } from "postprocessing";
 import * as THREE from "three";
 import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
@@ -12,6 +10,7 @@ import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
+import { Finish } from "./finish";
 import { Quality, sharpness } from "./quality";
 
 const damp = THREE.MathUtils.damp;
@@ -106,109 +105,74 @@ function Rig() {
   return null;
 }
 
-/** The usual bloom, computed at half resolution: the glow looks the same, at a fraction of the GPU work. */
-class HalfResBloom extends BloomEffect {
-  setSize(width: number, height: number) {
-    super.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
-  }
-}
-
-function Effects() {
-  const mobile = useThree((s) => s.size.width < 768);
-  const ca = useRef<ChromaticAberrationEffect>(null);
-  const bloom = useMemo(
-    () =>
-      new HalfResBloom({
-        mipmapBlur: true,
-        intensity: 1.15,
-        luminanceThreshold: 0.55,
-        luminanceSmoothing: 0.25,
-        radius: 0.82,
-        levels: 7,
-      }),
-    [],
-  );
-  const smooth = useMemo(() => {
-    const e = new FXAAEffect();
-    e.minEdgeThreshold = 0.003;
-    e.maxEdgeThreshold = 0.1;
-    e.samples = 6;
-    return e;
-  }, []);
-  useEffect(
-    () => () => {
-      bloom.dispose();
-      smooth.dispose();
-    },
-    [bloom, smooth],
-  );
-  const offset = useRef(new THREE.Vector2(0.0006, 0.0006));
-  useFrame(() => {
+/** Draws the scene and gives it its last coat: full sharpness, glow, a darker rim. */
+function Coat({ quality }: { quality: Quality }) {
+  const gl = useThree((s) => s.gl);
+  const coat = useMemo(() => new Finish(gl), [gl]);
+  useEffect(() => () => coat.dispose(), [coat]);
+  useFrame(({ scene, camera, size }) => {
     const s = sceneState;
-    const v = 0.0006 + Math.min(Math.abs(s.vel) / 1e6, 0.004) + s.suck * 0.004;
-    offset.current.set(v, v * 0.6);
-    if (ca.current) ca.current.offset = offset.current;
-  });
-  return (
-    <EffectComposer multisampling={mobile ? 0 : 4}>
-      {/* phones get their edges smoothed here, which costs far less than drawing them finer */}
-      {mobile ? <primitive object={smooth} /> : <></>}
-      <primitive object={bloom} />
-      {/* an extra full-screen pass, too subtle to be worth it on a phone */}
-      {mobile ? (
-        <></>
-      ) : (
-        <ChromaticAberration ref={ca} offset={offset.current} radialModulation={false} modulationOffset={0} />
-      )}
-      <Vignette darkness={0.72} offset={0.2} />
-    </EffectComposer>
-  );
-}
-
-/** Keeps an eye on the frames and draws sharper or simpler as the device allows. */
-function Governor({ quality }: { quality: Quality }) {
-  const setDpr = useThree((s) => s.setDpr);
-  useFrame((_, dt) => {
-    if (!appState.ready || !quality.frame(dt)) return;
-    setDpr(quality.sharpness);
-    sceneState.lite = quality.lite;
-  });
+    const { px, smooth } = quality;
+    coat.setSize(Math.round(size.width * px), Math.round(size.height * px), smooth);
+    // too subtle to be worth it on a phone
+    coat.render(scene, camera, quality.sharp, size.width < 768 ? 0 : Math.min(Math.abs(s.vel) / 1e6, 0.004) + s.suck * 0.004);
+  }, 1);
   return null;
 }
 
-/**
- * Draws the frames. Screens that refresh 120 times a second get 60: twice the work would only make
- * the phone hot, and a hot phone stutters. Nothing is drawn while a menu or the cart covers the page.
- */
-function Pace({ paused }: { paused: boolean }) {
+/** Draws the pictures, evenly spaced, and tells the quality keeper what each of them cost. Hardly anything is drawn while a menu or the cart covers the page. */
+function Pace({ paused, quality }: { paused: boolean; quality: Quality }) {
   const advance = useThree((s) => s.advance);
+  const gl = useThree((s) => s.gl);
   useEffect(() => {
     if (paused) return;
     let id = 0;
     let n = 0;
     let last = 0;
     let shown = 0;
-    let gap = 16.7; // between two refreshes of the screen
+    const gaps: number[] = [];
+    const tune = () => {
+      const s = sceneState;
+      s.px = quality.px;
+      s.lite = quality.lite;
+      // finer textures than the pixels ask for: they are rebuilt at the screen's own sharpness
+      s.bias = -0.55 * Math.max(0, Math.log2(gl.getPixelRatio() / quality.px));
+    };
+    tune();
     const tick = (now: number) => {
       id = requestAnimationFrame(tick);
       const d = now - last;
       last = now;
-      if (d > 3 && d < gap * 1.5) gap += (d - gap) * 0.06;
-      const every = Math.max(1, Math.floor(1000 / gap / 58));
-      if (++n % every) return;
-      if (sceneState.covered && now - shown < 400) return;
+      if (d > 3 && d < 60 && gaps.push(d) > 30) {
+        // late pictures make gaps longer, never shorter
+        gaps.sort((a, b) => a - b);
+        quality.refresh(gaps[4]);
+        gaps.length = 0;
+      }
+      if (sceneState.covered) {
+        if (now - shown < 400) return;
+        shown = now;
+        return advance(now / 1000);
+      }
+      if (++n % quality.every) return;
+      const dt = (now - shown) / 1000;
       shown = now;
+      const t = performance.now();
       advance(now / 1000);
+      if (appState.ready && quality.frame(dt, performance.now() - t)) tune();
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [advance, paused]);
+  }, [advance, gl, paused, quality]);
   return null;
 }
 
 export default function Scene() {
   const [paused, setPaused] = useState(appState.intro === "playing");
-  const [quality] = useState(() => new Quality(...sharpness()));
+  const [{ quality, screen }] = useState(() => {
+    const { start, most, screen } = sharpness();
+    return { quality: new Quality(start, most), screen };
+  });
   useEffect(() => {
     const on = () => setPaused(appState.intro === "playing");
     on();
@@ -218,7 +182,8 @@ export default function Scene() {
   return (
     <Canvas
       frameloop="never"
-      dpr={quality.sharpness}
+      flat
+      dpr={screen}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
@@ -226,15 +191,14 @@ export default function Scene() {
       onCreated={({ gl }) => gl.setClearColor("#000000")}
     >
       <ScrollSampler />
-      <Pace paused={paused} />
-      <Governor quality={quality} />
+      <Pace paused={paused} quality={quality} />
       <Rig />
       <Castle />
       <FireSlash />
       <Katana />
       <Eye />
       <WorkGallery />
-      <Effects />
+      <Coat quality={quality} />
     </Canvas>
   );
 }

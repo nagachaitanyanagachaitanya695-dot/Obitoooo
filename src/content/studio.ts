@@ -7,6 +7,9 @@
  *   that can be checked (what shipped, where it lives, what it does).
  * - Policy values (revisions, payment split, support period) are KNC's defaults. Edit them here.
  */
+import { dealText } from "./deals";
+import { ad, web } from "./prices";
+import { adServices, packages, storeFrom } from "./site";
 
 export const categories = ["Websites", "E-commerce", "AI Applications", "Branding", "Advertisements"] as const;
 export type Category = (typeof categories)[number];
@@ -41,7 +44,7 @@ export const caseStudies: CaseStudy[] = [
     category: "Websites",
     year: "2026",
     summary: "This website: a cinematic 3D studio site with a scroll story, a code-built katana and a store that checks out on WhatsApp.",
-    cover: "/work/knc404-hero-2.jpg",
+    cover: "/work/knc404-hero-3.jpg",
     tech: ["Next.js 16", "React 19", "TypeScript", "Three.js", "React Three Fiber", "GLSL shaders", "GSAP", "Lenis", "Tailwind CSS 4", "Vercel"],
     role: "Concept, design, 3D, development and deployment",
     live: { label: "knc404.com", href: "https://knc404.com" },
@@ -67,10 +70,10 @@ export const caseStudies: CaseStudy[] = [
       "Every 3D model is our own work, built with code: no paid themes, templates or downloaded 3D models",
     ],
     gallery: [
-      { src: "/work/knc404-hero-2.jpg", alt: "KNC404.com hero: 'Crafting the extraordinary' with the blue katana in a lantern-lit castle" },
+      { src: "/work/knc404-hero-3.jpg", alt: "KNC404.com hero: 'Crafting the extraordinary' with the blue katana in a lantern-lit castle" },
       { src: "/work/knc404-manifesto.jpg", alt: "Pinned manifesto line while the camera falls through the castle" },
       { src: "/work/knc404-work.jpg", alt: "3D work flythrough showing a concept storefront screen" },
-      { src: "/work/knc404-phone-2.jpg", alt: "KNC404.com hero on a phone", tall: true },
+      { src: "/work/knc404-phone-3.jpg", alt: "KNC404.com hero on a phone", tall: true },
     ],
   },
   {
@@ -79,7 +82,7 @@ export const caseStudies: CaseStudy[] = [
     category: "E-commerce",
     year: "2026",
     summary: "A store inside the studio site: websites, ads, combos and gadgets in one cart, option pickers, and an itemised WhatsApp checkout.",
-    cover: "/work/store-hero.jpg",
+    cover: "/work/store-hero-2.jpg",
     tech: ["React 19", "TypeScript", "Three.js", "GSAP", "Local storage cart", "WhatsApp / Instagram deep links"],
     role: "Store design and development",
     live: { label: "See the store", href: "/store" },
@@ -95,6 +98,7 @@ export const caseStudies: CaseStudy[] = [
       "Variant pickers that change the price badge and carry the option into the order",
       "Work that is quoted, like a website, is marked 'from' on the card, in the total and in the message",
       "The cart suggests what goes well with what is already in it",
+      "Offers are ticked in the cart: the total and the order message follow",
       "Expandable details per product: description, features, spec table and box contents",
       "Cart that survives page reloads",
     ],
@@ -103,9 +107,9 @@ export const caseStudies: CaseStudy[] = [
       "Orders arrive as a ready-to-read WhatsApp message with every line itemised",
     ],
     gallery: [
-      { src: "/work/store-hero.jpg", alt: "The store page: buy anything, one cart" },
-      { src: "/work/store-cards.jpg", alt: "Combo cards with prices and buy buttons" },
-      { src: "/work/store-phone.jpg", alt: "Store product card on a phone", tall: true },
+      { src: "/work/store-hero-2.jpg", alt: "The store page: buy anything, one cart" },
+      { src: "/work/store-cards-2.jpg", alt: "Combo cards with prices and buy buttons" },
+      { src: "/work/store-phone-2.jpg", alt: "Store product card on a phone", tall: true },
     ],
   },
   {
@@ -180,8 +184,8 @@ export const about = {
   facts: [
     { k: "Name", v: "KNC404, or just KNC" },
     { k: "Based in", v: "India, working with clients worldwide" },
-    { k: "Websites", v: "from ₹14,999, ready in 1 to 8 weeks" },
-    { k: "Video ads", v: "from ₹1,999" },
+    { k: "Websites", v: `from ${web.launch}, ready in 1 to 8 weeks` },
+    { k: "Video ads", v: `from ${ad.banner}` },
     { k: "Shop", v: "Flipper Zero, ESP32 and RP2040 tools" },
     { k: "Contact", v: "WhatsApp, Instagram or email" },
   ],
@@ -198,12 +202,12 @@ export const about = {
 
 /** What KNC offers, in plain words. `from` links each service to a price where one exists. */
 export const studioServices = [
-  { id: "web", title: "3D & cinematic websites", text: "Scroll stories, WebGL heroes, motion and micro-interactions on a fast Next.js build.", from: 14999 },
-  { id: "business", title: "Business websites", text: "Clear, fast, mobile-first sites that explain what you do and turn visitors into enquiries.", from: 14999 },
-  { id: "store", title: "E-commerce", text: "Storefronts with product pages, carts and checkout, from WhatsApp ordering to full payment gateways.", from: 22999 },
+  { id: "web", title: "3D & cinematic websites", text: "Scroll stories, WebGL heroes, motion and micro-interactions on a fast Next.js build.", from: packages[0].from },
+  { id: "business", title: "Business websites", text: "Clear, fast, mobile-first sites that explain what you do and turn visitors into enquiries.", from: packages[0].from },
+  { id: "store", title: "E-commerce", text: "Storefronts with product pages, carts and checkout, from WhatsApp ordering to full payment gateways.", from: storeFrom },
   { id: "app", title: "Web apps & AI tools", text: "Dashboards, internal tools and AI-assisted apps with auth, databases and APIs.", from: null },
   { id: "brand", title: "Branding & identity", text: "Logos, marks and motion rules that work on a favicon, a product box and a billboard.", from: null },
-  { id: "ads", title: "Cinematic ads", text: "Vertical reels, 3D product ads and launch trailers made to stop the scroll.", from: 1999 },
+  { id: "ads", title: "Cinematic ads", text: "Vertical reels, 3D product ads and launch trailers made to stop the scroll.", from: Math.min(...adServices.map((a) => a.from)) },
 ];
 
 export const processSteps = [
@@ -247,7 +251,8 @@ export const terms = {
 
 export const faq = [
   { q: "What is KNC404?", a: "KNC404 is a one-person creative technology studio from India. It designs and codes 3D websites, business sites and online stores, makes branding and video ads, and runs a shop for hacking and maker gadgets." },
-  { q: "How much does a website cost?", a: "Packages start at ₹14,999 for a one-page cinematic site, ₹22,999 for a full multi-page 3D website and ₹30,000 for a fully custom 3D experience. You get a fixed written quote before any work begins." },
+  { q: "How much does a website cost?", a: `Packages start at ${web.launch} for a one-page cinematic site, ${web.studio} for a full multi-page 3D website and ${web.legendary} for a fully custom 3D experience. You get a fixed written quote before any work begins.` },
+  { q: "Is there a discount for new customers?", a: `Yes. ${dealText.first} ${dealText.follow} ${dealText.both}` },
   { q: "How long does it take?", a: "Usually 1–2 weeks for Launch, 3–4 weeks for Studio and 5–8 weeks for Legendary, counted from the advance payment and receiving your content." },
   { q: "What do I need to provide?", a: "Your logo (if you have one), text about your business, photos or product images, and links to sites you like. If you don't have some of these, we can plan for them in the quote." },
   { q: "How does payment work?", a: "50% advance to start, 50% before launch. UPI and bank transfer are accepted. Full details are on your written quote." },
@@ -270,6 +275,6 @@ export const inquiryServices = [
   "Product order (shop)",
   "Something else",
 ];
-export const inquiryBudgets = ["Under ₹15,000", "₹15,000 – ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "Above ₹1,00,000", "Not sure yet"];
+export const inquiryBudgets = ["Under ₹10,000", "₹10,000 – ₹15,000", "₹15,000 – ₹25,000", "₹25,000 – ₹50,000", "Above ₹50,000", "Not sure yet"];
 
-export const legalUpdated = "14 December 2026";
+export const legalUpdated = "27 December 2026";

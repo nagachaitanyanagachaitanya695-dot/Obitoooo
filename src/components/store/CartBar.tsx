@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cartLines, cartStore, cartTotal, money, useCart, useCartOpen } from "@/lib/cart";
+import { cartLines, cartStore, money, reckon, useCart, useCartOpen } from "@/lib/cart";
+import { useClaim } from "@/lib/deals";
 
 /** On phones the cart stays within reach of the thumb, as soon as something is in it. */
 export default function CartBar() {
@@ -19,7 +20,7 @@ export default function CartBar() {
   }, []);
   const lines = cartLines(cart);
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  const total = cartTotal(lines);
+  const total = reckon(lines, useClaim());
   const show = count > 0 && !open && (past || !home);
   return (
     <div className={`fixed inset-x-3 bottom-3 z-[45] transition-[transform,opacity] duration-500 md:hidden ${show ? "" : "pointer-events-none translate-y-24 opacity-0"}`} inert={!show}>
@@ -32,7 +33,7 @@ export default function CartBar() {
         </span>
         <span className="font-display text-xl">
           {total.from ? "from " : ""}
-          {money(total.sum)}
+          {money(total.total)}
         </span>
       </button>
     </div>

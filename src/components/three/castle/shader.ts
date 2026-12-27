@@ -112,6 +112,7 @@ export const fragment = finish + /* glsl */ `
 uniform sampler2D uWood;
 uniform sampler2D uLight;
 uniform float uLamp;
+uniform float uBias;
 uniform float uPaper;     // how much light the paper lets through
 uniform vec3 uFire[2];
 uniform vec3 uFireTone[2];
@@ -142,7 +143,7 @@ void main() {
 #ifdef MIRROR
   if (vOver < 0.) discard;
 #endif
-  vec3 wood = texture2D(uWood, vMap.xy).rgb;
+  vec3 wood = texture2D(uWood, vMap.xy, uBias).rgb;
   vec3 c;
   if (vLife.w > 1.5) {
     c = pow(wood, vec3(1.2)) * vBright * vec3(1., .88, .74) * vLife.z * vLife.y * uLamp;
@@ -259,6 +260,7 @@ void main() {
 }`;
 export const floorFragment = finish + /* glsl */ `
 uniform sampler2D uWood;
+uniform float uBias;
 uniform sampler2D uMirror;
 uniform mat3 uEye;
 uniform vec3 uAbove;
@@ -282,7 +284,7 @@ flat varying vec3 vFace;
 flat varying float vUnder;
 
 void main() {
-  vec3 wood = texture2D(uWood, vWood).rgb;
+  vec3 wood = texture2D(uWood, vWood, uBias).rgb;
   if (vUnder > .5) {
     // red lacquer and gold waves
     vec2 g = vBoard * vec2(1.1, 2.2);

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { category, comboSaving, partsPrice, type Offer } from "@/content/store";
+import { deals } from "@/content/deals";
+import { bestPrice, category, comboSaving, partsPrice, type Offer } from "@/content/store";
 import { cartStore, money, toast, useCart } from "@/lib/cart";
 
 /** One thing to buy: picture, name, price, and two buttons. Everything on the shelf looks and works the same. */
@@ -63,6 +64,11 @@ export default function OfferCard({ o, eager = false }: { o: Offer; eager?: bool
           </span>
           {o.time && <span className="text-right font-mono text-[11px] leading-tight text-bone/85">{o.time}</span>}
         </div>
+        {o.deal && (
+          <p className="mt-2 text-[13px] font-medium leading-snug" style={{ color: c.colour }}>
+            {money(bestPrice(o))} {o.price >= deals.first.from ? "with both offers" : "for Instagram followers"}
+          </p>
+        )}
         <div className="mt-4 flex gap-2">
           {choose ? (
             <Link

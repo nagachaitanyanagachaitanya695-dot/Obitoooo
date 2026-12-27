@@ -320,10 +320,10 @@ export const products: Product[] = [
  *  ADS — cinematic ads you make for brands (prices are placeholders) *
  * ------------------------------------------------------------------ */
 export const adServices = [
-  { id: "reel", title: "Reel & Shorts ads", format: "9:16 · 6–30s", desc: "Scroll-stopping vertical ads for Instagram, TikTok and YouTube Shorts.", from: 2999 },
-  { id: "product", title: "3D product ads", format: "1:1 · 16:9", desc: "Your product rebuilt in 3D: spins, explodes, lands, with cinematic lighting.", from: 7999 },
-  { id: "launch", title: "Launch trailers", format: "16:9 · 30–60s", desc: "A movie-style trailer for your app, store or brand launch.", from: 14999 },
-  { id: "banner", title: "Motion banners", format: "Web · Social", desc: "Animated banners and hero loops that make your site and posts move.", from: 1999 },
+  { id: "reel", title: "Reel & Shorts ads", format: "9:16 · 6–30s", desc: "Scroll-stopping vertical ads for Instagram, TikTok and YouTube Shorts.", from: 1499 },
+  { id: "product", title: "3D product ads", format: "1:1 · 16:9", desc: "Your product rebuilt in 3D: spins, explodes, lands, with cinematic lighting.", from: 3999 },
+  { id: "launch", title: "Launch trailers", format: "16:9 · 30–60s", desc: "A movie-style trailer for your app, store or brand launch.", from: 6999 },
+  { id: "banner", title: "Motion banners", format: "Web · Social", desc: "Animated banners and hero loops that make your site and posts move.", from: 999 },
 ];
 
 /* ------------------------------------------------------------------ *
@@ -334,7 +334,7 @@ export const packages = [
     id: "launch",
     name: "Launch",
     tagline: "One cinematic page",
-    from: 14999,
+    from: 7999,
     time: "1–2 weeks",
     features: ["1-page scroll story", "Motion & micro-interactions", "Mobile-first, SEO-ready", "Contact / DM integration"],
   },
@@ -342,7 +342,7 @@ export const packages = [
     id: "studio",
     name: "Studio",
     tagline: "A full 3D website",
-    from: 22999,
+    from: 13999,
     time: "3–4 weeks",
     features: ["Up to 6 pages", "Custom 3D hero (WebGL)", "CMS so you can edit content", "Analytics & speed tuning"],
     featured: true,
@@ -351,11 +351,14 @@ export const packages = [
     id: "legendary",
     name: "Legendary",
     tagline: "An experience like this one",
-    from: 30000,
+    from: 19999,
     time: "5–8 weeks",
     features: ["Fully custom 3D world", "Shaders, particles, scroll-driven camera", "Shop, booking or app features", "Priority support after launch"],
   },
 ];
+
+/** Where an online store starts: it has no package of its own. */
+export const storeFrom = 14999;
 
 export const projectTypes = ["Portfolio", "Business site", "Online store", "Landing page", "Web app", "Ad / video"];
 export const timelines = ["ASAP", "Within a month", "1–3 months", "Just exploring"];

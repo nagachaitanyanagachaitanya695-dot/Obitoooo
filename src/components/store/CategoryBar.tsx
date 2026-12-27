@@ -5,6 +5,7 @@ import { categories, startsAt, type Category } from "@/content/store";
 import { money } from "@/lib/cart-text";
 import { linkHandler, useGo } from "@/lib/nav";
 import { pickTab } from "@/lib/store-tab";
+import { DealLink } from "./Deals";
 
 /** What can be bought here, at the top of every page: four buttons, each in its own colour, with the price it starts at. */
 export default function CategoryBar() {
@@ -28,6 +29,7 @@ export default function CategoryBar() {
           <span className="mt-1 whitespace-nowrap text-[10px] font-medium leading-none sm:mt-0 sm:text-[11px]">from {money(startsAt(c.id))}</span>
         </a>
       ))}
+      <DealLink className="ml-auto hidden min-h-11 lg:flex" />
     </nav>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Block, { Answers } from "@/components/Block";
 import Crumbs from "@/components/Crumbs";
 import JsonLd from "@/components/JsonLd";
+import Deals from "@/components/store/Deals";
 import OfferCard from "@/components/store/OfferCard";
 import { buySteps, categories, offersIn, startsAt } from "@/content/store";
 import { site } from "@/content/site";
@@ -41,10 +42,11 @@ export default function StorePage() {
           <span className="block font-display text-[clamp(3.3rem,9vw,8rem)] uppercase">Buy anything,</span>
           <span className="block pb-[0.12em] font-serif text-[clamp(3.3rem,9vw,8rem)] italic text-gradient">one cart.</span>
         </h1>
-        <ol className="reveal glass mt-6 grid max-w-4xl gap-x-8 gap-y-3 rounded-3xl p-5 text-sm sm:grid-cols-3" style={{ animationDelay: "120ms" }}>
+        <Deals as="h2" className="reveal -mx-5 mt-7 sm:-mx-10" />
+        <ol className="reveal glass mt-5 grid max-w-4xl gap-x-8 gap-y-3 rounded-3xl p-5 text-sm sm:grid-cols-3" style={{ animationDelay: "120ms" }}>
           {buySteps.map((s, i) => (
             <li key={s.title} className="flex gap-3">
-              <span className="font-display text-2xl leading-none text-ember">{i + 1}</span>
+              <span className="w-3.5 shrink-0 font-display text-2xl leading-none text-ember">{i + 1}</span>
               <span className="leading-snug text-bone/95">
                 <b className="font-medium text-bone">{s.title}.</b> {s.text}
               </span>

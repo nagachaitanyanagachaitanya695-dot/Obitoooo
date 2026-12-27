@@ -38,12 +38,14 @@ Checkout builds a message and **opens WhatsApp with it already written**; an "Or
 ## The store
 
 - `src/content/store.ts` puts websites (`packages`), ads (`adServices`), gadgets (`products`) and combos on one shelf. Prices come from `site.ts`, so change them there.
+- **Prices of websites and ads** stand in `packages`, `storeFrom` and `adServices` in `src/content/site.ts`. Every sentence that names one takes it from there (`src/content/prices.ts`).
+- **The offers** (10% for Instagram followers; free ads or money off on the first order) stand in `src/content/deals.ts`. Cart, order message, questions, terms and search texts follow. Offers count for websites, ads and their combos; `gadgets: true` adds the gadgets.
 - **A combo** costs what its parts cost. To give a discount, set `comboSaving` to a percentage: the old price then shows crossed out.
 - A new combo is one line in `combos`, plus a picture in `public/store/`.
 
 ## Fast on every phone
 
-- **The 3D scene looks after itself** (`src/components/three/quality.ts`): it watches how long frames take, draws fewer pixels as soon as a phone falls behind or gets hot, and more when there is power to spare. Screens with 120 Hz get 60 frames. Behind the open menu or cart nothing is drawn.
+- **The 3D scene looks after itself** (`src/components/three/quality.ts`): it watches how long pictures take and why. Too many pixels: it draws fewer, and `finish.ts` rebuilds the full sharpness of the screen from them. A slow processor: it draws fewer pictures a second, evenly, and stays sharp. Behind the open menu or cart hardly anything is drawn.
 - **Small animations stay cheap**: endless ones move only `transform` and `opacity`, which the graphics chip does alone, and `src/components/Loops.tsx` pauses every one that nobody can see. Changing colours, shadows or backgrounds all the time makes phones repaint the page for every frame.
 - **Server cache** (`src/lib/server/cache.ts`): Redis when it is connected, Vercel's cache otherwise. To connect Redis: Vercel → project → Storage → Upstash for Redis → Create → Connect, then redeploy. `/api/health` and the console show which one is in use.
 
@@ -53,7 +55,7 @@ Checkout builds a message and **opens WhatsApp with it already written**; an "Or
 |---|---|
 | Framework | Next.js 16 (App Router, TypeScript), static pages and a few API routes |
 | Styling | Tailwind CSS v4 |
-| 3D | three.js · @react-three/fiber · @react-three/postprocessing · custom GLSL |
+| 3D | three.js · @react-three/fiber · custom GLSL |
 | Motion | GSAP + ScrollTrigger · Lenis |
 
 ## Run it

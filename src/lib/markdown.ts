@@ -1,3 +1,4 @@
+import { dealText } from "@/content/deals";
 import { servicePages } from "@/content/services";
 import { adServices, packages, site } from "@/content/site";
 import { about, caseStudies, comparison, faq, processSteps, studioServices, terms } from "@/content/studio";
@@ -35,6 +36,7 @@ const docs: Record<string, Doc> = {
     ["Services", studioServices.map((s) => `- ${s.title}: ${s.text} ${s.from ? `From ${money(s.from)}.` : "Quoted per project."}`).join("\n")],
     ["Website packages", prices()],
     ["Video ads", adPrices()],
+    ["Offers", list([dealText.follow, dealText.first, dealText.both])],
     ["How a project goes", processSteps.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join("\n")],
     ["Payment, revisions and timelines", list([...terms.payment, ...terms.revisions, ...terms.timelines])],
     ["Questions", qa(faq)],
@@ -44,6 +46,7 @@ const docs: Record<string, Doc> = {
       .filter((c) => c.id !== "gadgets")
       .map((c) => [c.label, table(["Name", "What it is", "Price"], offersIn(c.id).map((o) => [o.name, o.items ? `${o.line}: ${o.points.join(" + ")}` : o.line, `${o.from ? "from " : ""}${money(o.price)}`]))] as [string, string]),
     ["Gadgets", `From ${money(startsAt("gadgets"))}. All of them: ${md("shop")}`],
+    ["Offers", list([dealText.follow, dealText.first, dealText.ads, `${dealText.both} ${dealText.check}`])],
     ["How buying works", buySteps.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join("\n")],
     ["Questions", qa(storeFaq)],
   ]),

@@ -386,7 +386,7 @@ export default function FireSlash() {
     flame.power = u.uLevel.value * (0.55 + 0.08 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23) + S.burst * 1.6);
     u.uScroll.value = damp(u.uScroll.value, s.h * 0.12, 5, dt);
     (gl.ember.uniforms.uHalf.value as THREE.Vector2).set(halfW * 1.5, halfH * 1.4);
-    gl.ember.uniforms.uPx.value = state.size.height * state.gl.getPixelRatio() * 2.7;
+    gl.ember.uniforms.uPx.value = state.size.height * s.px * 2.7;
     const bright = level * (1 - s.workVis * 0.35) * (s.sub ? 0.7 : 1);
     u.uLevel.value = damp(u.uLevel.value, appState.ready ? bright : 0, 3, dt);
   });
