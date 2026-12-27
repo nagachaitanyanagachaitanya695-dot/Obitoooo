@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   keywords: ["creative developer", "3D website", "WebGL", "Three.js", "Next.js", "web design India", "e-commerce website", "branding", "video ads", "knc404"],
   authors: [{ name: site.brand, url: site.url }],
   creator: site.brand,
-  // Codes that prove to Google and Bing who owns the site. Set them in Vercel, no code change needed
+  // Codes that prove to Google and Bing who owns the site. They are public. A value set in Vercel wins
   verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    google: process.env.GOOGLE_SITE_VERIFICATION || "1oTUYY-uIi6X7PU9vJb92Ka0LtMpEyTuxthMt5GHPbQ",
     ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
   },
   // Shared links show each page's own title and description
