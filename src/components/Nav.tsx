@@ -32,12 +32,15 @@ export default function Nav() {
     if (appState.ready) show();
     else window.addEventListener(READY_EVENT, show, { once: true });
 
-    // Hide on scroll down, show on scroll up
+    // Hide on scroll down, show on scroll up. Away from the top it needs a dark base to stay readable
     let hidden = false;
+    const base = (self: ScrollTrigger) => h.toggleAttribute("data-base", self.scroll() > 60);
     const st = ScrollTrigger.create({
       start: 0,
       end: "max",
+      onRefresh: base,
       onUpdate: (self) => {
+        base(self);
         if (!appState.ready) return;
         const down = self.direction === 1 && self.scroll() > 200;
         if (down !== hidden) {
@@ -65,11 +68,11 @@ export default function Nav() {
         className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-blood shadow-[0_0_12px_rgba(255,43,63,0.9)]"
       />
 
-      <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 sm:px-10">
+      <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[135%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
         <nav className="flex items-center justify-between">
           <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label="KNC home">
             <Logo size={34} />
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-bone">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-bone max-[359px]:tracking-[0.04em]">
               <RollText>{site.domain}</RollText>
             </span>
           </a>

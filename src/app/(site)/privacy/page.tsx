@@ -12,7 +12,7 @@ export default function Privacy() {
     <LegalPage
       kicker="Legal"
       title="Privacy Policy"
-      intro="This page explains what information KNC (“we”, “I”) collects when you use obito-dev.vercel.app, why, and what control you have over it. The short version: only what you choose to send, used only to reply to you."
+      intro="This page explains what information KNC (“we”, “I”) collects when you use knc404.com, why, and what control you have over it. The short version: only what you choose to send, used only to reply to you."
       sections={[
         {
           h: "What we collect",

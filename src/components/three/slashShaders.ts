@@ -111,6 +111,14 @@ export const emberFragment = /* glsl */ `
   }
 `;
 
+export const cutVertex = /* glsl */ `
+  varying vec2 vPos;
+  void main() {
+    vPos = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
 /** The sword's own cut: a crescent of light that hangs behind the point while the blade swings. */
 export const cutFragment = /* glsl */ `
   uniform float uSpread; // how far it reaches back, in radians

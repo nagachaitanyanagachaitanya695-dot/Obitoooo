@@ -2,8 +2,8 @@ import * as THREE from "three";
 
 /** The castle repeats every PZ metres in depth and PY in height. */
 export const CELL = 7.2;
-const NZ = 12;
-const NY = 8;
+export const NZ = 12;
+export const NY = 8;
 export const PZ = NZ * CELL;
 export const PY = NY * CELL;
 
@@ -20,6 +20,16 @@ export type Unit = {
   quarters: number;
   hue: number;
   dark: number;
+  /** Its place in a wall: column, storey, how many columns wide, how far it stands out, where its roof reaches. */
+  cell?: { side: number; i: number; j: number; w: number; d: number; roof: number };
+  /** The places a hanging piece travels to by itself, one after another, the seconds between them, and if it never turns. */
+  ride?: { stops: THREE.Vector3[]; every: number; age: number; level?: boolean };
+  /** How far it is from its place right now, its own turning, and an extra glow. */
+  off: THREE.Vector3;
+  spin: number;
+  flare: number;
+  /** Placed by hand, on a route worked out so that it meets nothing: blows don't turn it. */
+  own?: boolean;
 };
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -75,10 +85,52 @@ const RIGHT: District[] = [
 ];
 
 /**
+ * Lets every hanging piece travel by itself: the longest way up, down, along or across on which it
+ * never comes closer to another one than the two of them need. `hall` is the space kept for the floor.
+ */
+function travels(list: Unit[], R: number, rnd: () => number, hall: (y: number, z: number) => boolean) {
+  const long = (u: Unit) => u.r > 11; // from wall to wall
+  const gap = (u: Unit, a: THREE.Vector3, v: Unit, b: THREE.Vector3) => {
+    const y = Math.abs(a.y - b.y) % PY;
+    const z = Math.abs(a.z - b.z) % PZ;
+    return Math.hypot(long(u) || long(v) ? 0 : a.x - b.x, Math.min(y, PY - y), Math.min(z, PZ - z));
+  };
+  const size = (u: Unit) => (long(u) ? 3.2 : u.r * 0.6);
+  const p = V(0, 0, 0);
+  const o = V(0, 0, 0);
+  for (const u of list) {
+    const ways = long(u) ? [V(0, 1, 0), V(0, -1, 0)] : [V(0, 1, 0), V(0, -1, 0), V(1, 0, 0), V(-1, 0, 0), V(0, 0, 1), V(0, 0, -1)].sort(() => rnd() - 0.5);
+    let far = 0;
+    let to = ways[0];
+    for (const way of ways)
+      for (const f of long(u) ? [7.2, 5, 3.6] : [11, 8.5, 6.5, 5, 3.6]) {
+        if (f <= far) break;
+        let free = true;
+        for (let s = 1; s <= 5 && free; s++) {
+          p.copy(u.at).addScaledVector(way, (f * s) / 5);
+          if (hall(p.y, p.z) !== hall(u.at.y, u.at.z) || (way.x && Math.abs(p.x) + u.r * 0.6 > R - 2)) free = false;
+          for (const v of list)
+            for (let w = 0; w <= (v.ride ? 1 : 0) && free && v !== u; w += 0.5) {
+              o.copy(v.at);
+              if (v.ride) o.addScaledVector(v.ride.stops[1], w);
+              if (gap(u, p, v, o) < Math.min(size(u) + size(v), gap(u, u.at, v, o)) - 0.01) free = false;
+            }
+        }
+        if (!free) continue;
+        far = f;
+        to = way;
+        break;
+      }
+    const every = 3.2 + far * 0.2 + rnd() * 1.6;
+    u.ride = { stops: [V(0, 0, 0), to.clone().multiplyScalar(far)], every, age: rnd() * every * 2 };
+  }
+}
+
+/**
  * Two endless walls of rooms with a bottomless drop between them. Rooms come in districts, and
  * every district has its own idea of which way is down.
  */
-export function plan(kinds: { name: string; r: number; mid: [number, number, number] }[], R: number, seed = 6) {
+export function plan(kinds: { name: string; r: number; mid: [number, number, number] }[], R: number, hall: (y: number, z: number) => boolean, seed = 6) {
   const rnd = random(seed);
   const pick = <T>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
   const id = (name: string) => kinds.findIndex((k) => k.name === name);
@@ -109,12 +161,16 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
       quarters: 0,
       hue: colour,
       dark: rnd() < 0.13 ? 1 : 0,
+      off: V(0, 0, 0),
+      spin: 0,
+      flare: 0,
     });
     return units[units.length - 1];
   };
 
   for (const side of [-1, 1]) {
     const inn = V(-side, 0, 0);
+    const place = (i: number, j: number, w: number, d: number, roof = 0) => ({ side, i: i % NZ, j: j % NY, w, d, roof });
     const own: number[][] = Array.from({ length: NY }, () => Array(NZ).fill(-1));
     const parts: { g: string; d: number; i: number; j: number; w: number; h: number; hue: number; big: boolean }[] = [];
     let bag: string[] = [];
@@ -148,7 +204,7 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
           const x = side * (R - q.d);
           if (q.g === "court") {
             const f = pick([V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)]);
-            add("turn", V(x + side * 2.2, y, z), inn, [["court", V(0, 0, 0), facing(inn, f)]], 0);
+            add("turn", V(x + side * 2.2, y, z), inn, [["court", V(0, 0, 0), facing(inn, f)]], 0).cell = place(q.i + b, q.j + a, 1, q.d);
             continue;
           }
           const up = { up: V(0, 1, 0), down: V(0, -1, 0), left: V(0, 0, 1), right: V(0, 0, -1) }[q.g]!;
@@ -158,7 +214,9 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
             if (b % 2) continue;
             const k = rnd();
             const name = k < 0.5 ? "room" : k < 0.8 ? "hall" : "steps";
-            add("slide", V(x + side * 5.4, y, z - CELL / 2), inn, [[name, up.clone().multiplyScalar(-3.6), turn]], q.hue === 2 ? 0 : q.hue, 2).dark = 0;
+            const great = add("slide", V(x + side * 5.4, y, z - CELL / 2), inn, [[name, up.clone().multiplyScalar(-3.6), turn]], q.hue === 2 ? 0 : q.hue, 2);
+            great.dark = 0;
+            great.cell = place(q.i + b, q.j + a, 2, q.d);
             continue;
           }
           const stack: [string, THREE.Vector3, THREE.Quaternion][] = [];
@@ -171,6 +229,7 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
             stack.push([rows.get(key)!, up.clone().multiplyScalar(-3.6 + 3.6 * t), turn]);
           }
           let role: Unit["role"] = "turn";
+          let roof = 0;
           // a roof where the storey above stands far enough back
           const s = q.g === "up" ? 1 : -1;
           const top = s > 0 ? a === q.h - 1 : a === 0;
@@ -179,9 +238,11 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
             if (above.d <= q.d - 5.3) {
               stack.push(["eaves", V(0, s * 3.6, 0), turn]);
               role = "slide";
+              roof = s;
             }
           }
           const u = add(role, V(x + side * 2.7, y, z), inn, stack, rnd() < 0.75 ? q.hue : hue());
+          u.cell = place(q.i + b, q.j + a, 1, q.d, roof);
           if (q.h * q.w > 4) u.dark *= 0.5;
         }
     }
@@ -220,6 +281,7 @@ export function plan(kinds: { name: string; r: number; mid: [number, number, num
       const turn = facing(up, front).premultiply(new THREE.Quaternion().setFromAxisAngle(Z, (rnd() - 0.5) * 0.5));
       add("float", at, axis(kind, up, front), [[kind, V(0, 0, 0), turn]], hue(), size);
     }
+  travels(units.filter((u) => u.role === "float"), R, random(3), hall);
   const still = new THREE.Quaternion();
   for (const [x, z] of [[-9.3, 0.05], [8.9, 0.4], [-8.6, 0.77]])
     for (let a = 0; a < PY / 14.4; a++) add("fixed", V((x * R) / 14.4, (a + 0.5) * 14.4, -z * PZ), Y, [["pillar", V(0, 0, 0), still]], 0);
@@ -235,11 +297,12 @@ export function overture(kinds: { name: string; r: number; mid: [number, number,
   const rnd = random(21);
   const Y = V(0, 1, 0);
   const Z = V(0, 0, 1);
-  const make = (kind: string, at: number[], up: THREE.Vector3, front: THREE.Vector3, size = 1, tilt = 0, hue = 0): Unit => {
+  const make = (kind: string, at: number[], up: THREE.Vector3, front: THREE.Vector3, size = 1, tilt = 0, hue = 0, route: number[][] = [], wait = 0, level = false): Unit => {
     const k = id(kind);
     const r = (kinds[k].r + V(...kinds[k].mid).length()) * size;
     const turn = facing(up, front).premultiply(new THREE.Quaternion().setFromAxisAngle(Z, tilt));
-    return { at: V(at[0], at[1], at[2]), out: axis(kind, up, front), parts: [{ kind: k, at: V(0, 0, 0), turn, r, size }], r, seed: rnd(), role: "float", quarters: 0, hue, dark: 0 };
+    return { at: V(at[0], at[1], at[2]), out: axis(kind, up, front), parts: [{ kind: k, at: V(0, 0, 0), turn, r, size }], r, seed: rnd(), role: "float", quarters: 0, hue, dark: 0, off: V(0, 0, 0), spin: 0, flare: 0, own: true,
+      ride: route.length ? { stops: [V(0, 0, 0), ...route.map(([x, y, z]) => V(x, y, z))], every: 4.6, age: 4.6 * (route.length + 1) - wait, level } : undefined };
   };
   const D = V(0, -1, 0);
   const L = V(-1, 0, 0);
@@ -248,20 +311,20 @@ export function overture(kinds: { name: string; r: number; mid: [number, number,
   for (const u of stair) u.role = "fixed";
   const list = wide
     ? [
-        make("pavilion", [5.5, 19.5, -39.5], D, V(-0.35, 0, 0.94), 1.2, 0.1),
-        make("court", [8.2, 10.6, -29.8], V(-0.4, -0.08, 0.91), Y, 1.35, 0.24),
-        make("flight", [2.5, 4, -27], Y, L, 1.7, 0),
-        make("flight", [-9.4, 15.4, -44.7], D, X, 1.8, 0.1),
-        make("bridge", [4, 21, -27], V(0.35, 1, 0), Z, 1.2, 0, 0),
-        make("room", [-0.5, 19, -57], X, Z, 1.5, 0.15, 1),
-        make("corridor", [-6, 25, -50], X, Z, 1.2, 0.2),
+        make("pavilion", [6.6, 17.8, -40.5], D, V(-0.35, 0, 0.94), 1.2, 0.1, 0, [[-0.1, 8.8, -6.3], [-5.1, 8.8, 3.5]], 1.4, true),
+        make("court", [8.2, 10.6, -29.8], V(-0.4, -0.08, 0.91), Y, 1.35, 0.24, 0, [[-4.1, 1.6, 7.6], [-6.5, 4.4, -0.5]], 0.3),
+        make("flight", [4.7, 2.1, -25.3], Y, L, 1.7, 0, 0, [[-6.3, 1.4, -1.5], [-8.7, 2.5, -11.4]], 2.6),
+        make("flight", [-10.1, 16, -42.3], D, X, 1.8, 0.1, 0, [[5.4, -9.4, 3.6], [8.5, -9.4, -4.2]], 0.9),
+        make("bridge", [2.4, 21.9, -25.5], V(0.35, 1, 0), Z, 1.2, 0, 0, [[0.9, -2, 8.4], [-6.2, -5.1, 6]], 3.4),
+        make("room", [0.2, 19.2, -59], X, Z, 1.5, 0.15, 1, [[-3.9, -18.1, 6.4], [0.5, -17.5, -0.9]], 2),
+        make("corridor", [-5, 26.9, -50.9], X, Z, 1.2, 0.2, 0, [[-1.1, -8, 4.8], [5.5, -3.3, -14.5]], 0.5, true),
       ]
     : [
-        make("pavilion", [3, 20.5, -34], D, V(-0.35, 0, 0.94), 1, 0.12),
-        make("court", [-1.4, 1.5, -35], V(-0.12, 0.05, 1), Y, 1.3, -0.26),
-        make("court", [6.5, 19.5, -50], V(-0.3, -0.35, 0.88), Y, 1.3, 0.3),
-        make("flight", [4, 9, -25], D, L, 1.4, 0.1),
-        make("bridge", [0, 20, -22], V(0.4, 1, 0), Z, 0.9, 0),
+        make("pavilion", [3, 20.5, -34], D, V(-0.35, 0, 0.94), 1, 0.12, 0, [[-3.5, 1.7, -7.8], [-4.1, 3.9, 7.1]], 1.6),
+        make("court", [-1.4, 1.5, -35], V(-0.12, 0.05, 1), Y, 1.3, -0.26, 0, [[1, -7.6, -3], [0, -8.1, 5.4]], 0.3),
+        make("court", [6.5, 19.5, -50], V(-0.3, -0.35, 0.88), Y, 1.3, 0.3, 0, [[-2.3, -12.9, -2], [-7.7, -2.1, -2.4]], 0.9),
+        make("flight", [4, 9, -25], D, L, 1.4, 0.1, 0, [[-4.6, -1.5, 3.6], [-4, 0.2, -7]], 2.4),
+        make("bridge", [0, 20, -22], V(0.4, 1, 0), Z, 0.9, 0, 0, [[1.4, -6.7, -2.1], [0.4, -6.2, 6.7]], 3.2),
       ];
   return [...stair, ...list];
 }

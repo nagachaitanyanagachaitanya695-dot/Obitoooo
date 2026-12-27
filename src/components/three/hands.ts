@@ -11,6 +11,8 @@ export type Hands = {
   down: boolean;
   /** Seconds the pointer still counts as active after its last move. */
   active: number;
+  /** True while the pointer rests on words or a button: things should keep clear of it then. */
+  words: boolean;
   tap: { x: number; y: number } | null;
 };
 
@@ -19,7 +21,7 @@ const hasText = (el: Element | null) =>
 
 /** Drags and taps on the empty parts of the page. Up and down still scrolls on touch screens. */
 export function useHands() {
-  const ref = useRef<Hands>({ dx: 0, dy: 0, down: false, active: 0, tap: null });
+  const ref = useRef<Hands>({ dx: 0, dy: 0, down: false, active: 0, words: false, tap: null });
   useEffect(() => {
     const h = ref.current;
     let x = 0;
@@ -28,6 +30,7 @@ export function useHands() {
     let moved = false;
     let grab = false;
     let mouse = false;
+    let under: EventTarget | null = null;
     const down = (e: PointerEvent) => {
       const el = e.target instanceof Element ? e.target : null;
       if (e.button !== 0 || !e.isPrimary || el?.closest(CONTROLS)) return;
@@ -39,6 +42,10 @@ export function useHands() {
     };
     const move = (e: PointerEvent) => {
       h.active = 1.2;
+      if (e.target !== under) {
+        under = e.target;
+        h.words = under instanceof Element && (!!under.closest(CONTROLS) || hasText(under));
+      }
       if (!h.down) return;
       if (!moved && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 7) return;
       moved = true;

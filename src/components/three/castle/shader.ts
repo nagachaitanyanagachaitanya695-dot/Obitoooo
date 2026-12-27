@@ -232,8 +232,10 @@ varying vec3 vView;
 varying vec2 vWood;
 varying vec2 vBoard;
 flat varying vec3 vFace;
+flat varying float vUnder;
 vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void main() {
+  vUnder = step(normal.y, -.5);
   vec3 world = turn(iTurn, position) + iAt.xyz;
   vec3 at = uEye * world;
   gl_Position = vec4(at.x * uLens.x - uShift.x * at.z, at.y * uLens.y - uShift.y * at.z, at.z * uLens.z + uLens.w, -at.z);
@@ -266,9 +268,20 @@ varying vec3 vView;
 varying vec2 vWood;
 varying vec2 vBoard;
 flat varying vec3 vFace;
+flat varying float vUnder;
 
 void main() {
   vec3 wood = texture2D(uWood, vWood).rgb;
+  if (vUnder > .5) {
+    // red lacquer and gold waves
+    vec2 g = vBoard * vec2(1.1, 2.2);
+    g.x += step(.5, fract(g.y * .5)) * .5;
+    float w = length(vec2(fract(g.x) - .5, fract(g.y) * .8));
+    float line = smoothstep(.05, .02, abs(fract(w * 3.2) - .5) * .3);
+    vec2 e = abs(vBoard) / 1.8;
+    line = max(line * step(max(e.x, e.y), .9), smoothstep(.95, .965, max(e.x, e.y)));
+    wood = mix(vec3(.16, .004, .008), vec3(.5, .22, .04), line);
+  }
   vec3 n = normalize(vFace);
   vec3 light = uAbove * (.06 + .1 * n.y);
   for (int i = 0; i < 8; i++) {
@@ -289,7 +302,7 @@ void main() {
   float ee = dot(e, e), ew = dot(e, w);
   vec3 near = uBlade[0] + e * clamp(ew / ee, 0., 1.) - vView;
   float nn = dot(near, near);
-  light += uBladeTone * (max(dot(nv, near), 0.) / sqrt(nn) * .8 + .2) * 7. / (1.5 + nn);
+  light += uBladeTone * (max(dot(nv, near), 0.) / sqrt(nn) * .8 + .2) * (7. - 6. * vUnder) / (1.5 + nn);
   vec3 c = wood * light * .7;
   vec2 s = gl_FragCoord.xy / uScreen;
   float far = length(vWorld);
@@ -331,3 +344,86 @@ void main() {
   gl_FragColor = finish(c, s, uDark);
 }`;
 
+/** Folded paper: cranes and parasols. The shape's own code folds it (`p`) and paints it. */
+export const paperVertex = (fold: string) => /* glsl */ `
+attribute vec3 aFold;
+attribute vec4 iAt;    // from the eye; size
+attribute vec4 iTurn;
+attribute vec4 iLife;
+uniform mat3 uEye;
+uniform vec4 uLens;
+uniform vec2 uShift;
+varying vec3 vWorld;
+varying vec3 vView;
+varying vec3 vFold;
+flat varying vec4 vLife;
+#ifdef MIRROR
+uniform float uFloor;
+varying float vOver;
+#endif
+vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 folded(vec3 p, vec3 f, vec4 life) {${fold}
+  return p;
+}
+void main() {
+  vec3 world = turn(iTurn, folded(position, aFold, iLife) * iAt.w) + iAt.xyz;
+#ifdef MIRROR
+  vOver = world.y - uFloor;
+  world.y = 2. * uFloor - world.y;
+#endif
+  vec3 at = uEye * world;
+  gl_Position = vec4(at.x * uLens.x - uShift.x * at.z, at.y * uLens.y - uShift.y * at.z, at.z * uLens.z + uLens.w, -at.z);
+  vWorld = world;
+  vView = at;
+  vFold = aFold;
+  vLife = iLife;
+}`;
+export const paperFragment = (paint: string) => finish + /* glsl */ `
+uniform mat3 uEye;
+uniform vec3 uFire[2];
+uniform vec3 uFireTone[2];
+uniform vec3 uMistUp;
+uniform vec3 uMistDown;
+uniform vec3 uMistFar;
+uniform float uThick;
+uniform vec2 uScreen;
+uniform float uDark;
+varying vec3 vWorld;
+varying vec3 vView;
+varying vec3 vFold;
+flat varying vec4 vLife;
+#ifdef MIRROR
+varying float vOver;
+#endif
+vec3 painted(vec3 f, vec4 life, out float glow) {${paint}
+}
+void main() {
+#ifdef MIRROR
+  if (vOver < 0.) discard;
+#endif
+  float glow;
+  vec3 dye = painted(vFold, vLife, glow);
+  float far = length(vWorld);
+  vec3 dir = vWorld / far;
+  // every fold catches the light on its own
+  vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (dot(n, dir) > 0.) n = -n;
+  vec3 light = mix(vec3(.42, .11, .03), vec3(.05, .17, .6), n.y * .5 + .5) + vec3(.07, .05, .045);
+  light += vec3(1.05, .72, .4) * pow(max(dot(n, vec3(.55, .25, .8)), 0.), 3.);
+  vec3 nv = uEye * n;
+  for (int i = 0; i < 2; i++) {
+    vec3 d = uFire[i] - vView;
+    float a = dot(d, d);
+    light += uFireTone[i] * (max(dot(nv, d), 0.) / sqrt(a) * .7 + .3) / (1. + a * .05);
+  }
+  light += glow * vec3(1.25, 1.02, .8);
+  vec3 c = dye * light / (1. + .32 * light); // bright, but the folds stay visible
+  float thick = far * uThick;
+  float fog = 1. - exp(-thick * thick);
+  c = mix(c, mix(uMistDown, uMistUp, smoothstep(-.55, .55, dir.y)) + uMistFar * exp(-dot(dir.xy, dir.xy) * 5.), fog);
+#ifdef MIRROR
+  gl_FragColor = vec4(c, 1.);
+#else
+  gl_FragColor = finish(c, gl_FragCoord.xy / uScreen, uDark);
+#endif
+}`;

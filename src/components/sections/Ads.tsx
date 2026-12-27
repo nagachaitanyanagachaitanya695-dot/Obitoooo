@@ -44,7 +44,7 @@ function AdVideo() {
     <>
       <video
         ref={ref}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full rounded-2xl object-cover"
         src="/ads/obito_ad_web.mp4"
         poster="/ads/obito_ad_poster.jpg"
         muted={muted}

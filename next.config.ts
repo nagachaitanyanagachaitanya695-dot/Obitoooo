@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 * 31 },
+  async redirects() {
+    return [{ source: "/work/knc-dev", destination: "/work/knc404", permanent: true }];
+  },
   async headers() {
     // Kept for a day, then refreshed in the background while the old copy shows instantly
     const media = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }];

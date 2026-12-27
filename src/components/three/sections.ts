@@ -24,14 +24,17 @@ export class SectionTracker {
   at = 0;
   private tops: number[] = [];
   private age = Infinity;
+  private vh = 0;
 
   update(delta: number) {
     const s = sceneState;
     const vh = window.innerHeight;
     let target = 7; // inner pages: the calm "about" look
     if (!s.sub) {
-      if (++this.age > 40) {
+      // measured now and then, and at once when the window takes another shape
+      if (++this.age > 40 || Math.abs(vh - this.vh) > vh * 0.15) {
         this.age = 0;
+        this.vh = vh;
         this.tops = SECTIONS.map((id) => {
           const el = document.querySelector(id);
           return el ? el.getBoundingClientRect().top + window.scrollY : NaN;

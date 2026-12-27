@@ -4,7 +4,9 @@
 
 export const site = {
   name: "KNC",
-  domain: "knc.dev",
+  domain: "knc404.com",
+  /** Where the site lives. Links, previews and search engines all use this address. */
+  url: "https://knc404.com",
   handle: "obito.dev_404",
   role: "Freelance Developer",
   tagline: "Cinematic 3D websites, cinematic ads and a store full of drops.",

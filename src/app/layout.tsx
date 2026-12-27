@@ -15,17 +15,16 @@ const notoJp = Noto_Serif_JP({
   preload: false,
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://obito-dev.vercel.app";
 const DESCRIPTION =
   "KNC is an independent creative technology studio: cinematic 3D websites, e-commerce, branding and scroll-stopping ads, designed and built by hand. Clear prices and fixed quotes.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(site.url),
   title: { default: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`, template: `%s · ${site.name}` },
   description: DESCRIPTION,
   applicationName: site.name,
-  keywords: ["creative developer", "3D website", "WebGL", "Three.js", "Next.js", "web design India", "e-commerce website", "branding", "video ads", "knc.dev"],
-  authors: [{ name: site.name, url: SITE_URL }],
+  keywords: ["creative developer", "3D website", "WebGL", "Three.js", "Next.js", "web design India", "e-commerce website", "branding", "video ads", "knc404"],
+  authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   openGraph: {
     type: "website",

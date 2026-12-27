@@ -19,19 +19,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://obito-dev.vercel.app";
-
 /** Structured data: who KNC is, what's offered, and the FAQ. Facts only. */
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "ProfessionalService",
-      "@id": `${SITE_URL}/#studio`,
+      "@id": `${site.url}/#studio`,
       name: site.name,
-      url: SITE_URL,
+      url: site.url,
       description: "Creative technology studio: cinematic 3D websites, e-commerce, branding and video ads.",
-      image: `${SITE_URL}/opengraph-image.jpg`,
+      image: `${site.url}/opengraph-image.jpg`,
       areaServed: "Worldwide",
       priceRange: "₹₹",
       sameAs: [site.instagram],

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import EyeMark from "./EyeMark";
+import { site } from "@/content/site";
 import { appState, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
 export default function Preloader() {
@@ -103,8 +104,8 @@ export default function Preloader() {
         <div className="font-mono text-[11px] tracking-[0.5em] text-bone/80">LOADING</div>
       </div>
 
-      <div className="absolute bottom-6 left-6 font-mono text-[11px] tracking-[0.3em] text-bone/75 sm:left-10">
-        KNC.DEV
+      <div className="absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-[0.3em] text-bone/75 sm:left-10">
+        {site.domain}
       </div>
     </div>
   );

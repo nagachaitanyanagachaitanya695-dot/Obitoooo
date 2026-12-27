@@ -9,6 +9,8 @@ import { blendLooks, SectionTracker } from "../sections";
 import { useHands } from "../hands";
 import { flame } from "../flame";
 import { loadKit, type Kit } from "./kit";
+import { ease, Life } from "./life";
+import { Flock, parasols } from "./paper";
 import { facing, overture, plan, PY, PZ, random, type Unit } from "./plan";
 import { Floor } from "./floor";
 import { fragment, skyFragment, skyVertex, vertex } from "./shader";
@@ -18,10 +20,6 @@ const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
-const ease = (t: number) => {
-  const x = clamp(t, 0, 1);
-  return x * x * x * (x * (x * 6 - 15) + 10);
-};
 
 /** The camera falls along a slope: this many metres down for each metre ahead. */
 const SLOPE = 0.5;
@@ -29,6 +27,8 @@ const START = 30;
 /** The great floor lies here, and ends this far ahead. Past its edge there is only the drop. */
 const FLOOR = START - 5.4;
 const EDGE = 21.4;
+/** The space over the great floor, where only the pieces placed by hand hang. */
+const inHall = (y: number, z: number) => y > FLOOR - 9 && y < FLOOR + 27 && z > -62 && z < 16;
 const fallen = (t: number) => (t < 14 ? 0 : t < 32 ? ((t - 14) * (t - 14)) / 36 * SLOPE : (t - 23) * SLOPE);
 const GATE_FIRST = 52;
 const GATE_EVERY = 58;
@@ -61,7 +61,7 @@ const PHONE = WIDE.map((l, i) =>
 
 type Batch = { mesh: THREE.Mesh; data: Float32Array; buffer: THREE.InstancedInterleavedBuffer; n: number; max: number };
 
-/** Something small that floats past: a paper lantern or a painted door. */
+/** Something small that floats past: a paper lantern, a painted door or a parasol. */
 type Drifter = {
   kind: number;
   t: number;
@@ -75,7 +75,14 @@ type Drifter = {
   hue: number;
   flare: number;
   seed: number;
+  /** Parasols only: how far it is open, how fast that changes, how long it stays shut, how far and fast it spins. */
+  open: number;
+  opening: number;
+  shut: number;
+  angle: number;
+  rate: number;
 };
+const PARASOL = -1;
 
 function World({ kit, wide }: { kit: Kit; wide: boolean }) {
   const hands = useHands();
@@ -86,7 +93,9 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
   const deep = wide ? 60 : 38;
 
   const world = useMemo(() => {
-    const units = plan(kit.kinds, R);
+    // the same place counts wherever the castle repeats itself
+    const hall = (y: number, z: number) => [-PY, 0, PY].some((a) => [-PZ, 0, PZ].some((b) => inHall((y % PY) + a, (z % PZ) + b)));
+    const units = plan(kit.kinds, R, hall);
     const opening = overture(kit.kinds, wide);
     for (const u of opening) u.at.y += FLOOR;
     const shared = {
@@ -198,18 +207,45 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
         hue: !lamp || rnd() < 0.55 ? 0 : rnd() < 0.7 ? 1 : 2,
         flare: 0,
         seed: rnd(),
+        ...{ open: 1, opening: 0, shut: 0, angle: 0, rate: 0 },
       };
     });
+    const shades = wide ? 7 : 5;
+    for (let i = 0; i < shades; i++)
+      drifters.push({
+        kind: PARASOL,
+        t: 11 + i * (wide ? 4.6 : 6.4),
+        side: wide && !i ? 0.62 : i * 2.1 + 0.5 + rnd() * 0.8,
+        far: wide && !i ? 8.5 : (wide ? 4.6 : 2.6) + rnd() * (wide ? 3.6 : 1.6),
+        hang: new THREE.Vector3((rnd() - 0.5) * 0.9, 1, 0.25 + rnd() * 0.5).normalize(),
+        off: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        turn: new THREE.Quaternion(),
+        spin: new THREE.Vector3(),
+        hue: i % 4,
+        flare: 0,
+        seed: rnd(),
+        ...{ open: 1, opening: 0, shut: 0, angle: rnd() * 6, rate: 0 },
+      });
+    const shade = parasols(shared, shades);
+    const flock = new Flock(shared, wide ? 40 : 24, random(5));
+    for (const p of [shade, flock.paper]) {
+      group.add(p.mesh);
+      mirrored.add(p.mirrored);
+    }
     // tatami catches the lamplight best
     const glow = kit.kinds.map((k) => (k.name === "court" ? 1.9 : 1));
     const kindOf = (name: string) => kit.kinds.findIndex((k) => k.name === name);
 
-    return { units, opening, shared, group, mirrored, floor, sky, batches, drifters, glow, gate: kindOf("gate"), lantern, stand: kindOf("stand"), railing: kindOf("railing") };
+    const life = new Life(units, opening, wide);
+    return { units, opening, life, shared, group, mirrored, floor, sky, batches, drifters, shade, flock, glow, gate: kindOf("gate"), lantern, stand: kindOf("stand"), railing: kindOf("railing") };
   }, [kit, R, wide]);
 
   useEffect(
     () => () => {
       world.floor.dispose();
+      world.shade.dispose();
+      world.flock.dispose();
       world.sky.geometry.dispose();
       (world.sky.material as THREE.Material).dispose();
       for (const kind of world.batches)
@@ -237,12 +273,12 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     rollV: 0,
     waves: [] as { x: number; y: number; z: number; t: number; id: number; big: number }[],
     waveId: 1,
-    moves: [] as { unit: Unit; t: number; quarters: number; out: number }[],
-    nextMove: 2,
     order: [] as number[],
     spots: [] as { u: Unit; x: number; y: number; z: number; d: number }[],
     spotCount: 0,
+    hung: [] as THREE.Vector4[],
     knock: null as THREE.Vector3 | null,
+    eye: null as THREE.Vector3 | null,
     calm: false,
     tiltX: 0,
     tiltY: 0,
@@ -260,6 +296,8 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       up: new THREE.Vector3(),
       back: new THREE.Vector3(),
       clearTo: new THREE.Color(),
+      moved: new THREE.Vector3(),
+      hand: new THREE.Vector3(),
       gate: [0, 1, 2, 3].map((i) => facing(new THREE.Vector3(Math.sin((i * Math.PI) / 2), Math.cos((i * Math.PI) / 2), 0), new THREE.Vector3(0, 0, 1))),
     }),
     [],
@@ -327,7 +365,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     S.travel = damp(S.travel, s.h * 13, 9, dt);
     const travel = S.drift + S.travel;
     if (appState.ready) S.lit += dt;
-    S.touch = damp(S.touch, h.active > 0 ? 1 : 0, 5, dt);
+    S.touch = damp(S.touch, h.active > 0 || h.down ? 1 : 0, 5, dt);
     h.active = Math.max(0, h.active - dt);
     S.px = damp(S.px, clamp(state.pointer.x + S.tiltX * 1.6, -1.8, 1.8), 6, dt);
     S.py = damp(S.py, clamp(state.pointer.y + S.tiltY * 1.6, -1.8, 1.8), 6, dt);
@@ -371,7 +409,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     u.uDark.value = smoothstep(0, 0.6, S.lit) * (1 - s.workVis * 0.35) * (s.sub ? 0.4 : 1);
     u.uShade.value.set(look[8], look[9], look[10], look[7]);
     const top = 1 - smoothstep(0, 0.9, at);
-    if (wide) u.uVeil.value.set(0.45, 0.8, 0.35 * top, 0.3);
+    if (wide) u.uVeil.value.set(0.76, 0.8, 0.35 * top, 0.3); // the menu stands up there
     else u.uVeil.value.set(0.3 * top + 0.2, 0.6, 0.6 * top, 0.34);
 
     u.uShaft.value.set(cx, R, cy, smoothstep(0.4, 2.4, S.lit));
@@ -400,9 +438,25 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     if (h.tap) {
       const nx = (h.tap.x / window.innerWidth) * 2 - 1;
       const ny = 1 - (h.tap.y / window.innerHeight) * 2;
-      T.w.set((nx - sx) / lx, (ny - sy) / ly, -1).normalize().applyQuaternion(T.q);
-      strike(cx + T.w.x * 12, cy + T.w.y * 12, cz + T.w.z * 12, 1);
-      S.knock = T.w.clone();
+      const blow = T.w.set((nx - sx) / lx, (ny - sy) / ly, -1).normalize().applyQuaternion(T.q).clone();
+      // the first room in its way takes the blow: it spins round with its doors open and its lamps ablaze
+      let struck: Unit | null = null;
+      let far = 48;
+      for (let i = 0; i < S.spotCount; i++) {
+        const { u: o, x, y, z, d } = S.spots[i];
+        const along = x * blow.x + y * blow.y + z * blow.z;
+        const wideness = Math.min(o.r, 9) * 0.55;
+        if (o.role === "fixed" || along < 5 || along > far || d * d - along * along > wideness * wideness) continue;
+        struck = o;
+        far = along;
+      }
+      if (struck) {
+        const hangs = struck.role === "float";
+        world.life.moves.push({ unit: struck, t: time, quarters: struck.role === "slide" ? 0 : 2, out: hangs ? 0 : 3.6, flare: 1.1, away: hangs ? blow : undefined });
+      }
+      const from = clamp(far - 4, 8, 26);
+      strike(cx + blow.x * from, cy + blow.y * from, cz + blow.z * from, 1);
+      S.knock = blow;
       h.tap = null;
     }
     const LIFE = 2.1;
@@ -419,23 +473,19 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     }
     if (S.waves.some((w) => w.id < 0)) S.waves = S.waves.filter((w) => w.id > 0);
 
-    // ---------- and it never quite stands still
-    if (time > S.nextMove && S.lit > 2.5 && S.spotCount && !S.calm) {
-      S.nextMove = time + (wide ? 0.42 : 0.7);
-      const spot = S.spots[Math.floor(Math.random() * S.spotCount)];
-      if (spot.d > 12 && spot.d < 62 && !S.moves.some((m) => m.unit === spot.u) && !S.waves.length) {
-        const k = Math.random();
-        if (spot.u.role === "turn") S.moves.push({ unit: spot.u, t: time, quarters: k < 0.62 ? (k < 0.4 ? 1 : 2) : 0, out: 2.4 + Math.random() * 1.8 });
-        else if (spot.u.role === "slide") S.moves.push({ unit: spot.u, t: time, quarters: 0, out: 3 + Math.random() * 1.6 });
-        else if (spot.u.role === "float") S.moves.push({ unit: spot.u, t: time, quarters: 1, out: 0 });
+    // ---------- and with nobody near it plays by itself
+    const { life } = world;
+    const pick = () => {
+      for (let i = 0; i < 12 && S.spotCount; i++) {
+        const spot = S.spots[Math.floor(Math.random() * S.spotCount)];
+        if (spot.u.cell && spot.d > 12 && spot.d < 58) return spot.u;
       }
-    }
-    for (let i = S.moves.length - 1; i >= 0; i--) {
-      const m = S.moves[i];
-      if (time - m.t < 3.4) continue;
-      m.unit.quarters += m.quarters;
-      S.moves.splice(i, 1);
-    }
+      return null;
+    };
+    life.update(time, dt, travel, cy, S.calm || S.lit < 2.2 ? 0 : 1, pick, () => {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      strike(cx + side * R * 0.8, cy + (Math.random() - 0.5) * 24, cz - 34 - Math.random() * 16, 0.45);
+    });
 
     // ---------- which parts are in sight, near ones first
     const { right, up, back } = T;
@@ -444,7 +494,6 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const kt = Math.hypot(ly, 1 - sy);
     const kb = Math.hypot(ly, 1 + sy);
     let n = 0;
-    const floorBase = FLOOR - cy;
     const seen = (x: number, y: number, z: number, r: number) => {
       const depth = -(x * back.x + y * back.y + z * back.z);
       if (depth < -r || depth > reach + r) return false;
@@ -454,9 +503,10 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       return !(vy - (1 - sy) * depth > r * kt || -vy - (1 + sy) * depth > r * kb);
     };
     for (const unit of world.units) {
-      const x = unit.at.x - cx;
-      let z0 = (unit.at.z - cz) % PZ;
-      let y0 = (unit.at.y - cy) % PY;
+      const { off } = unit;
+      const x = unit.at.x + off.x - cx;
+      let z0 = (unit.at.z + off.z - cz) % PZ;
+      let y0 = (unit.at.y + off.y - cy) % PY;
       z0 -= Math.ceil((z0 + reach) / PZ) * PZ - PZ;
       y0 -= Math.ceil((y0 + reach) / PY) * PY - PY;
       const r = unit.r + 5;
@@ -465,7 +515,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
           const d = Math.sqrt(x * x + y * y + z * z);
           if (d > reach + r || !seen(x, y, z, r)) continue;
           // nothing hangs through the great floor
-          if (unit.role === "float" && y > floorBase - 9 && y < floorBase + 27 && z + cz > -62 && z + cz < 16) continue;
+          if (unit.role === "float" && inHall(y + cy - off.y, z + cz - off.z)) continue;
           const spot = (S.spots[n] ??= { u: unit, x: 0, y: 0, z: 0, d: 0 });
           spot.u = unit;
           spot.x = x;
@@ -478,9 +528,9 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     }
     if (travel < 60)
       for (const unit of world.opening) {
-        const x = unit.at.x - cx;
-        const y = unit.at.y - cy;
-        const z = unit.at.z - cz;
+        const x = unit.at.x + unit.off.x - cx;
+        const y = unit.at.y + unit.off.y - cy;
+        const z = unit.at.z + unit.off.z - cz;
         const d = Math.sqrt(x * x + y * y + z * z);
         if (!seen(x, y, z, unit.r + 2)) continue;
         const spot = (S.spots[n] ??= { u: unit, x: 0, y: 0, z: 0, d: 0 });
@@ -524,6 +574,14 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       write(lods[d < near * (1 - S.lite) ? 0 : d < mid * (1 - 0.5 * S.lite) ? 1 : d < deep ? 2 : 4], x, y, z, q, size, open, lamp, hue);
       if (hall && y > floorY - r && d < (wide ? 66 : 44)) write(lods[3], x, y, z, q, size, open, lamp, hue);
     };
+    // what hangs in the open: rooms step back into their wall to let it pass
+    const hung = S.hung;
+    let hangs = 0;
+    for (let i = 0; i < n; i++) {
+      const { u: o, x, y, z } = spots[i];
+      if (o.role === "float" && z > -64 && z < 24) (hung[hangs++] ??= new THREE.Vector4()).set(x + cx, y, z, Math.min(o.r, 9) * 0.6);
+    }
+
     // the lamps come on one after another, from here into the distance
     const lampLit = (d: number, seed: number) => {
       const k = (S.lit - 0.25) * 24 - d - seed * 9;
@@ -544,17 +602,26 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       const close = along > 0 ? Math.exp(-miss / (2 * wideness * wideness)) * S.touch * clamp(1.5 - along / 70, 0, 1) : 0;
 
       let push = 0;
-      let angle = unit.quarters;
+      let away: THREE.Vector3 | null = null;
+      let thrown = 0;
+      let angle = unit.quarters + unit.spin;
       let open = smoothstep(-0.25, 0.1, Math.sin(time * 0.17 + seed * 50));
       let lamp = (0.72 + 0.6 * hash(seed * 33)) * (1 + 0.05 * Math.sin(time * 7 + seed * 90) * Math.sin(time * 3.1 + seed * 40));
       if (unit.dark) lamp *= 0.12;
-      for (const m of S.moves) {
+      lamp += unit.flare;
+      for (const m of life.moves) {
         if (m.unit !== unit) continue;
         const k = time - m.t;
+        if (k < 0) continue;
         const out = ease(k / 0.8) * (1 - ease((k - 2.5) / 0.8));
         push += out * m.out;
         angle += m.quarters * ease((k - 0.75) / 1.5);
-        lamp += out * 0.5;
+        if (m.away) {
+          away = m.away;
+          thrown = 3 * (1 - Math.exp(-k * 9)) * Math.exp(-k * 1.2) * (1 - ease((k - 2.4) / 1));
+        }
+        lamp += (m.away ? Math.exp(-k * 1.4) * ease(k / 0.15) : out) * m.flare;
+        open = Math.max(open, out);
       }
       for (const w of S.waves) {
         const wx = x + cx - w.x;
@@ -567,7 +634,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
         lamp += 2.6 * Math.exp(-k * 2.4) * ease(k / 0.12) * w.big;
         open = Math.max(open, out);
         push += out * (S.calm ? 0.3 : g < 0.42 ? 2.6 : g < 0.8 ? 1.2 + g * 2.6 : 0.3);
-        if (g < 0.42 && unit.role !== "slide") angle += (g < 0.3 ? 1 : 2) * ease((k - 0.22) / 1.15);
+        if (g < 0.42 && unit.role !== "slide" && !unit.own) angle += (g < 0.3 ? 1 : 2) * ease((k - 0.22) / 1.15);
       }
       open = Math.max(open, close);
       lamp = (lamp + close * 1.1) * lampLit(spot.d, seed);
@@ -587,10 +654,25 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       // nothing slides into our face
       if (unit.role === "turn" || unit.role === "slide") push = Math.min(push, Math.max(0, Math.abs(x) - unit.parts[0].size * 2.7 - 4));
 
+      if (unit.cell && spot.d < 56) {
+        const { side, d } = unit.cell;
+        const half = 3.6 * unit.cell.w;
+        for (let i = 0; i < hangs; i++) {
+          const f = hung[i];
+          const pz = (f.z > z ? f.z - z : z - f.z) - half - f.w;
+          if (pz > 4) continue;
+          const py = (f.y > y ? f.y - y : y - f.y) - 3.6 - f.w;
+          if (py > 4) continue;
+          const past = (pz > 0 ? pz : 0) + (py > 0 ? py : 0);
+          const room = Math.max(-d - 1, R - d - side * f.x - f.w - 0.3) + past * 2;
+          if (past < 4 && room < push) push = room;
+        }
+      }
+
       const spin = T.q2.setFromAxisAngle(unit.out, (angle * Math.PI) / 2);
-      const ox = x + unit.out.x * push;
-      const oy = y + unit.out.y * push;
-      const oz = z + unit.out.z * push;
+      const ox = x + unit.out.x * push + (away ? away.x * thrown : 0);
+      const oy = y + unit.out.y * push + (away ? away.y * thrown : 0);
+      const oz = z + unit.out.z * push + (away ? away.z * thrown : 0);
       for (const p of unit.parts) {
         T.v.copy(p.at).applyQuaternion(spin);
         T.q.copy(spin).multiply(p.turn);
@@ -610,7 +692,22 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       put(world.gate, T.v.x - cx * 0.6, T.v.y - fallen(way) + fallen(travel), T.v.z - ahead, q, 4, 1, open, (1 + open) * lampLit(ahead, 0), i % 3 === 2 ? 1 : 0);
     }
 
-    // ---------- lanterns and doors drifting past; the pointer pushes them away
+    // ---------- paper cranes: they come to the pointer, and a strike scatters them
+    if (!S.calm) {
+      T.moved.set(cx, cy, cz);
+      S.eye ??= T.moved.clone();
+      T.hand.copy(T.moved);
+      T.moved.sub(S.eye);
+      S.eye.copy(T.hand);
+      const hand = S.touch > 0.3 ? T.hand.set(rx, ry, rz).multiplyScalar(wide ? 8.5 : 7) : null;
+      const light = smoothstep(0.8, 2.6, S.lit) * (1 - 0.4 * smoothstep(0.6, 1.6, at));
+      world.flock.update(dt, time, T, T.moved, hand, h.words, S.knock, wide, hall ? floorY : -1e3, light, (1 - 0.5 * S.lite) * (s.sub ? 0.5 : 1));
+    }
+
+    // ---------- lanterns, doors and parasols drifting past; the pointer pushes them away
+    world.shade.begin();
+    let nearest: Drifter | null = null;
+    let nearestAt = 40;
     const span = 44;
     for (const d of world.drifters) {
       let ahead = (((d.t - travel * 0.8) % span) + span) % span;
@@ -630,6 +727,14 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
         d.vel.addScaledVector(S.knock, f * 13).addScaledVector(T.right, (d.seed - 0.5) * f * 10);
         d.spin.set((d.seed - 0.5) * 9 * f, (d.seed > 0.5 ? 7 : -7) * f, f * 2);
         d.flare = Math.max(d.flare, 0.35 + f);
+        if (by > 0 && by < nearestAt && off < 1.1 + by * 0.03) {
+          nearest = d;
+          nearestAt = by;
+        }
+        if (f > 0.25) {
+          d.rate += 16 * f;
+          d.shut = Math.max(d.shut, 0.5 * f);
+        }
       }
       if (along > 0 && miss < room * 1.6 && S.touch > 0.05) {
         const f = (1 - miss / (room * 1.6)) * S.touch;
@@ -637,13 +742,27 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
         d.spin.x += f * (d.seed - 0.5) * 30 * dt;
         d.spin.y += f * (d.seed > 0.5 ? 16 : -16) * dt;
         d.flare = Math.max(d.flare, f);
+        d.rate += f * 30 * dt;
       }
       d.vel.addScaledVector(d.off, -5 * dt).multiplyScalar(Math.exp(-1.5 * dt));
       d.off.addScaledVector(d.vel, dt);
       d.spin.multiplyScalar(Math.exp(-0.9 * dt));
       d.flare *= Math.exp(-1.7 * dt);
-      const lampish = d.kind !== world.drifters[1].kind;
-      if (lampish) {
+      const show = smoothstep(span - 5, span - 12, ahead) * (1 - 0.45 * smoothstep(0.6, 1.6, at));
+      if (d.kind === PARASOL) {
+        // it turns on its stick, faster when touched, and claps shut when struck
+        d.rate = damp(d.rate, S.calm ? 0 : 0.8 + d.seed * 0.5, 0.9, dt);
+        d.angle += Math.min(d.rate, 22) * dt * (d.seed > 0.5 ? 1 : -1);
+        d.shut -= dt;
+        d.opening += ((d.shut > 0 ? 0.03 : 1) - d.open) * 150 * dt - d.opening * 13 * dt;
+        d.open = clamp(d.open + d.opening * dt, 0, 1.12);
+        T.w.copy(d.hang).add(T.back.set(Math.sin(time * 0.6 + d.seed * 30) * 0.16 - d.vel.x * 0.05, 0, Math.cos(time * 0.5 + d.seed * 20) * 0.16 - d.vel.z * 0.05)).normalize();
+        T.q.setFromUnitVectors(T.ray.set(0, 1, 0), T.w).multiply(T.q2.setFromAxisAngle(T.ray, d.angle));
+        T.v.y += Math.sin(time * 0.37 + d.seed * 12) * 0.9;
+        world.shade.add(T.v.x, T.v.y, T.v.z, wide ? 1 : 0.8, T.q, d.open, (0.75 + d.flare * 1.4) * show * lampLit(ahead, d.seed), d.hue, 0);
+        continue;
+      }
+      if (d.kind === world.lantern) {
         // hangs from a long cord and swings under it
         T.w.copy(d.hang).multiplyScalar(4.5).sub(d.off).add(T.up.set(Math.sin(time * 0.9 + d.seed * 30) * 0.3, 0, Math.cos(time * 0.7 + d.seed * 20) * 0.3));
         T.q.setFromUnitVectors(T.ray.set(0, 1, 0), T.w.normalize());
@@ -655,11 +774,17 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
         if (sp > 0.001) d.turn.premultiply(T.q2.setFromAxisAngle(T.w.copy(d.spin).divideScalar(sp), sp * dt)).normalize();
         T.q.copy(d.turn);
       }
-      const show = smoothstep(span - 5, span - 12, ahead) * (1 - 0.45 * smoothstep(0.6, 1.6, at));
       put(d.kind, T.v.x, T.v.y, T.v.z, T.q, 0.8, 1, 1, (0.85 + d.flare * 2.2) * show * lampLit(ahead, d.seed), d.hue, 0.45);
     }
 
+    // a lantern that is hit burns in the next colour
+    if (nearest) {
+      const hit: Drifter = nearest;
+      if (hit.kind === world.lantern) hit.hue = (hit.hue + 1) % 3;
+      hit.flare = 2;
+    }
     S.knock = null;
+    world.shade.end();
 
     // ---------- the great floor
     const floor = world.floor;
@@ -691,7 +816,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       T.w.set(rx, ry, rz);
       const reachFloor = ry < -0.05 ? floorY / ry : -1;
       const hit = reachFloor > 0 && reachFloor < 40 && S.touch > 0.3 ? T.w.multiplyScalar(reachFloor) : null;
-      floor.update(-cx, floorY, -cz, dt, time, S.lit, hit, S.waves, T.back.set(cx, cy, cz));
+      floor.update(-cx, floorY, -cz, dt, time, S.lit, hit, S.waves, T.back.set(cx, cy, cz), S.calm, wide);
       // the sword's two ends, where they stand in the castle
       const place = (v: THREE.Vector3, x: number, y: number) => v.set(((x / (tan * aspect) - sx) * D) / lx, ((y / tan - sy) * D) / ly, -D);
       const len = wide ? 1.5 : 1;

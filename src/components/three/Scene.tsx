@@ -8,14 +8,10 @@ import * as THREE from "three";
 import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
-import Particles from "./Particles";
-import Vortex from "./Vortex";
 import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
-import { BG_EVENT, currentBg } from "@/lib/bg-preview";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
-import Shards from "./Shards";
 
 const damp = THREE.MathUtils.damp;
 
@@ -24,15 +20,23 @@ function ScrollSampler() {
   const frames = useRef(0);
   // Page positions, re-measured now and then: reading layout every frame makes scrolling stutter
   const page = useRef({ age: Infinity, max: 1, contact: Infinity, workTop: Infinity, workHeight: 0 });
+  // Asking the page where it is in the middle of a frame makes the browser lay it out twice
+  const at = useRef(0);
   useEffect(() => {
     const on = () => (sceneState.pulse = 1);
+    const scroll = () => (at.current = window.scrollY);
+    scroll();
     window.addEventListener("pointerdown", on);
-    return () => window.removeEventListener("pointerdown", on);
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", on);
+      window.removeEventListener("scroll", scroll);
+    };
   }, []);
   useFrame((_, dt) => {
     const s = sceneState;
     s.pulse *= Math.exp(-2.6 * Math.min(dt, 0.05));
-    const y = window.scrollY;
+    const y = at.current;
     const vh = window.innerHeight;
     const m = page.current;
     if (++m.age > 30) {
@@ -115,8 +119,8 @@ function Effects() {
     () =>
       new HalfResBloom({
         mipmapBlur: true,
-        intensity: currentBg() ? 1.15 : 1.9,
-        luminanceThreshold: currentBg() ? 0.55 : 0.38,
+        intensity: 1.15,
+        luminanceThreshold: 0.55,
         luminanceSmoothing: 0.25,
         radius: 0.82,
         levels: 7,
@@ -147,7 +151,7 @@ function Effects() {
   return (
     <EffectComposer multisampling={mobile ? 0 : 4}>
       {/* phones get their edges smoothed here, which costs far less than drawing them finer */}
-      {mobile && currentBg() ? <primitive object={smooth} /> : <></>}
+      {mobile ? <primitive object={smooth} /> : <></>}
       <primitive object={bloom} />
       {/* an extra full-screen pass, too subtle to be worth it on a phone */}
       {mobile ? (
@@ -155,7 +159,7 @@ function Effects() {
       ) : (
         <ChromaticAberration ref={ca} offset={offset.current} radialModulation={false} modulationOffset={0} />
       )}
-      <Vignette darkness={currentBg() ? 0.72 : 1} offset={currentBg() ? 0.2 : 0.16} />
+      <Vignette darkness={0.72} offset={0.2} />
     </EffectComposer>
   );
 }
@@ -174,7 +178,7 @@ function AdaptiveResolution() {
     a.time = a.frames = 0;
     if (avg < 1 / 45) return;
     const dpr = gl.getPixelRatio();
-    const least = currentBg() ? 0.75 : 1;
+    const least = 0.75;
     a.from ||= dpr;
     a.slow ||= avg;
     // One big step when far behind, since every change costs a hitch of its own
@@ -205,16 +209,10 @@ export default function Scene() {
     window.addEventListener(INTRO_EVENT, on);
     return () => window.removeEventListener(INTRO_EVENT, on);
   }, []);
-  const [bg, setBg] = useState(currentBg);
-  useEffect(() => {
-    const on = () => setBg(currentBg());
-    window.addEventListener(BG_EVENT, on);
-    return () => window.removeEventListener(BG_EVENT, on);
-  }, []);
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={[1, bg === 1 ? sharpest() : 1.5]}
+      dpr={[1, sharpest()]}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
@@ -224,19 +222,9 @@ export default function Scene() {
       <ScrollSampler />
       <AdaptiveResolution />
       <Rig />
-      {bg === 0 ? (
-        <>
-          <Vortex />
-          <Particles />
-          <Shards />
-        </>
-      ) : (
-        <>
-          <Castle />
-          <FireSlash />
-        </>
-      )}
-      <Katana key={bg} blue={bg !== 0} />
+      <Castle />
+      <FireSlash />
+      <Katana />
       <Eye />
       <WorkGallery />
       <Effects />

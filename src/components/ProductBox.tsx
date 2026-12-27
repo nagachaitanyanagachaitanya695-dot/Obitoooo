@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import type { products } from "@/content/site";
+import { site, type products } from "@/content/site";
 import EyeMark from "./EyeMark";
 
 type Product = (typeof products)[number];
@@ -111,7 +111,7 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       bg: face(20),
       content: !p.image && (
         <div className="flex h-full items-center justify-center font-mono text-[0.55em] uppercase tracking-[0.4em] text-bone/80 [writing-mode:vertical-rl]">
-          knc.dev
+          {site.domain}
         </div>
       ),
     },

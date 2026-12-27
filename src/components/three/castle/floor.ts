@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ease } from "./life";
 import { floorFragment, floorVertex } from "./shader";
 
 const SIZE = 3.6;
@@ -41,6 +42,12 @@ function panel() {
   side(-1, 0);
   side(0, 1);
   side(0, -1);
+  // painted underneath, for the moment they turn over
+  quad(
+    [[-a, -0.7, -a], [a, -0.7, -a], [a, -0.7, a], [-a, -0.7, a]],
+    [[0, 1540], [921, 1540], [921, 1660], [0, 1660]],
+    [0, -1, 0],
+  );
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
@@ -65,6 +72,12 @@ export class Floor {
   private rise = new Float32Array(COLS * ROWS);
   private hit = new THREE.Vector3();
   private touched = false;
+  /** Rings that run out from where the pointer passed, in the castle's own metres. */
+  private rings: { x: number; z: number; t: number }[] = [];
+  /** When each board turns over. */
+  private over = new Float32Array(COLS * ROWS).fill(-99);
+  private next = 0;
+  private turns = 0;
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
   /** Front to back, so panels hide what is behind them. */
@@ -94,10 +107,31 @@ export class Floor {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -9.5;
   }
+  /** Boards turn over one after another, wherever no lamp stands on them and no words stand in front. */
+  private play(time: number, wide: boolean) {
+    const kind = this.turns++ % 3;
+    const mid = (COLS - 1) / 2;
+    for (let j = wide ? 5 : 6; j < ROWS - 1; j++)
+      for (let i = 0; i < COLS; i++) {
+        const a = Math.abs(i - mid);
+        if (a === 1) continue;
+        const wait = kind === 0 ? (a ? -1 : (ROWS - 2 - j) * 0.22) : kind === 1 ? (a === 2 ? (j - 5) * 0.22 : -1) : a * 0.13 + (j - 5) * 0.12;
+        if (wait >= 0) this.over[j * COLS + i] = time + wait;
+      }
+  }
   /** `y` is how far below the eye the floor lies; `born` seconds since the castle lit up. */
-  update(x: number, y: number, z: number, dt: number, time: number, born: number, hit: THREE.Vector3 | null, waves: Wave[], eye: THREE.Vector3) {
+  update(x: number, y: number, z: number, dt: number, time: number, born: number, hit: THREE.Vector3 | null, waves: Wave[], eye: THREE.Vector3, still: boolean, wide: boolean) {
     this.touched = !!hit;
-    if (hit) this.hit.copy(hit);
+    if (hit) {
+      this.hit.copy(hit);
+      const last = this.rings[this.rings.length - 1];
+      if (!last || Math.hypot(hit.x + eye.x - last.x, hit.z + eye.z - last.z) > 1.6) this.rings.push({ x: hit.x + eye.x, z: hit.z + eye.z, t: time });
+    }
+    while (this.rings.length && (this.rings.length > 7 || time - this.rings[0].t > 1.8)) this.rings.shift();
+    if (born > 3.4 && !still && time > this.next) {
+      if (this.next) this.play(time, wide);
+      this.next = time + 4.2;
+    }
     for (let j = 0; j < ROWS; j++)
       for (let i = 0; i < COLS; i++) {
         const n = j * COLS + i;
@@ -118,6 +152,16 @@ export class Floor {
           const lean = Math.cos(k * 6.5) * a * 0.2;
           tx -= (dz / d) * lean;
           tz += (dx / d) * lean;
+        }
+        for (const r of this.rings) {
+          const d = Math.hypot(px + eye.x - r.x, pz + eye.z - r.z);
+          const k = time - r.t - d / 11;
+          if (k > 0) up += Math.sin(k * 8) * Math.exp(-k * 3.4 - d * 0.16) * 0.34;
+        }
+        const o = (time - this.over[n]) / 1.25;
+        if (o > 0 && o < 1) {
+          tx += ease(o) * Math.PI * 2;
+          up += Math.sin(o * Math.PI) * 2.05;
         }
         let raise = 0;
         if (hit) {
