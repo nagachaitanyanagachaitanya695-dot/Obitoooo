@@ -1,8 +1,9 @@
 import { servicePages } from "@/content/services";
 import { adServices, packages, site } from "@/content/site";
 import { about, caseStudies, comparison, faq, processSteps, studioServices, terms } from "@/content/studio";
+import { buySteps, categories, offersIn, startsAt } from "@/content/store";
 import { money } from "./cart-text";
-import { abs, listed, lowest, priceText, productFaq, shopFaq } from "./seo";
+import { abs, listed, lowest, priceText, productFaq, shopFaq, storeFaq } from "./seo";
 
 /**
  * Every page as plain text, for AI assistants and other readers that prefer it: /shop/flipper-zero.md
@@ -37,6 +38,14 @@ const docs: Record<string, Doc> = {
     ["How a project goes", processSteps.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join("\n")],
     ["Payment, revisions and timelines", list([...terms.payment, ...terms.revisions, ...terms.timelines])],
     ["Questions", qa(faq)],
+  ]),
+  store: doc("/store", `${site.brand} store: websites, video ads, combos and gadgets`, `Everything ${site.brand} sells, in one cart. Orders go through WhatsApp or Instagram.`, [
+    ...categories
+      .filter((c) => c.id !== "gadgets")
+      .map((c) => [c.label, table(["Name", "What it is", "Price"], offersIn(c.id).map((o) => [o.name, o.items ? `${o.line}: ${o.points.join(" + ")}` : o.line, `${o.from ? "from " : ""}${money(o.price)}`]))] as [string, string]),
+    ["Gadgets", `From ${money(startsAt("gadgets"))}. All of them: ${md("shop")}`],
+    ["How buying works", buySteps.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join("\n")],
+    ["Questions", qa(storeFaq)],
   ]),
   shop: doc("/shop", `${site.brand} Shop: hacking and maker gadgets in India`, `${listed.length} products for radio, security learning and electronics, from ${money(Math.min(...listed.map(lowest)))} to ${money(Math.max(...listed.map(lowest)))}. Orders go through WhatsApp or Instagram.`, [
     ["Products", table(["Product", "What it is", "Price"], [...listed].sort((a, b) => lowest(a) - lowest(b)).map((p) => [`[${p.name}](${md(`shop/${p.id}`)})`, p.ships ? `${p.short}. ${p.ships}` : p.short, priceText(p)]))],
@@ -76,7 +85,7 @@ for (const c of caseStudies)
 
 const groups: [string, string[]][] = [
   ["Studio", ["index", ...servicePages.map((s) => `services/${s.slug}`)]],
-  ["Shop", ["shop", ...listed.map((p) => `shop/${p.id}`)]],
+  ["Store", ["store", "shop", ...listed.map((p) => `shop/${p.id}`)]],
   ["Work", caseStudies.map((c) => `work/${c.slug}`)],
 ];
 const title = (d: Doc) => d.text.slice(2, d.text.indexOf("\n"));

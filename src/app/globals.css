@@ -92,6 +92,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }
@@ -161,22 +162,53 @@ body {
   text-shadow: none;
   /* a soft dark edge lifts the words off the glowing castle */
   filter: drop-shadow(0 1px 9px rgb(8 3 14 / 0.9));
-  animation: grad-shift 6s ease-in-out infinite;
+}
+@media (pointer: fine) {
+  .text-gradient { animation: grad-shift 6s ease-in-out infinite; }
 }
 @media (pointer: coarse) {
-  /* the glow would be re-blurred on every frame of the gradient */
+  /* phones have better things to do than painting letters again for every frame */
   .text-gradient { filter: none; }
 }
 @keyframes grad-shift { 50% { background-position: 100% 0; } }
+/* The headline's colours wander on every device: a second coat of paint (`data-coat`: the same words) fades
+   in and out over the first, which the graphics chip does alone */
+.text-gradient[data-coat] {
+  position: relative;
+  animation: none;
+}
+.text-gradient[data-coat]::before {
+  content: attr(data-coat);
+  content: attr(data-coat) / "";
+  position: absolute;
+  margin: -0.2em -0.1em;
+  padding: 0.2em 0.1em;
+  background: inherit;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+  animation: coat 6s ease-in-out infinite;
+}
+@keyframes coat { 50% { opacity: 1; } }
 
 /* Primary button glow that breathes */
 .btn-glow {
+  position: relative;
   box-shadow: 0 0 0 1px rgb(255 43 63 / 0.6), 0 0 40px rgb(255 43 63 / 0.45), 0 0 90px rgb(255 122 47 / 0.15);
+}
+/* the stronger glow is painted once and only fades */
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgb(255 43 63 / 0.9), 0 0 60px rgb(255 43 63 / 0.7), 0 0 130px rgb(255 122 47 / 0.3);
+  opacity: 0;
   animation: breathe 3.2s ease-in-out infinite;
+  pointer-events: none;
 }
-@keyframes breathe {
-  50% { box-shadow: 0 0 0 1px rgb(255 43 63 / 0.9), 0 0 60px rgb(255 43 63 / 0.7), 0 0 130px rgb(255 122 47 / 0.3); }
-}
+@keyframes breathe { 50% { opacity: 1; } }
 
 /* A light that sweeps across a button */
 .btn-shine {
@@ -188,30 +220,43 @@ body {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
+  transform: translateX(-120%); /* where it waits when it doesn't move */
   animation: sweep 3.4s ease-in-out infinite;
   pointer-events: none;
 }
 
-/* Off-screen loops are paused by <ScrollFX /> */
-.anim-off,
-.anim-off::before {
-  animation-play-state: paused !important;
+/* Endless animations nobody can see are paused by <Loops />; those inside a closed sheet wait here */
+:is([role="dialog"], aside)[aria-hidden="true"] *,
+:is([role="dialog"], aside)[aria-hidden="true"] *::before,
+:is([role="dialog"], aside)[aria-hidden="true"] *::after {
+  animation-play-state: paused;
 }
 
-/* Spinning conic orb (contact button) */
-@property --orb { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* Spinning orb (contact button): its colours turn on a layer of their own, the shine on top stays put */
 .btn-orb {
-  background:
-    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.45), transparent 35%),
-    conic-gradient(from var(--orb), var(--color-blood), var(--color-ember), var(--color-rose), var(--color-crimson), var(--color-blood));
-  box-shadow: 0 0 80px rgb(255 43 63 / 0.6), 0 0 160px rgb(255 122 47 / 0.25), inset 0 -10px 30px rgb(0 0 0 / 0.35);
-  animation: orb-spin 5s linear infinite;
+  isolation: isolate;
+  box-shadow: 0 0 80px rgb(255 43 63 / 0.6), 0 0 160px rgb(255 122 47 / 0.25);
   transition: box-shadow 0.4s;
 }
 .btn-orb:hover {
-  box-shadow: 0 0 120px rgb(255 43 63 / 0.9), 0 0 220px rgb(255 122 47 / 0.45), inset 0 -10px 30px rgb(0 0 0 / 0.35);
+  box-shadow: 0 0 120px rgb(255 43 63 / 0.9), 0 0 220px rgb(255 122 47 / 0.45);
 }
-@keyframes orb-spin { to { --orb: 360deg; } }
+.btn-orb::before,
+.btn-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+.btn-orb::before {
+  background: conic-gradient(var(--color-blood), var(--color-ember), var(--color-rose), var(--color-crimson), var(--color-blood));
+  animation: spin-slow 5s linear infinite;
+}
+.btn-orb::after {
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.45), transparent 35%);
+  box-shadow: inset 0 -10px 30px rgb(0 0 0 / 0.35);
+}
 
 /* Animated gradient hairline border on glass cards */
 @property --gb { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -228,9 +273,11 @@ body {
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: gb-spin 6s linear infinite;
   pointer-events: none;
   opacity: 0.85;
+}
+@media (pointer: fine) {
+  .glow-border::before { animation: gb-spin 6s linear infinite; }
 }
 @keyframes gb-spin { to { --gb: 360deg; } }
 

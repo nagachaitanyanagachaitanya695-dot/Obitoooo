@@ -1,0 +1,33 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { categories, startsAt, type Category } from "@/content/store";
+import { money } from "@/lib/cart-text";
+import { linkHandler, useGo } from "@/lib/nav";
+import { pickTab } from "@/lib/store-tab";
+
+/** What can be bought here, at the top of every page: four buttons, each in its own colour, with the price it starts at. */
+export default function CategoryBar() {
+  const go = useGo();
+  const home = usePathname() === "/";
+  const open = (id: Category) => {
+    pickTab(id);
+    go(home ? "/#store" : `/store#${id}`);
+  };
+  return (
+    <nav aria-label="Store" className="mt-3 grid grid-cols-4 gap-1.5 sm:flex sm:gap-2.5">
+      {categories.map((c) => (
+        <a
+          key={c.id}
+          href={`/store#${c.id}`}
+          onClick={linkHandler(() => open(c.id), "")}
+          className="tile flex min-h-11 flex-col items-center justify-center rounded-xl px-1 py-1.5 text-ink transition-[filter,transform] duration-300 hover:-translate-y-0.5 hover:brightness-110 sm:flex-row sm:gap-2.5 sm:rounded-full sm:px-5"
+          style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${c.colour} 78%, #fff), ${c.colour} 45%, color-mix(in srgb, ${c.colour} 82%, #000))` }}
+        >
+          <span className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.02em] sm:text-xs sm:tracking-[0.1em]">{c.label}</span>
+          <span className="mt-1 whitespace-nowrap text-[10px] font-medium leading-none sm:mt-0 sm:text-[11px]">from {money(startsAt(c.id))}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}

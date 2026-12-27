@@ -8,6 +8,19 @@ import { site } from "@/content/site";
 import Magnetic from "../Magnetic";
 import EyeMark from "../EyeMark";
 
+/** What the 3D behind the page answers to. */
+const Hint = ({ className }: { className: string }) => (
+  <p aria-hidden className={`h-fade pointer-events-none w-fit rounded-2xl bg-[rgb(8_3_14/0.5)] font-mono text-[11px] uppercase leading-5 tracking-[0.14em] text-bone shadow-[0_0_14px_12px_rgb(8_3_14/0.5)] [text-shadow:0_0_8px_#000,0_0_3px_#000] ${className}`}>
+    <span className="text-ember">
+      <span className="pointer-fine:hidden">Tap</span>
+      <span className="hidden pointer-fine:inline">Click</span>
+    </span>{" "}
+    to strike
+    <br />
+    <span className="text-ember">Drag</span> to turn gravity
+  </p>
+);
+
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -73,7 +86,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="h-top absolute inset-x-0 top-0 px-5 pt-24 sm:px-10 sm:pt-28">
+      <div className="h-top absolute inset-x-0 top-0 px-5 pt-[8.6rem] sm:px-10 sm:pt-[9.6rem]">
         <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85 sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff2b3f]" />
           <span className="hidden sm:inline">status:</span>
@@ -84,7 +97,7 @@ export default function Hero() {
 
         {/* a soft dark patch travels with the headline, so it stays readable when a lit room turns behind it */}
         <h1
-          className="relative isolate mt-10 w-fit [text-shadow:0_2px_16px_rgb(8_3_14/0.75)] before:pointer-events-none before:absolute before:-bottom-[22%] before:-left-[30%] before:-right-[16%] before:-top-[6%] before:-z-10 before:bg-[radial-gradient(closest-side,rgb(8_3_14/0.68),rgb(8_3_14/0.42)_55%,transparent)] sm:mt-[11vh]"
+          className="relative isolate mt-5 w-fit [text-shadow:0_2px_16px_rgb(8_3_14/0.75)] before:pointer-events-none before:absolute before:-bottom-[22%] before:-left-[30%] before:-right-[16%] before:-top-[6%] before:-z-10 before:bg-[radial-gradient(closest-side,rgb(8_3_14/0.78),rgb(8_3_14/0.55)_60%,transparent)] sm:mt-[5vh]"
           aria-label="Crafting the extraordinary."
         >
           <span className="block overflow-hidden">
@@ -92,7 +105,7 @@ export default function Hero() {
           </span>
           <span className="block overflow-hidden">
             <span className="h-line block pb-[0.2em] font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
-              the <span className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">extraordinary.</span>
+              the <span data-coat="extraordinary." className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">extraordinary.</span>
             </span>
           </span>
         </h1>
@@ -100,6 +113,8 @@ export default function Hero() {
 
       <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
+          {/* What the 3D answers to: above the words, well away from the buttons */}
+          <Hint className="mb-9 ml-auto text-right lg:hidden [@media(max-height:700px)]:hidden" />
           <p className="h-fade rounded-3xl bg-black/45 text-base leading-relaxed text-bone shadow-[0_0_28px_22px_rgb(0_0_0/0.45)] sm:text-lg">
             A creative technology studio. Cinematic 3D websites, e-commerce, branding and ads that stop the scroll — designed &amp; built by {site.name}.
           </p>
@@ -111,18 +126,18 @@ export default function Hero() {
                   e.preventDefault();
                   scrollToTarget("#book");
                 }}
-                className="inline-block rounded-full border border-bone/40 bg-[rgb(8_3_14/0.5)] px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-bone transition-colors hover:border-bone"
+                className="inline-block whitespace-nowrap rounded-full border border-bone/40 bg-[rgb(8_3_14/0.5)] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.12em] max-[374px]:px-4 max-[374px]:tracking-[0.05em] text-bone transition-colors hover:border-bone sm:px-6 sm:tracking-[0.18em]"
               >
                 Start a project →
               </a>
             </Magnetic>
             <a
-              href="#shop"
+              href="#store"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToTarget("#shop");
+                scrollToTarget("#store");
               }}
-              className="btn-shine rounded-full border border-ember bg-ember px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink shadow-[0_0_40px_rgba(255,154,69,0.45)]"
+              className="btn-shine whitespace-nowrap rounded-full border border-ember bg-ember px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.12em] max-[374px]:px-4 max-[374px]:tracking-[0.05em] text-ink sm:px-6 sm:tracking-[0.18em] shadow-[0_0_40px_rgba(255,154,69,0.45)]"
             >
               Visit shop
             </a>
@@ -132,7 +147,7 @@ export default function Hero() {
         <div className="hidden gap-3 lg:flex">
           {[
             { k: "Pricing", v: "From ₹\u200a14,999", d: "Fixed quotes, clear terms", href: "#pricing" },
-            { k: "Store", v: "New drops", d: "Order straight on WhatsApp", href: "#shop" },
+            { k: "Store", v: "One cart", d: "Buy anything, order on WhatsApp", href: "#store" },
           ].map((c) => (
             <a
               key={c.k}
@@ -155,20 +170,11 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
+      <div className="h-fade pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-jp text-2xl tracking-[0.4em] [@media(max-height:700px)]:hidden text-blood [writing-mode:vertical-rl] sm:right-10 sm:text-3xl">
         一閃
       </div>
 
-      {/* What the 3D behind the page answers to */}
-      <p aria-hidden className="h-fade pointer-events-none absolute bottom-9 right-5 text-right font-mono text-[10px] uppercase leading-5 tracking-[0.16em] text-bone/85 rounded-2xl bg-[rgb(8_3_14/0.45)] shadow-[0_0_14px_12px_rgb(8_3_14/0.45)] [text-shadow:0_0_8px_#000,0_0_3px_#000] lg:right-auto lg:bottom-16 lg:left-1/2 lg:-translate-x-1/2 lg:text-center">
-        <span className="text-ember">
-          <span className="pointer-fine:hidden">Tap</span>
-          <span className="hidden pointer-fine:inline">Click</span>
-        </span>{" "}
-        to strike
-        <br />
-        <span className="text-ember">Drag</span> to turn gravity
-      </p>
+      <Hint className="absolute bottom-16 left-1/2 hidden -translate-x-1/2 text-center lg:block" />
 
       {/* Scroll indicator */}
       <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/70 sm:bottom-5">

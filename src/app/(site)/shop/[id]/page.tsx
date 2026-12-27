@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
   return (
     <main id="main" className="relative pb-10">
       <JsonLd graph={[productData(p), crumbList([{ name: "Shop", path: "/shop" }, { name: p.name, path: `/shop/${p.id}` }])]} />
-      <header className="px-5 pt-28 sm:px-10 sm:pt-36">
+      <header className="px-5 pt-40 sm:px-10 sm:pt-48">
         <Crumbs items={[{ name: "Shop", path: "/shop" }, { name: p.name }]} />
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14">
           <div

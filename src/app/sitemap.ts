@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, images: string[] = []) => ({ url: abs(path), lastModified: site.updated, ...(images.length ? { images: images.map(abs) } : {}) });
   return [
     page("/", ["/opengraph-image.jpg"]),
+    page("/store", ["/store/web-studio.webp"]),
     page("/shop"),
     ...listed.map((p) => page(`/shop/${p.id}`, [p.image])),
     ...servicePages.map((s) => page(`/services/${s.slug}`)),

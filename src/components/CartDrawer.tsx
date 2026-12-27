@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content/site";
-import { cartLines, cartStore, money, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
+import Image from "next/image";
+import { category, goesWith } from "@/content/store";
+import { cartLines, cartStore, cartTotal, money, orderMessage, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
 import { getLenis } from "@/lib/lenis";
-import ProductBox from "./ProductBox";
+import { sceneState } from "./three/sceneState";
 
 export default function CartDrawer() {
   const cart = useCart();
   const open = useCartOpen();
   const lines = cartLines(cart);
-  const total = lines.reduce((n, l) => n + l.product.price * l.qty, 0);
-  const hasAsk = lines.some((l) => !l.product.price);
+  const total = cartTotal(lines);
+  const quoted = lines.some((l) => l.from);
+  const gadgets = lines.some((l) => l.cat === "gadgets" || (l.cat === "combos" && !l.from));
+  const extra = goesWith(lines.map((l) => l.id));
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const wasOpen = useRef(false);
@@ -20,6 +23,7 @@ export default function CartDrawer() {
     if (open) l?.stop();
     else if (wasOpen.current) l?.start(); // don't start Lenis before the preloader does
     wasOpen.current = open;
+    sceneState.covered = open && window.innerWidth < 640; // it fills a phone: nothing behind it needs drawing
     const key = (e: KeyboardEvent) => e.key === "Escape" && cartStore.setOpen(false);
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -38,13 +42,6 @@ export default function CartDrawer() {
       clearTimeout(t);
     };
   }, []);
-
-  const orderMessage = () =>
-    [
-      `Hi ${site.name}! I'd like to buy:`,
-      ...lines.map((l) => `• ${l.product.name} (${l.product.kind}) × ${l.qty} — ${l.product.price ? money(l.product.price * l.qty) : "price on request, please confirm"}`),
-      `Total${hasAsk ? " (priced items only)" : ""}: ${money(total)}`,
-    ].join("\n");
 
   return (
     <>
@@ -67,54 +64,89 @@ export default function CartDrawer() {
           </button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6" data-lenis-prevent>
-          {lines.length === 0 && <p className="text-bone/80">Your cart is empty. The store is waiting.</p>}
-          {lines.map(({ product: p, qty }) => (
-            <div key={p.id} className="flex gap-4">
-              <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(circle,#2a0509,#010001_75%)]">
-                <ProductBox p={p} interactive={false} size={34} />
+          {lines.length === 0 && <p className="text-bone/90">Your cart is empty. Websites, ads, combos and gadgets all fit in here.</p>}
+          {lines.map((l) => (
+            <div key={l.id} className="flex gap-4">
+              <div
+                className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl"
+                style={{ background: l.cat === "gadgets" ? "#fff" : `radial-gradient(circle, color-mix(in srgb, ${category(l.cat).colour} 40%, #120718), #0a0510 80%)` }}
+              >
+                <Image src={l.image} alt="" fill sizes="96px" unoptimized={l.cat !== "gadgets"} className="object-contain p-1" />
               </div>
-              <div className="flex flex-1 flex-col">
-                <div className="font-serif text-2xl italic leading-none">{p.name}</div>
-                <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.15em] text-ash">{p.kind}</div>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="font-serif text-2xl italic leading-none">{l.name}</div>
+                <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-ash">{l.parts.length ? l.parts.join(" + ") : l.kind}</div>
                 <div className="mt-auto flex items-center justify-between pt-2">
-                  <div className="flex items-center gap-3 font-mono text-sm">
-                    <button onClick={() => cartStore.setQty(p.id, qty - 1)} className="h-7 w-7 rounded-full border border-bone/35 hover:border-bone" aria-label={`Remove one ${p.name}`}>−</button>
-                    {qty}
-                    <button onClick={() => cartStore.setQty(p.id, qty + 1)} className="h-7 w-7 rounded-full border border-bone/35 hover:border-bone" aria-label={`Add one ${p.name}`}>+</button>
+                  <div className="flex items-center gap-1 font-mono text-sm">
+                    <button onClick={() => cartStore.setQty(l.id, l.qty - 1)} className="grid h-10 w-10 place-items-center" aria-label={`Remove one ${l.name}`}>
+                      <span className="grid h-7 w-7 place-items-center rounded-full border border-bone/35">−</span>
+                    </button>
+                    {l.qty}
+                    <button onClick={() => cartStore.setQty(l.id, l.qty + 1)} className="grid h-10 w-10 place-items-center" aria-label={`Add one ${l.name}`}>
+                      <span className="grid h-7 w-7 place-items-center rounded-full border border-bone/35">+</span>
+                    </button>
                   </div>
-                  <span className="font-mono text-sm">{p.price ? money(p.price * qty) : "Ask price"}</span>
+                  <span className="font-mono text-sm">
+                    {l.from && "from "}
+                    {money(l.price * l.qty)}
+                  </span>
                 </div>
               </div>
             </div>
           ))}
+          {extra && (
+            <div className="flex items-center gap-3 rounded-2xl border border-dashed p-3" style={{ borderColor: category(extra.cat).colour }}>
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg" style={{ background: extra.cat === "gadgets" ? "#fff" : `color-mix(in srgb, ${category(extra.cat).colour} 22%, #0a0510)` }}>
+                <Image src={extra.image} alt="" fill sizes="56px" unoptimized={extra.cat !== "gadgets"} className="object-contain p-1" />
+              </div>
+              <div className="min-w-0 flex-1 text-sm leading-snug">
+                <span className="text-bone/85">Goes well with it:</span>
+                <span className="block font-medium">
+                  {extra.name}, {extra.from && "from "}
+                  {money(extra.price)}
+                </span>
+              </div>
+              <button
+                onClick={() => cartStore.add(extra.id)}
+                className="min-h-11 shrink-0 rounded-full px-4 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-ink"
+                style={{ background: category(extra.cat).colour }}
+              >
+                + Add<span className="sr-only"> {extra.name}</span>
+              </button>
+            </div>
+          )}
         </div>
         <div className="border-t border-bone/20 px-6 py-6">
           <div className="flex items-baseline justify-between">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-ash">Total</span>
-            <span className="font-display text-4xl">{money(total)}</span>
+            <span className="font-display text-4xl">
+              {total.from && <span className="mr-2 font-mono text-xs uppercase tracking-[0.1em] text-bone/85">from</span>}
+              {money(total.sum)}
+            </span>
           </div>
-          {hasAsk && <p className="mt-2 text-xs text-bone/80">Items marked “Ask price” aren’t in the total. I’ll confirm their price on WhatsApp.</p>}
+          {quoted && <p className="mt-2 text-xs leading-snug text-bone/90">Websites and ads: you get a fixed written quote first. 50% starts the work, 50% before launch.</p>}
+          {gadgets && <p className="mt-2 text-xs leading-snug text-bone/90">Gadgets: availability and delivery time are confirmed in the chat. Free to cancel until dispatch.</p>}
           <button
             disabled={!lines.length}
-            onClick={() => sendViaWhatsApp(orderMessage())}
+            onClick={() => sendViaWhatsApp(orderMessage(lines))}
             className="btn-glow mt-5 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
           >
             Checkout on WhatsApp ↗
           </button>
           <button
             disabled={!lines.length}
-            onClick={() => sendViaInstagram(orderMessage())}
+            onClick={() => sendViaInstagram(orderMessage(lines))}
             className="mt-3 w-full rounded-full border border-bone/35 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/95 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
           >
             Or via Instagram DM ↗
           </button>
-          <p className="mt-3 text-center text-xs text-bone/80">Your order is sent as a message. I&apos;ll reply with payment details.</p>
+          <p className="mt-3 text-center text-xs text-bone/80">Your order is sent as a message. Nothing is charged until we agree.</p>
         </div>
       </aside>
 
       <div
         role="status"
-        className={`fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full border border-bone/30 bg-ink-2/90 px-5 py-3 font-mono text-xs uppercase tracking-[0.15em] text-bone shadow-2xl backdrop-blur-md transition-all duration-500 ${
+        className={`fixed bottom-24 left-1/2 z-[95] w-max max-w-[86vw] md:bottom-6 -translate-x-1/2 rounded-full border border-bone/30 bg-ink-2/90 px-5 py-3 font-mono text-xs uppercase tracking-[0.15em] text-bone shadow-2xl backdrop-blur-md transition-all duration-500 ${
           toastMsg ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
         }`}
       >

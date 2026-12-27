@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 /** Page controls keep their own taps and drags. */
 export const CONTROLS =
-  "a,button,input,textarea,select,label,summary,form,video,iframe,dialog,[role=button],[role=dialog]";
+  "a,button,input,textarea,select,label,summary,form,video,iframe,dialog,[role=button],[role=dialog],[data-own-drag]";
 
 export type Hands = {
   /** Pixels dragged since the 3D scene last looked. */

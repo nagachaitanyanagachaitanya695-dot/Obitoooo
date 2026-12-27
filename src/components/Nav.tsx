@@ -8,12 +8,14 @@ import { site } from "@/content/site";
 import Logo from "./Logo";
 import RollText from "./RollText";
 import { cartStore, useCart } from "@/lib/cart";
+import CategoryBar from "./store/CategoryBar";
+import { sceneState } from "./three/sceneState";
 
 const LINKS = [
   { label: "Work", href: "/#projects" },
   { label: "Services", href: "/#services" },
   { label: "Pricing", href: "/#pricing" },
-  { label: "Shop", href: "/#shop" },
+  { label: "Store", href: "/#store" },
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact", picker: true },
 ];
@@ -57,6 +59,10 @@ export default function Nav() {
     };
   }, []);
 
+  useEffect(() => {
+    sceneState.covered = open; // the menu fills the screen: nothing behind it needs drawing
+  }, [open]);
+
   const goTo = useGo();
   const close = () => setOpen(false);
   const on = (l: { href: string; picker?: boolean }) => linkHandler(goTo, l.picker ? "#contact-picker" : l.href, close);
@@ -68,7 +74,7 @@ export default function Nav() {
         className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-blood shadow-[0_0_12px_rgba(255,43,63,0.9)]"
       />
 
-      <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[135%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
+      <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 pb-3 pt-4 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[122%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
         <nav className="flex items-center justify-between">
           <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label={`${site.domain}, home`}>
             <Logo size={34} />
@@ -119,6 +125,7 @@ export default function Nav() {
             </button>
           </div>
         </nav>
+        <CategoryBar />
       </header>
 
       {/* Mobile menu */}

@@ -25,14 +25,10 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       dragging = false,
       lastX = 0,
       lastY = 0,
-      raf = 0,
-      visible = true;
+      raf = 0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(st);
     const loop = () => {
       raf = requestAnimationFrame(loop);
-      if (!visible) return;
       if (!dragging) {
         vy *= 0.95;
         ry += vy + (interactive && !reduce ? 0.25 : 0);
@@ -40,7 +36,12 @@ export default function ProductBox({ p, interactive = true, size = 150 }: { p: P
       }
       el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     };
-    loop();
+    // out of sight it costs nothing
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) loop();
+    });
+    io.observe(st);
     if (!interactive) return () => (cancelAnimationFrame(raf), io.disconnect());
 
     const down = (e: PointerEvent) => {

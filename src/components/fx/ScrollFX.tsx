@@ -101,12 +101,6 @@ export default function ScrollFX() {
       );
       cards.forEach((c) => enter.observe(c));
 
-      // Looping glows and gradients only run while they are on screen
-      const idle = new IntersectionObserver((entries) =>
-        entries.forEach((e) => e.target.classList.toggle("anim-off", !e.isIntersecting)),
-      );
-      document.querySelectorAll(".text-gradient, .btn-glow, .btn-orb, .glow-border, .btn-shine").forEach((el) => idle.observe(el));
-
       // Thin crimson progress line along the top
       const bar = document.querySelector<HTMLElement>("[data-progress]");
       const prog = bar
@@ -159,7 +153,6 @@ export default function ScrollFX() {
         document.removeEventListener("pointerover", over);
         document.removeEventListener("pointerout", out);
         enter.disconnect();
-        idle.disconnect();
         velo.kill();
         prog?.scrollTrigger?.kill();
         window.removeEventListener("scroll", onStop);

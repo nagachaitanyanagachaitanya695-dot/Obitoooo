@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { products, site } from "@/content/site";
+import { category, offer, type Category } from "@/content/store";
+import { money } from "./cart-text";
 
 /** Tiny cart store (localStorage-backed) shared by the Shop, the Nav badge and the cart drawer. */
 type Cart = Record<string, number>;
@@ -58,23 +60,53 @@ export const useCart = () => useSyncExternalStore(cartStore.subscribe, () => car
 export const isCartOpen = () => open;
 export const useCartOpen = () => useSyncExternalStore(cartStore.subscribe, () => open, () => false);
 
-export { money } from "./cart-text";
+export { money };
 
-/** Cart ids are "productId" or "productId:variantId"; a variant line carries its own label and price. */
+/** One row of the cart, whatever it is. */
+export type Line = {
+  id: string;
+  name: string;
+  kind: string;
+  price: number;
+  /** The price is where it starts: the final one comes in a written quote. */
+  from: boolean;
+  image: string;
+  cat: Category;
+  parts: string[];
+  qty: number;
+};
+
+/** Cart ids are "productId", "productId:variantId", or the id of a website, ad or combo from the store. */
 export const cartId = (productId: string, variantId?: string) => (variantId ? `${productId}:${variantId}` : productId);
 
-export function cartLines(c: Cart) {
+export function cartLines(c: Cart): Line[] {
   return Object.entries(c)
-    .map(([id, qty]) => {
+    .map(([id, qty]): Line | null => {
       const [pid, vid] = id.split(":");
-      const base = products.find((p) => p.id === pid);
-      if (!base) return null;
-      const v = vid ? base.variants?.find((x) => x.id === vid) : undefined;
-      if (vid && !v) return null;
-      const product = v ? { ...base, id, name: `${base.name} (${v.label})`, price: v.price } : base;
-      return { product, qty };
+      const p = products.find((x) => x.id === pid);
+      if (p) {
+        const v = vid ? p.variants?.find((x) => x.id === vid) : undefined;
+        if (vid && !v) return null;
+        return { id, name: v ? `${p.name} (${v.label})` : p.name, kind: p.kind, price: v?.price ?? p.price, from: false, image: p.image, cat: "gadgets", parts: [], qty };
+      }
+      const o = offer(id);
+      if (!o) return null;
+      return { id, name: o.name, kind: o.items ? category(o.cat).one : `${category(o.cat).one}${o.time ? ` · ${o.time}` : ""}`, price: o.price, from: o.from, image: o.image, cat: o.cat, parts: o.items ? o.points : [], qty };
     })
-    .filter((l): l is NonNullable<typeof l> => l !== null);
+    .filter((l) => l !== null);
+}
+
+/** What the cart adds up to, and if that is a price or where it starts. */
+export const cartTotal = (lines: Line[]) => ({ sum: lines.reduce((n, l) => n + l.price * l.qty, 0), from: lines.some((l) => l.from) });
+
+/** The order as a message, ready to send. */
+export function orderMessage(lines: Line[]) {
+  const { sum, from } = cartTotal(lines);
+  return [
+    `Hi ${site.name}! I'd like to buy:`,
+    ...lines.map((l) => `• ${l.name}${l.parts.length ? ` (${l.parts.join(" + ")})` : l.cat === "gadgets" ? ` (${l.kind})` : ""} × ${l.qty} — ${l.from ? "from " : ""}${money(l.price * l.qty)}`),
+    `Total: ${from ? "from " : ""}${money(sum)}`,
+  ].join("\n");
 }
 
 export const TOAST_EVENT = "knc:toast";

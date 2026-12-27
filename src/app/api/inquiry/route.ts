@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { inquiryText, validateInquiry, type Inquiry } from "@/lib/inquiry";
 import { fetchWithRetry } from "@/lib/retry";
 import { dbConfigured } from "@/lib/server/db";
-import { clientIp, json, limiter, readJson, sameOrigin } from "@/lib/server/guard";
+import { countUp } from "@/lib/server/cache";
+import { clientIp, fingerprint, json, limiter, readJson, sameOrigin } from "@/lib/server/guard";
 import { emailProvider, inquiryMode, markEmailed, saveInquiry } from "@/lib/server/inbox";
 import { site } from "@/content/site";
 
@@ -59,7 +60,8 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return json({ ok: false, error: "Request blocked." }, 403);
 
   const ip = clientIp(request);
-  if (limit.blocked(ip)) return json({ ok: false, error: "Too many requests. Please wait a few minutes, or message on WhatsApp." }, 429);
+  const tooMany = () => json({ ok: false, error: "Too many requests. Please wait a few minutes, or message on WhatsApp." }, 429);
+  if (limit.blocked(ip)) return tooMany();
 
   const body = await readJson(request, MAX_BODY);
   if (!body) return json({ ok: false, error: "Invalid request, or the message is too long." }, 400);
@@ -74,6 +76,8 @@ export async function POST(request: Request) {
     return json({ ok: false, code: "not_configured", error: "Online sending isn't switched on yet. Your message was not sent. Please use WhatsApp instead." }, 501);
 
   limit.hit(ip);
+  // with Redis the count holds for all servers together
+  if (((await countUp(`inquiry:${fingerprint(ip)}`, 600)) ?? 0) > 8) return tooMany();
   const key = typeof body.key === "string" && UUID.test(body.key) ? body.key : crypto.randomUUID();
 
   let saved = false;

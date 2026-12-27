@@ -69,7 +69,7 @@ export default function RouteWatcher() {
       }
       const hash = window.location.hash;
       if (!isFirst) jump(0);
-      if (pathname === "/" && hash.length > 1) travel(hash);
+      if (hash.length > 1) travel(hash);
     };
 
     if (appState.ready) {

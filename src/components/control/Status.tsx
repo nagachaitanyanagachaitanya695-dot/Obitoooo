@@ -8,6 +8,7 @@ type Data = {
   ms?: number;
   email: string;
   replicas: number;
+  cache: string;
   region: string;
   version: string;
   counts?: { status: string; n: number }[];
@@ -30,6 +31,7 @@ export default function Status({ api }: { api: Api }) {
   const facts: [string, string][] = [
     ["Database", d.db === "ok" ? `Connected, answers in ${d.ms} ms` : d.db === "down" ? "Not answering" : "Not connected yet"],
     ["Read replicas", String(d.replicas)],
+    ["Cache", d.cache === "redis" ? "Redis, connected" : d.cache === "vercel" ? "Vercel (no Redis connected)" : "memory"],
     ["Connections", d.pools?.map((p) => `${p.open} open of ${p.max}, ${p.waiting} waiting`).join(" · ") || "None"],
     ["Email", d.email],
     ["Inquiries", d.counts?.map((c) => `${c.n} ${c.status}`).join(", ") || "None"],

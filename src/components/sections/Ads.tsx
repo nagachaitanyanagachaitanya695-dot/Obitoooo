@@ -23,7 +23,7 @@ function Frame({ children, label, ratio, bare = false }: { children: React.React
         rec
       </div>
       <div className="pointer-events-none absolute right-3 top-[11%] font-mono text-[11px] tracking-[0.2em] text-bone/80">{label}</div>
-      <div className="pointer-events-none absolute inset-0 bg-white" style={{ animation: "flash 4s infinite" }} />
+      <div className="pointer-events-none absolute inset-0 bg-white opacity-0" style={{ animation: "flash 4s infinite" }} />
       </>)}
     </div>
   );
@@ -120,7 +120,7 @@ export default function Ads() {
               <div className="relative overflow-hidden px-6 text-center">
                 <div className="font-mono text-[11px] uppercase tracking-[0.5em] text-bone/80">this winter</div>
                 <div className="mt-2 font-serif text-[clamp(2.4rem,6vw,5rem)] italic leading-none text-bone">Coming soon</div>
-                <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" style={{ animation: "sweep 3.5s ease-in-out infinite" }} />
+                <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" style={{ transform: "translateX(-120%)", animation: "sweep 3.5s ease-in-out infinite" }} />
               </div>
             </div>
             <div className="absolute bottom-[12%] left-1/2 h-px w-1/2 -translate-x-1/2 bg-gradient-to-r from-transparent via-blood to-transparent" />

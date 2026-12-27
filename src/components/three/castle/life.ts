@@ -26,13 +26,14 @@ export const MOVE = 3.4;
 
 /**
  * What the castle does when nobody touches it. Whole slabs of its walls slide past each other, runs
- * of rooms roll out like piano keys, hanging rooms travel, and now and then a blow from deep inside
- * sets everything going at once.
+ * of rooms roll out like piano keys, paper doors slam open in waves, hanging rooms travel, and every
+ * few seconds the sword strikes and sets everything going at once.
  */
 export class Life {
   moves: Move[] = [];
   private slabs: Slab[] = [];
-  private next = { slab: 0, run: 0, beat: 0 };
+  private doors: { unit: Unit; t: number; to: number }[] = [];
+  private next = { slab: 0, run: 0, beat: 0, door: 0 };
   private turn = 0;
 
   private hanging: Unit[];
@@ -72,7 +73,7 @@ export class Life {
     if (set.size > 4) return false;
     const units = all.filter((u) => set.has(u.cell!.i));
     if (units.some((u) => this.busy(u))) return false;
-    this.slabs.push({ units, axis: "y", by: by * CELL, t: time, time: 1.9 + 1.5 * Math.abs(by), done: false });
+    this.slabs.push({ units, axis: "y", by: by * CELL, t: time, time: 1.35 + 0.72 * Math.abs(by), done: false });
     return true;
   }
 
@@ -91,11 +92,13 @@ export class Life {
     for (const u of all) {
       const c = u.cell!;
       if (!c.roof) continue;
-      if (c.j === mod(j, NY) && depth(c.j + c.roof, c.i + by) > c.d - 5.3) return false; // ours, under another room
-      if (mod(c.j + c.roof, NY) === mod(j, NY) && depth(j, c.i - by) > c.d - 5.3) return false; // theirs, in our way
+      for (let step = Math.sign(by), at = step; Math.abs(at) <= Math.abs(by); at += step) {
+        if (c.j === mod(j, NY) && depth(c.j + c.roof, c.i + at) > c.d - 5.3) return false; // ours, under another room
+        if (mod(c.j + c.roof, NY) === mod(j, NY) && depth(j, c.i - at) > c.d - 5.3) return false; // theirs, in our way
+      }
     }
     // the rooms run towards smaller z as i grows
-    this.slabs.push({ units: row, axis: "z", by: -by * CELL, t: time, time: 3, done: false });
+    this.slabs.push({ units: row, axis: "z", by: -by * CELL, t: time, time: 1.7 + 0.8 * Math.abs(by), done: false });
     return true;
   }
 
@@ -116,12 +119,32 @@ export class Life {
       const u = all.find((o) => o.cell!.j === j && (o.cell!.i === i || (o.cell!.w > 1 && (o.cell!.i + 1) % NZ === i)));
       if (!u || taken.has(u)) continue;
       taken.add(u);
-      this.moves.push({ unit: u, t: time + k++ * 0.14, quarters: u.role === "turn" ? turns : 0, out, flare: 0.7 });
+      this.moves.push({ unit: u, t: time + k++ * 0.1, quarters: u.role === "turn" ? turns : 0, out, flare: 0.7 });
     }
   }
 
-  /** `strike` sends a blow through the castle; `pick` hands out a wall room that is in sight. */
-  update(time: number, dt: number, travel: number, eye: number, pace: number, pick: () => Unit | null, strike: () => void) {
+  /** Paper doors slam open, or shut, one after another along a storey, up a column or across both. */
+  private cascade(from: Unit, time: number) {
+    const c = from.cell!;
+    const all = this.wall(c.side);
+    const kind = Math.random();
+    const di = kind < 0.55 ? 1 : kind < 0.8 ? 0 : 1;
+    const dj = kind < 0.55 ? 0 : 1;
+    const way = Math.random() < 0.5 ? 1 : -1;
+    const up = Math.random() < 0.5 ? 1 : -1;
+    const to = Math.random() < 0.68 ? 1 : 0;
+    const rows = kind < 0.55 ? 2 : 1;
+    for (let s = 0; s < 10; s++)
+      for (let r = 0; r < rows; r++) {
+        const i = mod(c.i + s * way * di, NZ);
+        const j = mod(c.j + s * up * dj + r, NY);
+        const u = all.find((o) => o.cell!.j === j && (o.cell!.i === i || (o.cell!.w > 1 && (o.cell!.i + 1) % NZ === i)));
+        if (u) this.doors.push({ unit: u, t: time + s * 0.085 + r * 0.04, to });
+      }
+  }
+
+  /** `beat` is called now and then, for the sword to strike by itself; `pick` hands out a wall room that is in sight. */
+  update(time: number, dt: number, travel: number, eye: number, pace: number, pick: () => Unit | null, beat: () => void) {
     // hanging rooms travel, lock, turn and come back, each in its own time
     for (const u of this.hanging) {
       const r = u.ride;
@@ -131,9 +154,9 @@ export class Life {
       const k = r.age - n * r.every;
       const from = r.stops[n % r.stops.length];
       const to = r.stops[(n + 1) % r.stops.length];
-      const way = r.every * 0.56;
+      const way = r.every * 0.62;
       u.off.lerpVectors(from, to, lock(k / way));
-      u.spin = r.level ? 0 : n + lock((k - way - 0.1) / (r.every * 0.36));
+      u.spin = r.level ? 0 : n + lock((k - way - 0.05) / (r.every * 0.33));
     }
 
     for (let i = this.slabs.length - 1; i >= 0; i--) {
@@ -159,7 +182,18 @@ export class Life {
       for (const u of s.units) u.off[s.axis] = 0;
       this.slabs.splice(i, 1);
     }
-    for (const u of this.units) u.flare *= Math.exp(-2.2 * dt);
+    for (let i = this.doors.length - 1; i >= 0; i--) {
+      const { unit, t, to } = this.doors[i];
+      if (time < t) continue;
+      if (to && unit.doorTo < 0.5) unit.flare = Math.max(unit.flare, 0.8); // the light falls out of the room
+      unit.doorTo = to;
+      this.doors.splice(i, 1);
+    }
+    const slam = 1 - Math.exp(-13 * dt);
+    for (const u of this.units) {
+      u.flare *= Math.exp(-2.2 * dt);
+      u.door += (u.doorTo - u.door) * slam;
+    }
     for (let i = this.moves.length - 1; i >= 0; i--) {
       const m = this.moves[i];
       if (time - m.t < MOVE) continue;
@@ -169,30 +203,37 @@ export class Life {
 
     if (pace <= 0) return;
     const wait = 1 / pace;
-    // the walls never rest: one slab after another, now left, now right
+    // the walls never rest: slab after slab, now left, now right, some of them far
     if (time > this.next.slab) {
-      this.next.slab = time + (this.wide ? 0.55 : 0.8) * wait;
-      if (this.slabs.length < (this.wide ? 6 : 4)) {
+      this.next.slab = time + (this.wide ? 0.26 : 0.32) * wait;
+      if (this.slabs.length < (this.wide ? 10 : 7)) {
         // the first ones that can move, a little ahead of us and not far above or below
         for (let k = 0, done = false; k < 6 && !done; k++) {
           const side = ++this.turn % 2 ? 1 : -1;
           const way = Math.random() < 0.5 ? 1 : -1;
-          const ahead = 15 + Math.random() * (this.wide ? 46 : 36);
+          const ahead = (this.wide ? 10 : 8) + Math.random() * (this.wide ? 52 : 40);
+          const far = Math.random();
           done =
-            Math.random() < 0.6
-              ? this.column(side, Math.floor((travel + ahead) / CELL), time, way * (Math.random() < 0.25 ? 2 : 1))
-              : this.storey(side, Math.floor((eye + (Math.random() - 0.35) * 44) / CELL), time, way);
+            // for a while a wall moves up and down, then its storeys run past each other like trains
+            Math.floor(time / 6.5 + (side > 0 ? 1.4 : 0)) % 3 < 2
+              ? this.column(side, Math.floor((travel + ahead) / CELL), time, way * (far < 0.3 ? 1 : far < 0.68 ? 2 : far < 0.9 ? 3 : 4))
+              : this.storey(side, Math.floor((eye + (Math.random() - 0.4) * 44) / CELL), time, way * (far < 0.6 ? 1 : 2));
         }
       }
     }
     if (time > this.next.run) {
-      this.next.run = time + (1.5 + Math.random() * 0.8) * wait;
+      this.next.run = time + (0.8 + Math.random() * 0.6) * wait;
       const u = pick();
       if (u) this.run(u, time);
     }
+    if (time > this.next.door) {
+      this.next.door = time + (0.45 + Math.random() * 0.4) * wait;
+      const u = pick();
+      if (u) this.cascade(u, time);
+    }
     if (time > this.next.beat) {
-      if (this.next.beat) strike();
-      this.next.beat = time + (7.5 + Math.random() * 2) * wait;
+      if (this.next.beat) beat();
+      this.next.beat = time + (3.4 + Math.random() * 1.6) * wait;
     }
   }
 }

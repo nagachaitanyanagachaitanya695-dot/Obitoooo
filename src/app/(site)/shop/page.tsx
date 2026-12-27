@@ -28,7 +28,7 @@ export default function ShopPage() {
           { "@type": "ItemList", name: "KNC404 Shop", numberOfItems: listed.length, itemListElement: listed.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/shop/${p.id}`) })) },
         ]}
       />
-      <header className="px-5 pt-28 sm:px-10 sm:pt-36">
+      <header className="px-5 pt-40 sm:px-10 sm:pt-48">
         <Crumbs items={[{ name: "Shop" }]} />
         <h1 className="reveal readable mt-8 font-display text-[clamp(3rem,9vw,8rem)] uppercase leading-[0.86]" style={{ animationDelay: "60ms" }}>
           Hacking &amp; <span className="block pb-[0.1em] font-serif normal-case italic text-gradient -ml-[0.1em] pl-[0.1em]">maker gadgets.</span>

@@ -23,7 +23,8 @@ Checkout builds a message and **opens WhatsApp with it already written**; an "Or
 | Address | What it is |
 |---|---|
 | `/` | the experience. The intro plays only when a visit starts here |
-| `/shop`, `/shop/<product>` | made from `products` in `src/content/site.ts` |
+| `/store` | everything for sale in one cart: websites, ads, combos, gadgets (`src/content/store.ts`) |
+| `/shop`, `/shop/<product>` | the gadgets, made from `products` in `src/content/site.ts` |
 | `/services/<service>` | texts in `src/content/services.ts` |
 | `/work/<project>` | case studies from `src/content/studio.ts` |
 | `/<any page>.md`, `/llms.txt`, `/sitemap.md` | the same pages as plain text for AI assistants (`src/lib/markdown.ts`) |
@@ -33,6 +34,18 @@ Checkout builds a message and **opens WhatsApp with it already written**; an "Or
 - **A product that can't be delivered yet:** give it `ships: "…"`. **A product that shouldn't appear in Google yet:** `unlisted: true`.
 - **Google Search Console or Bing:** a DNS record at the domain provider is the simplest proof. Or put the code in the Vercel variable `GOOGLE_SITE_VERIFICATION` or `BING_SITE_VERIFICATION` and redeploy.
 - **Tell Bing and others about new pages:** `node scripts/indexnow.mjs` (Google uses the sitemap instead).
+
+## The store
+
+- `src/content/store.ts` puts websites (`packages`), ads (`adServices`), gadgets (`products`) and combos on one shelf. Prices come from `site.ts`, so change them there.
+- **A combo** costs what its parts cost. To give a discount, set `comboSaving` to a percentage: the old price then shows crossed out.
+- A new combo is one line in `combos`, plus a picture in `public/store/`.
+
+## Fast on every phone
+
+- **The 3D scene looks after itself** (`src/components/three/quality.ts`): it watches how long frames take, draws fewer pixels as soon as a phone falls behind or gets hot, and more when there is power to spare. Screens with 120 Hz get 60 frames. Behind the open menu or cart nothing is drawn.
+- **Small animations stay cheap**: endless ones move only `transform` and `opacity`, which the graphics chip does alone, and `src/components/Loops.tsx` pauses every one that nobody can see. Changing colours, shadows or backgrounds all the time makes phones repaint the page for every frame.
+- **Server cache** (`src/lib/server/cache.ts`): Redis when it is connected, Vercel's cache otherwise. To connect Redis: Vercel → project → Storage → Upstash for Redis → Create → Connect, then redeploy. `/api/health` and the console show which one is in use.
 
 ## Stack
 

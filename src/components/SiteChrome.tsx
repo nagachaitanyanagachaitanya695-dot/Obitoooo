@@ -7,6 +7,7 @@ import RouteWatcher from "./RouteWatcher";
 import Footer from "./sections/Footer";
 import CinematicIntroLoader from "./CinematicIntroLoader";
 import LateDrawers from "./LateDrawers";
+import Loops from "./Loops";
 
 /** Everything around the public pages. The private console doesn't load any of it. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <CinematicIntroLoader />
       <SmoothScroll />
       <RouteWatcher />
+      <Loops />
       <Preloader />
       <Cursor />
       <Experience />

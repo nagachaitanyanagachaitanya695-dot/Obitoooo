@@ -41,7 +41,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         ]}
       />
       {/* Header */}
-      <header className="px-5 pb-12 pt-32 sm:px-10 sm:pt-40">
+      <header className="px-5 pb-12 pt-44 sm:px-10 sm:pt-52">
         <Link
           href="/#projects"
           className="reveal inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-bone/85 transition-colors hover:text-bone"

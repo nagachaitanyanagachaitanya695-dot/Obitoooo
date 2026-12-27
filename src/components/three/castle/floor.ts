@@ -81,7 +81,7 @@ export class Floor {
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
   /** Front to back, so panels hide what is behind them. */
-  constructor(shared: Record<string, THREE.IUniform>) {
+  constructor(shared: Record<string, THREE.IUniform>, wide: boolean) {
     const g = panel();
     const n = COLS * ROWS;
     this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -94,6 +94,8 @@ export class Floor {
       new THREE.ShaderMaterial({
         vertexShader: floorVertex,
         fragmentShader: floorFragment,
+        // phones light fewer lamps and look into the mirror fewer times
+        defines: wide ? { LAMPS: 8, LOOKS: 4 } : { LAMPS: 6, LOOKS: 3 },
         side: THREE.DoubleSide,
         uniforms: {
           ...shared,

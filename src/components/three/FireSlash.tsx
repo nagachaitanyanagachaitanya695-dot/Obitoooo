@@ -33,6 +33,7 @@ const PAIRS: [Element, Element][] = [
 // screen), brightness
 const WIDE = [
   [0.5, 0.04, 0.3, 0.9, 1],
+  [0, 0, 1.02, 0.95, 0.5],
   [0, 0, 1.12, 1.08, 0.28],
   [0, 0, 1.02, 0.95, 0.6],
   [0, 0, 1.02, 0.95, 0.5],
@@ -48,7 +49,7 @@ const WIDE = [
   [0, 0, 0.3, 0.45, 1],
 ];
 const PHONE = WIDE.map(([, y, , , level], i) =>
-  i === 0 ? [0.2, -0.13, 0.6, 0.5, 0.9] : i === 13 ? [0, 0, 0.7, 0.3, 1] : i === 1 ? [0, 0, 1, 0.66, 0.4] : [0, y, 1.05, 0.95, level * 0.8],
+  i === 0 ? [0.2, -0.13, 0.6, 0.5, 0.9] : i === 14 ? [0, 0, 0.7, 0.3, 1] : i === 2 ? [0, 0, 1, 0.66, 0.4] : [0, y, 1.05, 0.95, level * 0.8],
 );
 
 /** A strip of paint whose spine is rewritten every frame. */
@@ -71,35 +72,83 @@ class Stroke {
     this.mesh = new THREE.Mesh(g, material);
     this.mesh.frustumCulled = false;
   }
-  /** `at` gives a point of the spine and returns [0..1 head to tail, half width, length along]. */
-  write(at: (i: number, out: THREE.Vector3) => [number, number, number]) {
-    const pts: THREE.Vector3[] = [];
-    const info: [number, number, number][] = [];
-    for (let i = 0; i < this.n; i++) {
-      const p = new THREE.Vector3();
-      info.push(at(i, p));
-      pts.push(p);
+  private pts = new Float32Array(0);
+  private info = new Float32Array(0);
+  /** `at` puts a point of the spine into `out`, and into `ink`: 0..1 head to tail, half width, length along. */
+  write(at: (i: number, out: THREE.Vector3, ink: Ink) => void) {
+    const n = this.n;
+    if (!this.pts.length) {
+      this.pts = new Float32Array(n * 3);
+      this.info = new Float32Array(n * 3);
     }
-    const t = new THREE.Vector3();
-    const eye = new THREE.Vector3();
-    const old = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i < this.n; i++) {
-      t.subVectors(pts[Math.max(i - 1, 0)], pts[Math.min(i + 1, this.n - 1)]);
-      eye.set(-pts[i].x, -pts[i].y, 6 - pts[i].z);
-      t.cross(eye);
-      if (t.lengthSq() < 1e-8) t.copy(old);
-      t.normalize();
-      old.copy(t);
-      const [u, w, s] = info[i];
+    const { pts, info } = this;
+    for (let i = 0; i < n; i++) {
+      at(i, P, INK);
+      pts[i * 3] = P.x;
+      pts[i * 3 + 1] = P.y;
+      pts[i * 3 + 2] = P.z;
+      info[i * 3] = INK.u;
+      info[i * 3 + 1] = INK.w;
+      info[i * 3 + 2] = INK.s;
+    }
+    const pos = this.pos.array as Float32Array;
+    const ink = this.ink.array as Float32Array;
+    let ox = 0;
+    let oy = 1;
+    let oz = 0;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(i - 1, 0) * 3;
+      const b = Math.min(i + 1, n - 1) * 3;
+      const x = pts[i * 3];
+      const y = pts[i * 3 + 1];
+      const z = pts[i * 3 + 2];
+      // across the stroke, facing the eye
+      const tx = pts[a] - pts[b];
+      const ty = pts[a + 1] - pts[b + 1];
+      const tz = pts[a + 2] - pts[b + 2];
+      const ex = -x;
+      const ey = -y;
+      const ez = 6 - z;
+      let cx = ty * ez - tz * ey;
+      let cy = tz * ex - tx * ez;
+      let cz = tx * ey - ty * ex;
+      const l = Math.sqrt(cx * cx + cy * cy + cz * cz);
+      if (l < 1e-4) {
+        cx = ox;
+        cy = oy;
+        cz = oz;
+      } else {
+        cx /= l;
+        cy /= l;
+        cz /= l;
+      }
+      ox = cx;
+      oy = cy;
+      oz = cz;
+      const w = info[i * 3 + 1];
       for (let k = 0; k < 2; k++) {
         const side = k ? 1 : -1;
-        this.pos.setXYZ(i * 2 + k, pts[i].x + t.x * w * side, pts[i].y + t.y * w * side, pts[i].z + t.z * w * side);
-        this.ink.setXYZ(i * 2 + k, u, side, s);
+        const o = (i * 2 + k) * 3;
+        pos[o] = x + cx * w * side;
+        pos[o + 1] = y + cy * w * side;
+        pos[o + 2] = z + cz * w * side;
+        ink[o] = info[i * 3];
+        ink[o + 1] = side;
+        ink[o + 2] = info[i * 3 + 2];
       }
     }
     this.pos.needsUpdate = this.ink.needsUpdate = true;
   }
 }
+type Ink = { u: number; w: number; s: number };
+// used over and over, so that drawing fire leaves nothing behind to clean up
+const P = new THREE.Vector3();
+const INK: Ink = { u: 0, w: 0, s: 0 };
+const ink = (o: Ink, u: number, w: number, s: number) => {
+  o.u = u;
+  o.w = w;
+  o.s = s;
+};
 
 /**
  * Hand-painted anime fire that coils around the katana. The finger leaves burning slashes, and
@@ -169,6 +218,7 @@ export default function FireSlash() {
     nextArc: 0,
     burst: 0,
     cut: false,
+    struck: 0,
     orb: { y: 0, r: 0, age: Infinity },
   });
 
@@ -191,7 +241,7 @@ export default function FireSlash() {
     let rh = lh * halfH;
 
     // at the end of the page the fire circles the contact button
-    const last = smoothstep(12.2, 13, at);
+    const last = smoothstep(13.2, 14, at);
     if (last > 0) {
       if (++S.orb.age > 15) {
         const box = document.querySelector("#contact .btn-orb")?.getBoundingClientRect();
@@ -235,6 +285,11 @@ export default function FireSlash() {
       arc(x, y, wide ? 1.7 : 1.05, a, 1, 0.55);
       arc(x, y, wide ? 1.15 : 0.7, a + 2.6, -1, 0.8);
     }
+    // now and then the sword strikes by itself: the fire flares up with it
+    if (S.struck !== flame.struck) {
+      S.struck = flame.struck;
+      S.burst = 0.7;
+    }
     const cut = at > 0.06;
     if (cut && !S.cut && !s.sub) arc(0, 0, halfW * 0.95, 2.5, -1, wide ? 0.34 : 0.7, -0.2);
     S.cut = cut;
@@ -259,7 +314,7 @@ export default function FireSlash() {
     for (let i = 0; i < count; i++) {
       const stroke = gl.coils[i];
       const own = 0.86 + i * 0.16;
-      stroke.write((j, p) => {
+      stroke.write((j, p, o) => {
         const u01 = j / (stroke.n - 1);
         const a = S.run * (1 - i * 0.07) + i * 2.4 - u01 * (4.6 + around * 1.2);
         // coil: up the blade and back down again
@@ -276,7 +331,7 @@ export default function FireSlash() {
         // one loop always stays in front of the next, so they never cut through each other
         const oz = -1 - i * 0.5 + Math.sin(b + t * 0.25) * (wide ? 2.4 : 1.5);
         p.set(lerp(ox, hx, around), lerp(oy, hy, around), lerp(oz, hz, around));
-        return [u01, thick * (1 - i * 0.16), a * (wide ? 1.0 : 0.7)];
+        ink(o, u01, thick * (1 - i * 0.16), a * (wide ? 1.0 : 0.7));
       });
     }
 
@@ -286,7 +341,7 @@ export default function FireSlash() {
     gl.finger.mesh.visible = S.trail.length > 3;
     if (gl.finger.mesh.visible) {
       const n = S.trail.length;
-      gl.finger.write((j, p) => {
+      gl.finger.write((j, p, o) => {
         const f = (j / (gl.finger.n - 1)) * (n - 1);
         const a = S.trail[Math.floor(f)];
         const b = S.trail[Math.min(Math.floor(f) + 1, n - 1)];
@@ -296,7 +351,7 @@ export default function FireSlash() {
         p.y *= 5.5 / 6.6;
         const own = j / (gl.finger.n - 1);
         // the front stays pointed while the slash burns out
-        return [Math.max(own, lerp(a.age, b.age, m)), lerp(a.w, b.w, m) * smoothstep(0, 0.2, own), lerp(a.s, b.s, m)];
+        ink(o, Math.max(own, lerp(a.age, b.age, m)), lerp(a.w, b.w, m) * smoothstep(0, 0.2, own), lerp(a.s, b.s, m));
       });
     }
 
@@ -309,13 +364,13 @@ export default function FireSlash() {
       if (life >= 1) return;
       const open = 1 - Math.pow(1 - Math.min(life * 1.9, 1), 3);
       const r = a.size * (0.65 + 0.5 * (1 - Math.pow(1 - life, 3)));
-      stroke.write((j, p) => {
+      stroke.write((j, p, o) => {
         const u01 = j / (stroke.n - 1);
         const ang = a.from + a.way * (open * 5 - u01 * 4.4 * open);
         const x = Math.cos(ang) * r;
         const y = Math.sin(ang) * r * a.flat;
         p.set(a.x + x * 0.86 - y * 0.5, a.y + x * 0.5 + y * 0.86, a.z + Math.sin(ang) * r * 0.35);
-        return [u01, Math.min(a.size * 0.34, 0.6) * smoothstep(0, 0.6, open), -a.way * ang * a.size + i];
+        ink(o, u01, Math.min(a.size * 0.34, 0.6) * smoothstep(0, 0.6, open), -a.way * ang * a.size + i);
       });
       const m = (stroke.mesh.material as THREE.ShaderMaterial).uniforms;
       m.uFade.value = smoothstep(0.45, 1, life);

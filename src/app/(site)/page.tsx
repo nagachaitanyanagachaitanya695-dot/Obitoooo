@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
+import Shelf from "@/components/store/Shelf";
 import Manifesto from "@/components/sections/Manifesto";
 import Work from "@/components/sections/Work";
 import Projects from "@/components/sections/Projects";
@@ -75,6 +76,7 @@ export default function Home() {
       <JsonLd graph={graph} />
       <main id="main">
         <Hero />
+        <Shelf />
         <Manifesto />
         <Work />
         <Projects />

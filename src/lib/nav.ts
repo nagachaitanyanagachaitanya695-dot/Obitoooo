@@ -9,6 +9,7 @@ import { openContact } from "./contact";
  * One way to follow any internal link, from any page:
  *  - "/#section" or "#section": scroll there on the home page, or go home and then scroll
  *  - "#contact": open the contact picker (it lives in the layout, so it works everywhere)
+ *  - "/path#section": the same on any other page
  *  - "/path": client-side navigation
  */
 export function useGo() {
@@ -26,11 +27,12 @@ export function useGo() {
         openContact();
         return;
       }
-      if (pathname === "/") {
+      const page = href.slice(0, i) || "/";
+      if (pathname === page) {
         scrollToTarget(hash === "#top" ? 0 : hash);
         return;
       }
-      router.push(hash === "#top" ? "/" : `/${hash}`);
+      router.push(hash === "#top" ? page : `${page}${hash}`);
     },
     [router, pathname],
   );

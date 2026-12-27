@@ -1,15 +1,26 @@
-/** Darks fall away and colours deepen; a veil keeps the page's words readable. */
+/** Darks fall away and colours deepen. */
 const finish = /* glsl */ `
-uniform vec4 uShade;     // darker behind the words: centre x, width, how much, all over
-uniform vec4 uVeil;      // darker above and below: how much, where it ends, how much, where it ends
-vec4 finish(vec3 c, vec2 s, float dark) {
+vec4 finish(vec3 c) {
   c = max(mix(vec3(dot(c, vec3(.3, .55, .15))), c, 1.05), 0.);
-  c *= 1.4 * (c + .007) / (c + .062);
-  float shade = uShade.z * (1. - smoothstep(0., uShade.y, abs(s.x - uShade.x)));
-  float veil = max(uVeil.x * smoothstep(uVeil.y, 1., s.y), uVeil.z * smoothstep(uVeil.w, 0., s.y));
-  return vec4(c * (1. - shade) * (1. - veil) * uShade.w * dark, 1.);
+  return vec4(c * 1.4 * (c + .007) / (c + .062), 1.);
 }
 `;
+
+/**
+ * Once everything in the castle is drawn, one sheet over all of it darkens what stands behind the
+ * page's words. Done here a single time, instead of in every room for every pixel.
+ */
+export const veilFragment = /* glsl */ `
+uniform vec4 uShade;     // darker behind the words: centre x, width, how much, all over
+uniform vec4 uVeil;      // darker above and below: how much, where it ends, how much, where it ends
+uniform float uDark;
+varying vec2 vAt;
+void main() {
+  vec2 s = vAt * .5 + .5;
+  float shade = uShade.z * (1. - smoothstep(0., uShade.y, abs(s.x - uShade.x)));
+  float veil = max(uVeil.x * smoothstep(uVeil.y, 1., s.y), uVeil.z * smoothstep(uVeil.w, 0., s.y));
+  gl_FragColor = vec4(vec3((1. - shade) * (1. - veil) * uShade.w * uDark), 1.);
+}`;
 
 /** Everything is placed around the castle's own camera, so it can fly without moving the sword. */
 export const vertex = /* glsl */ `
@@ -101,12 +112,11 @@ export const fragment = finish + /* glsl */ `
 uniform sampler2D uWood;
 uniform sampler2D uLight;
 uniform float uLamp;
-uniform float uDark;
+uniform float uPaper;     // how much light the paper lets through
 uniform vec3 uFire[2];
 uniform vec3 uFireTone[2];
 uniform vec4 uRoom;      // where the paper wall stands, the back wall, the floor, 1 if it has them
 uniform vec4 uLamps[6];
-uniform vec2 uScreen;
 varying vec4 vMap;
 varying vec3 vSky;
 varying vec3 vView;
@@ -146,7 +156,10 @@ void main() {
     vec3 l = texture2D(uLight, vMap.zw).rgb;
     l *= l;
     float lamp = mix(l.g, l.r, vLife.x) * 4. * vLife.y;
-    vec3 light = warm(lamp) + l.b * vSky * (1. - .75 * vLife.w);
+    vec3 light = warm(lamp) + l.b * vSky * (1. - .8 * vLife.w);
+    // paper lets the lamps behind it through: closed rooms glow like lanterns
+    float paper = step(.5, vLife.w);
+    light += paper * vBright * vLife.y * uPaper * (.55 + .45 * smoothstep(0., .5, lamp));
 #ifdef NEAR
     vec3 n = normalize(vFace);
     float air = l.b * .75 + .25;
@@ -197,7 +210,7 @@ void main() {
 #ifdef MIRROR
   gl_FragColor = vec4(c, 1.);
 #else
-  gl_FragColor = finish(c, gl_FragCoord.xy / uScreen, uDark);
+  gl_FragColor = finish(c);
 #endif
 }`;
 
@@ -212,12 +225,11 @@ uniform vec2 uShift;
 uniform vec3 uMistUp;
 uniform vec3 uMistDown;
 uniform vec3 uMistFar;
-uniform float uDark;
 varying vec2 vAt;
 void main() {
   vec3 dir = normalize(vec3((vAt - uShift) / uLens.xy, -1.) * uEye);
   vec3 c = mix(uMistDown, uMistUp, smoothstep(-.55, .55, dir.y)) + uMistFar * exp(-dot(dir.xy, dir.xy) * 5.);
-  gl_FragColor = finish(c, vAt * .5 + .5, uDark);
+  gl_FragColor = finish(c);
 }`;
 
 /** The great floor: polished boards that carry the lamps, the fire and the blade upside down. */
@@ -254,7 +266,7 @@ uniform vec3 uDim[3];
 uniform vec3 uBright[3];
 uniform vec3 uFire[2];
 uniform vec3 uFireTone[2];
-uniform vec4 uLampAt[8];   // standing lamps, from the eye; how bright
+uniform vec4 uLampAt[LAMPS]; // standing lamps, from the eye; how bright
 uniform vec3 uBlade[2];    // both ends of the sword, in front of the eye
 uniform vec3 uBladeTone;
 uniform vec3 uMistUp;
@@ -262,7 +274,6 @@ uniform vec3 uMistDown;
 uniform vec3 uMistFar;
 uniform float uThick;
 uniform vec2 uScreen;
-uniform float uDark;
 varying vec3 vWorld;
 varying vec3 vView;
 varying vec2 vWood;
@@ -284,7 +295,7 @@ void main() {
   }
   vec3 n = normalize(vFace);
   vec3 light = uAbove * (.06 + .1 * n.y);
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < LAMPS; i++) {
     vec3 d = uLampAt[i].xyz - vWorld;
     float a = dot(d, d);
     float l = uLampAt[i].w * (max(dot(n, d), 0.) / sqrt(a) * .8 + .2) * 6. / (1.2 + a * 1.5);
@@ -315,9 +326,10 @@ void main() {
     vec2 m = s + vec2((board - .5) * .0045 + n.x * .12, (wood.r - .12) * .009 + n.z * .1);
     // drawn out towards us, the way polish smears a light
     vec3 r = texture2D(uMirror, m).rgb * .26;
-    for (int i = 1; i < 5; i++) {
-      float k = float(i) * float(i) * .0056;
-      r += (texture2D(uMirror, m + vec2(0., k)).rgb + texture2D(uMirror, m - vec2(0., k * 1.5)).rgb) * (.12 - float(i) * .012);
+    for (int i = 1; i <= LOOKS; i++) {
+      float s = float(i) / float(LOOKS);
+      float k = s * s * .09;
+      r += (texture2D(uMirror, m + vec2(0., k)).rgb + texture2D(uMirror, m - vec2(0., k * 1.5)).rgb) * (.48 - s * .19) / float(LOOKS);
     }
     c += r * r / (r + .035) * fres * grain * 3.4;
     // lacquer keeps the colour of a light that wood would swallow
@@ -341,7 +353,7 @@ void main() {
   float thick = far * uThick;
   float fog = 1. - exp(-thick * thick);
   c = mix(c, mix(uMistDown, uMistUp, smoothstep(-.55, .55, dir.y)) + uMistFar * exp(-dot(dir.xy, dir.xy) * 5.), fog);
-  gl_FragColor = finish(c, s, uDark);
+  gl_FragColor = finish(c);
 }`;
 
 /** Folded paper: cranes and parasols. The shape's own code folds it (`p`) and paints it. */
@@ -386,8 +398,6 @@ uniform vec3 uMistUp;
 uniform vec3 uMistDown;
 uniform vec3 uMistFar;
 uniform float uThick;
-uniform vec2 uScreen;
-uniform float uDark;
 varying vec3 vWorld;
 varying vec3 vView;
 varying vec3 vFold;
@@ -424,6 +434,69 @@ void main() {
 #ifdef MIRROR
   gl_FragColor = vec4(c, 1.);
 #else
-  gl_FragColor = finish(c, gl_FragCoord.xy / uScreen, uDark);
+  gl_FragColor = finish(c);
 #endif
+}`;
+
+/** Light without a surface: it is added to the picture, sinks into the mist and hides behind what stands in front. */
+export const glowVertex = /* glsl */ `
+attribute vec4 iAt;    // from the eye; what it is
+attribute vec4 iU;     // half of it sideways; its own number
+attribute vec4 iV;     // half of it upwards; seed
+attribute vec4 iTone;
+uniform mat3 uEye;
+uniform vec4 uLens;
+uniform vec2 uShift;
+uniform float uThick;
+varying vec2 vAt;
+flat varying vec4 vKind;  // what it is, its own number, seed
+flat varying vec3 vTone;
+void main() {
+  vec3 world = iAt.xyz + iU.xyz * position.x + iV.xyz * position.y;
+  vec3 at = uEye * world;
+  gl_Position = vec4(at.x * uLens.x - uShift.x * at.z, at.y * uLens.y - uShift.y * at.z, at.z * uLens.z + uLens.w, -at.z);
+  vAt = position.xy;
+  vKind = vec4(iAt.w, iU.w, iV.w, 0.);
+  float thick = length(iAt.xyz) * uThick;
+  vTone = iTone.rgb * exp(-thick * thick * .7);
+}`;
+export const glowFragment = /* glsl */ `
+varying vec2 vAt;
+flat varying vec4 vKind;
+flat varying vec3 vTone;
+float lane(float n) { return fract(sin(n * 91.7 + 3.1) * 4375.5); }
+void main() {
+  int kind = int(vKind.x + .5);
+  float r = length(vAt);
+  vec3 c = vec3(0.);
+  if (kind == 0) c = vTone * pow(max(1. - r, 0.), 3.);
+  else if (kind == 1) {
+    // a shock ring, thin and hot outside, soft inside
+    float edge = smoothstep(.98, .93, r) * smoothstep(.72, .93, r);
+    float ray = .75 + .25 * lane(floor(atan(vAt.y, vAt.x) * 11.));
+    c = vTone * (edge * ray + .05 * smoothstep(.3, .9, r) * step(r, .95));
+  } else if (kind == 2) {
+    float x = abs(vAt.x);
+    c = vTone * (1. - x) * smoothstep(-1., .8, vAt.y) * smoothstep(1., .85, vAt.y);
+  } else if (kind == 3) {
+    // a crescent: white heat on its edge, then the element, then loose brush strands
+    float x = vAt.x;
+    float thick = .62 * pow(max(1. - x * x, 0.), 1.15) + .0001;
+    float f = (.82 - 1.05 * x * x - vAt.y) / thick; // 0 on the outer edge, 1 on the inner one
+    float w = fwidth(f) + .002;
+    float s = x * 17. + vKind.z * 31.;
+    float end = .35 + .75 * lane(floor(s)) - pow(abs(fract(s) - .5) * 2., 2.) * .3;
+    float inside = smoothstep(-w, w, f) * smoothstep(1., .92, abs(x));
+    float body = inside * smoothstep(end + .12, end - .12, f);
+    vec3 hot = mix(vec3(1.), vTone / max(max(vTone.r, max(vTone.g, vTone.b)), .001), smoothstep(.04, .3, f + vKind.y * .2));
+    float most = max(vTone.r, max(vTone.g, vTone.b));
+    c = hot * most * body * mix(1.25, .5, smoothstep(0., .8, f));
+    c += vTone * .35 * inside * exp(-max(f, 0.) * 2.2);
+  } else {
+    // light that falls out of an open room: strongest at the door, gone at its far end
+    float y = vAt.y * .5 + .5;
+    float x = abs(vAt.x) / mix(.62, 1., y);
+    c = vTone * pow(1. - y, 1.7) * smoothstep(1., .35, x);
+  }
+  gl_FragColor = vec4(c, 0.);
 }`;

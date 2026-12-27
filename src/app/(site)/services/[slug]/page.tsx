@@ -56,7 +56,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           crumbList([{ name: s.name, path: `/services/${s.slug}` }]),
         ]}
       />
-      <header className="px-5 pb-6 pt-28 sm:px-10 sm:pt-36">
+      <header className="px-5 pb-6 pt-40 sm:px-10 sm:pt-48">
         <Crumbs items={[{ name: s.name }]} />
         <h1 className="reveal readable mt-8 max-w-5xl font-display text-[clamp(3.1rem,9.5vw,8.5rem)] uppercase leading-[0.86]" style={{ animationDelay: "60ms" }}>
           {s.h1}

@@ -11,7 +11,7 @@ export default function LegalPage({ kicker, title, intro, sections }: { kicker: 
     { href: "/refunds", label: "Refund & Cancellation" },
   ];
   return (
-    <main id="main" className="relative px-5 pb-24 pt-32 sm:px-10 sm:pt-40">
+    <main id="main" className="relative px-5 pb-24 pt-44 sm:px-10 sm:pt-52">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="reveal inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-bone/85 hover:text-bone">
           ← Back to KNC

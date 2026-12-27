@@ -4,6 +4,7 @@ import { sceneState, smoothstep } from "./sceneState";
 /** Homepage sections in page order. */
 export const SECTIONS = [
   "#top",
+  "#store",
   "#manifesto",
   "#work",
   "#projects",
@@ -29,7 +30,7 @@ export class SectionTracker {
   update(delta: number) {
     const s = sceneState;
     const vh = window.innerHeight;
-    let target = 7; // inner pages: the calm "about" look
+    let target = 8; // inner pages: the calm "about" look
     if (!s.sub) {
       // measured now and then, and at once when the window takes another shape
       if (++this.age > 40 || Math.abs(vh - this.vh) > vh * 0.15) {
@@ -43,7 +44,7 @@ export class SectionTracker {
       target = 0;
       const centre = s.y + vh / 2;
       for (let i = 1; i < SECTIONS.length; i++) {
-        const from = this.tops[i] - (i === 1 ? 0.3 : 0) * vh;
+        const from = this.tops[i] - (i < 3 ? 0.3 : 0) * vh;
         target += smoothstep(from, from + 0.6 * vh, centre);
       }
     }

@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/server/admin";
+import { cacheKind } from "@/lib/server/cache";
 import { dbConfigured, poolStats, primary, read, replicaCount } from "@/lib/server/db";
 import { json } from "@/lib/server/guard";
 import { emailProvider } from "@/lib/server/inbox";
@@ -6,7 +7,7 @@ import { emailProvider } from "@/lib/server/inbox";
 export async function GET(request: Request) {
   const no = await requireAdmin(request);
   if (no) return no;
-  const base = { email: emailProvider() ?? "off", replicas: replicaCount(), region: process.env.VERCEL_REGION ?? "local", version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local" };
+  const base = { cache: cacheKind(), email: emailProvider() ?? "off", replicas: replicaCount(), region: process.env.VERCEL_REGION ?? "local", version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local" };
   if (!dbConfigured()) return json({ ...base, db: "off" });
   try {
     const t = performance.now();

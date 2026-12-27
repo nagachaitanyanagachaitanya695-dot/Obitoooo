@@ -12,6 +12,7 @@ import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
+import { Quality, sharpness } from "./quality";
 
 const damp = THREE.MathUtils.damp;
 
@@ -164,45 +165,50 @@ function Effects() {
   );
 }
 
-/** Finds how sharp this device can draw the scene without stuttering. */
-function AdaptiveResolution() {
+/** Keeps an eye on the frames and draws sharper or simpler as the device allows. */
+function Governor({ quality }: { quality: Quality }) {
   const setDpr = useThree((s) => s.setDpr);
-  const gl = useThree((s) => s.gl);
-  const acc = useRef({ time: 0, frames: 0, slow: 0, from: 0, done: false });
   useFrame((_, dt) => {
-    const a = acc.current;
-    if (a.done || !appState.ready || dt > 0.25) return;
-    a.time += dt;
-    if (++a.frames < 30) return;
-    const avg = a.time / a.frames;
-    a.time = a.frames = 0;
-    if (avg < 1 / 45) return;
-    const dpr = gl.getPixelRatio();
-    const least = 0.75;
-    a.from ||= dpr;
-    a.slow ||= avg;
-    // One big step when far behind, since every change costs a hitch of its own
-    if (dpr > least) return setDpr(Math.max(least, dpr - (avg > 1 / 32 ? 0.5 : 0.25)));
-    a.done = true;
-    if (avg < a.slow * 0.93) sceneState.lite = avg > 1 / 40;
-    else {
-      // Fewer pixels changed nothing. Battery savers hold phones at 30 frames, and then sharp is better
-      setDpr(a.from);
-      sceneState.lite = avg > 1 / 28;
-    }
+    if (!appState.ready || !quality.frame(dt)) return;
+    setDpr(quality.sharpness);
+    sceneState.lite = quality.lite;
   });
   return null;
 }
 
-/** Phones start a little less sharp, unless they are strong ones. */
-function sharpest() {
-  if (window.innerWidth >= 768) return 1.5;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  return !/Android/.test(navigator.userAgent) || (memory ?? 4) >= 8 ? 1.5 : 1.25;
+/**
+ * Draws the frames. Screens that refresh 120 times a second get 60: twice the work would only make
+ * the phone hot, and a hot phone stutters. Nothing is drawn while a menu or the cart covers the page.
+ */
+function Pace({ paused }: { paused: boolean }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    if (paused) return;
+    let id = 0;
+    let n = 0;
+    let last = 0;
+    let shown = 0;
+    let gap = 16.7; // between two refreshes of the screen
+    const tick = (now: number) => {
+      id = requestAnimationFrame(tick);
+      const d = now - last;
+      last = now;
+      if (d > 3 && d < gap * 1.5) gap += (d - gap) * 0.06;
+      const every = Math.max(1, Math.floor(1000 / gap / 58));
+      if (++n % every) return;
+      if (sceneState.covered && now - shown < 400) return;
+      shown = now;
+      advance(now / 1000);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [advance, paused]);
+  return null;
 }
 
 export default function Scene() {
   const [paused, setPaused] = useState(appState.intro === "playing");
+  const [quality] = useState(() => new Quality(...sharpness()));
   useEffect(() => {
     const on = () => setPaused(appState.intro === "playing");
     on();
@@ -211,8 +217,8 @@ export default function Scene() {
   }, []);
   return (
     <Canvas
-      frameloop={paused ? "never" : "always"}
-      dpr={[1, sharpest()]}
+      frameloop="never"
+      dpr={quality.sharpness}
       gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
@@ -220,7 +226,8 @@ export default function Scene() {
       onCreated={({ gl }) => gl.setClearColor("#000000")}
     >
       <ScrollSampler />
-      <AdaptiveResolution />
+      <Pace paused={paused} />
+      <Governor quality={quality} />
       <Rig />
       <Castle />
       <FireSlash />
