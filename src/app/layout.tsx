@@ -15,29 +15,26 @@ const notoJp = Noto_Serif_JP({
   preload: false,
 });
 
+const TITLE = `${site.brand}: 3D Website Design Studio & Gadget Shop, India`;
 const DESCRIPTION =
-  "KNC is an independent creative technology studio: cinematic 3D websites, e-commerce, branding and scroll-stopping ads, designed and built by hand. Clear prices and fixed quotes.";
+  "One-person studio from India: cinematic websites from ₹14,999, online stores, branding and ads. Plus a shop for Flipper Zero, ESP32 and RP2040 gadgets.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`, template: `%s · ${site.name}` },
+  title: { default: TITLE, template: `%s | ${site.brand}` },
   description: DESCRIPTION,
-  applicationName: site.name,
+  applicationName: site.brand,
   keywords: ["creative developer", "3D website", "WebGL", "Three.js", "Next.js", "web design India", "e-commerce website", "branding", "video ads", "knc404"],
-  authors: [{ name: site.name, url: site.url }],
-  creator: site.name,
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    locale: "en_IN",
-    title: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`,
-    description: DESCRIPTION,
+  authors: [{ name: site.brand, url: site.url }],
+  creator: site.brand,
+  // Codes that prove to Google and Bing who owns the site. Set them in Vercel, no code change needed
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — Cinematic 3D Websites, E-commerce, Branding & Ads`,
-    description: DESCRIPTION,
-  },
+  // Shared links show each page's own title and description
+  openGraph: { type: "website", siteName: site.brand, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false, email: false },
 };

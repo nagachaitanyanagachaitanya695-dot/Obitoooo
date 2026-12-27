@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseStudies } from "@/content/studio";
 import CtaBand from "@/components/CtaBand";
+import JsonLd from "@/components/JsonLd";
+import { abs, crumbList, STUDIO } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -16,10 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = caseStudies.find((c) => c.slug === slug);
   if (!p) return {};
   return {
-    title: `${p.title} — ${p.category} case study`,
+    title: `${p.title}: ${p.category.toLowerCase()} case study`,
     description: p.summary,
-    alternates: { canonical: `/work/${p.slug}` },
-    openGraph: { title: `${p.title} — KNC case study`, description: p.summary, images: [{ url: p.cover }], type: "article" },
+    alternates: { canonical: `/work/${p.slug}`, types: { "text/markdown": `/work/${p.slug}.md` } },
+    openGraph: { title: `${p.title}: a KNC404 case study`, description: p.summary, images: [{ url: p.cover }], type: "article" },
   };
 }
 
@@ -32,6 +34,12 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
   return (
     <main id="main" className="relative">
+      <JsonLd
+        graph={[
+          { "@type": "CreativeWork", "@id": `${abs(`/work/${p.slug}`)}#work`, name: p.title, description: p.summary, url: abs(`/work/${p.slug}`), image: abs(p.cover), dateCreated: p.year, genre: p.category, creator: { "@id": STUDIO } },
+          crumbList([{ name: p.title, path: `/work/${p.slug}` }]),
+        ]}
+      />
       {/* Header */}
       <header className="px-5 pb-12 pt-32 sm:px-10 sm:pt-40">
         <Link

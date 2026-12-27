@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/work/knc-dev", destination: "/work/knc404", permanent: true }];
   },
+  /** Every page also exists as plain text: /shop/flipper-zero.md */
+  async rewrites() {
+    return [{ source: "/:path*\\.md", destination: "/md/:path*" }];
+  },
   async headers() {
     // Kept for a day, then refreshed in the background while the old copy shows instantly
     const media = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }];
@@ -59,6 +63,7 @@ const nextConfig: NextConfig = {
       { source: "/castle/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/ads/:file*", headers: media },
       { source: "/products/:file*", headers: media },
+      { source: "/shop/share/:file*", headers: media },
       { source: "/work/:file(.+\\.(?:jpg|png|webp|avif|mp4))", headers: media },
     ];
   },

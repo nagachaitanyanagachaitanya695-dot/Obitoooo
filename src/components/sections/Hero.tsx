@@ -172,7 +172,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <div className="h-fade pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-bone/70 sm:bottom-5">
-        <span className="font-mono text-[8px] uppercase tracking-[0.3em]">Scroll</span>
+        <span className="hidden font-mono text-[8px] uppercase tracking-[0.3em] sm:block">Scroll</span>
         <div className="h-4 w-px animate-bounce bg-current" style={{ animationDuration: "2s" }} />
       </div>
     </section>

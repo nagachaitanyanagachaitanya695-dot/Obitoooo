@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { products } from "@/content/site";
@@ -55,9 +56,12 @@ export default function Shop() {
             </span>
           </h2>
         </div>
-        <p className="max-w-sm text-bone/85">
-          Spin every piece in 3D, drag it, flick it. Add what you like to the cart and order straight on WhatsApp.
-        </p>
+        <div className="max-w-sm">
+          <p className="text-bone/85">Spin every piece in 3D, drag it, flick it. Add what you like to the cart and order straight on WhatsApp.</p>
+          <Link href="/shop" className="mt-4 inline-block py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-bone transition-colors hover:text-blood">
+            Compare all products <span aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
 
       <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -86,7 +90,11 @@ export default function Shop() {
                 </div>
                 <div className="p-6 [transform:translateZ(30px)]">
                   <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">{p.kind}</div>
-                  <h3 className="mt-2 font-serif text-4xl italic leading-none">{p.name}</h3>
+                  <h3 className="mt-2 font-serif text-4xl italic leading-none">
+                    <Link href={`/shop/${p.id}`} className="transition-colors hover:text-blood">
+                      {p.name}
+                    </Link>
+                  </h3>
                   {p.maker && (
                     <a href={p.maker.url} target="_blank" rel="noopener noreferrer" className="mt-2 block font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 hover:text-bone">
                       by {p.maker.name} ↗
@@ -126,12 +134,17 @@ export default function Shop() {
                           </dl>
                         )}
                         {p.inBox && (<div><div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">In the box</div><ul className="mt-1 list-disc space-y-1 pl-5">{p.inBox.map((f) => <li key={f}>{f}</li>)}</ul></div>)}
+                        {p.ships && <p className="text-ember">{p.ships}</p>}
                         {p.options && <p className="text-bone/95">{p.options}</p>}
                         {p.note && <p className="text-xs text-bone/80">{p.note}</p>}
                       </div>
                     </details>
                   )}
-                  <div className="mt-6 flex items-center gap-3">
+                  <Link href={`/shop/${p.id}`} className="mt-4 inline-block py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/90 transition-colors hover:text-blood">
+                    Full page <span aria-hidden>→</span>
+                    <span className="sr-only"> for {p.name}</span>
+                  </Link>
+                  <div className="mt-5 flex items-center gap-3">
                     <Magnetic strength={0.2} className="flex-1">
                       <button
                         onClick={() => add(id, label)}

@@ -13,6 +13,14 @@ const jump = (y: number) => {
   window.scrollTo(0, y);
 };
 
+const find = (hash: string) => {
+  try {
+    return document.querySelector(hash);
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Keeps the persistent layout (3D scene, smooth scroll, nav) in step with the current route:
  *  - inner pages get the calm ambient scene
@@ -30,6 +38,25 @@ export default function RouteWatcher() {
     sceneState.sub = pathname !== "/";
     const isFirst = first.current;
     first.current = false;
+    let timer = 0;
+
+    /** The home page loads its sections in parts: set off once the wanted one is there and the page has stopped growing. */
+    const travel = (hash: string) => {
+      let height = 0;
+      let calm = 0;
+      let looks = 0;
+      const look = () => {
+        if (window.scrollY > 60 || window.location.hash !== hash) return; // the visitor is already going somewhere
+        const h = document.documentElement.scrollHeight;
+        calm = h === height && find(hash) ? calm + 1 : 0;
+        height = h;
+        if (calm >= 3 || (++looks > 50 && find(hash))) {
+          getLenis()?.resize();
+          scrollToTarget(hash);
+        } else if (looks <= 50) timer = window.setTimeout(look, 90);
+      };
+      look();
+    };
 
     const settle = () => {
       getLenis()?.resize();
@@ -41,25 +68,22 @@ export default function RouteWatcher() {
         return;
       }
       const hash = window.location.hash;
-      if (pathname === "/" && hash.length > 1) {
-        let el: Element | null = null;
-        try {
-          el = document.querySelector(hash);
-        } catch {}
-        if (el) {
-          setTimeout(() => scrollToTarget(hash), 60);
-          return;
-        }
-      }
       if (!isFirst) jump(0);
+      if (pathname === "/" && hash.length > 1) travel(hash);
     };
 
     if (appState.ready) {
       const id = requestAnimationFrame(() => requestAnimationFrame(settle));
-      return () => cancelAnimationFrame(id);
+      return () => {
+        cancelAnimationFrame(id);
+        clearTimeout(timer);
+      };
     }
     window.addEventListener(READY_EVENT, settle, { once: true });
-    return () => window.removeEventListener(READY_EVENT, settle);
+    return () => {
+      window.removeEventListener(READY_EVENT, settle);
+      clearTimeout(timer);
+    };
   }, [pathname]);
 
   return null;

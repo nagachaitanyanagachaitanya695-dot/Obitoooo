@@ -40,6 +40,14 @@ export default function About() {
               </p>
             ))}
           </div>
+          <dl className="ab-fade glass mt-10 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-3xl p-6 sm:p-7">
+            {about.facts.map((f) => (
+              <div key={f.k} className="col-span-2 grid grid-cols-subgrid items-baseline">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">{f.k}</dt>
+                <dd className="text-bone/95">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="ab-fade mt-10 flex items-center gap-4">
             <EyeMark className="h-14 w-14" />
             <div>

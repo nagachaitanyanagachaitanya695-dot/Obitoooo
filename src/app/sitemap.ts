@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
+import { servicePages } from "@/content/services";
 import { site } from "@/content/site";
 import { caseStudies } from "@/content/studio";
+import { abs, listed } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const page = (path: string, images: string[] = []) => ({ url: abs(path), lastModified: site.updated, ...(images.length ? { images: images.map(abs) } : {}) });
   return [
-    { url: `${site.url}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    ...caseStudies.map((c) => ({ url: `${site.url}/work/${c.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...["privacy", "terms", "refunds"].map((p) => ({ url: `${site.url}/${p}`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.3 })),
+    page("/", ["/opengraph-image.jpg"]),
+    page("/shop"),
+    ...listed.map((p) => page(`/shop/${p.id}`, [p.image])),
+    ...servicePages.map((s) => page(`/services/${s.slug}`)),
+    ...caseStudies.map((c) => page(`/work/${c.slug}`, [c.cover])),
+    ...["/privacy", "/terms", "/refunds"].map((p) => page(p)),
   ];
 }

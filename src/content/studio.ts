@@ -173,8 +173,19 @@ export const placeholders: { category: Category; title: string; text: string }[]
 
 export const about = {
   title: "A one-person studio that builds like a team.",
+  /** One sentence that stands on its own: for search engines and AI answers. */
+  short:
+    "KNC404 is a one-person creative technology studio from India. It designs and codes 3D websites, business sites and online stores, makes branding and video ads, and runs a shop for hacking and maker gadgets such as Flipper Zero, ESP32 and RP2040 tools.",
+  facts: [
+    { k: "Name", v: "KNC404, or just KNC" },
+    { k: "Based in", v: "India, working with clients worldwide" },
+    { k: "Websites", v: "from ₹14,999, ready in 1 to 8 weeks" },
+    { k: "Video ads", v: "from ₹1,999" },
+    { k: "Shop", v: "Flipper Zero, ESP32 and RP2040 tools" },
+    { k: "Contact", v: "WhatsApp, Instagram or email" },
+  ],
   body: [
-    "KNC is an independent creative developer from India. Every site, ad and identity on this page is designed and built by KNC: concept, 3D, motion, code and launch.",
+    "KNC404, or just KNC, is an independent creative developer from India. Every site, ad and identity on this page is designed and built by KNC: concept, 3D, motion, code and launch.",
     "The work sits where websites meet cinema: interfaces with depth, motion with intent, and pages people actually remember. Small businesses and creators get the kind of site usually reserved for big-agency budgets.",
   ],
   principles: [
@@ -234,6 +245,7 @@ export const terms = {
 };
 
 export const faq = [
+  { q: "What is KNC404?", a: "KNC404 is a one-person creative technology studio from India. It designs and codes 3D websites, business sites and online stores, makes branding and video ads, and runs a shop for hacking and maker gadgets." },
   { q: "How much does a website cost?", a: "Packages start at ₹14,999 for a one-page cinematic site, ₹22,999 for a full multi-page 3D website and ₹30,000 for a fully custom 3D experience. You get a fixed written quote before any work begins." },
   { q: "How long does it take?", a: "Usually 1–2 weeks for Launch, 3–4 weeks for Studio and 5–8 weeks for Legendary, counted from the advance payment and receiving your content." },
   { q: "What do I need to provide?", a: "Your logo (if you have one), text about your business, photos or product images, and links to sites you like. If you don't have some of these, we can plan for them in the quote." },
@@ -241,6 +253,7 @@ export const faq = [
   { q: "Can I edit the website myself later?", a: "Yes on Studio and Legendary, which include a CMS for your content. On Launch, small text updates during the support period are included." },
   { q: "Do you work with clients outside India?", a: "Yes. Everything happens online over WhatsApp, Instagram or email, and calls can be scheduled across time zones." },
   { q: "Will my 3D website be slow on phones?", a: "Every build is tested on phones. 3D scenes are tuned for mobile, and the site still works if a device can't run WebGL." },
+  { q: "Do you sell Flipper Zero and other hacking gadgets?", a: "Yes. The shop has Flipper Zero, LILYGO T-Embed CC1101, M5Stack Cardputer, USB Rubber Ducky and RP2040 boards, with prices in rupees. You order on WhatsApp, and availability and delivery time are confirmed there." },
   { q: "Who owns the website when it's finished?", a: "You do. Ownership of the final design and code passes to you once the final payment is made. See the Terms for details." },
   { q: "What if I want to cancel?", a: "See the Refund & Cancellation Policy. In short: cancel before design work starts and your advance is refunded in full." },
 ];

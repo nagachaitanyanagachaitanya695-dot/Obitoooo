@@ -13,38 +13,54 @@ import ScrollFX from "@/components/fx/ScrollFX";
 import CtaBand from "@/components/CtaBand";
 import { site } from "@/content/site";
 import { faq, studioServices } from "@/content/studio";
+import { servicePages } from "@/content/services";
+import JsonLd from "@/components/JsonLd";
 import { inquiryMode } from "@/lib/server/inbox";
+import { abs, STUDIO } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
 };
 
-/** Structured data: who KNC is, what's offered, and the FAQ. Facts only. */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ProfessionalService",
-      "@id": `${site.url}/#studio`,
-      name: site.name,
-      url: site.url,
-      description: "Creative technology studio: cinematic 3D websites, e-commerce, branding and video ads.",
-      image: `${site.url}/opengraph-image.jpg`,
-      areaServed: "Worldwide",
-      priceRange: "₹₹",
-      sameAs: [site.instagram],
-      makesOffer: studioServices.map((s) => ({
+/** Who KNC404 is, what it offers, and the FAQ. Facts only, and all of them are on the page. */
+const graph = [
+  {
+    "@type": "WebSite",
+    "@id": `${site.url}/#website`,
+    url: site.url,
+    name: site.brand,
+    alternateName: [site.name, site.domain],
+    inLanguage: "en",
+    publisher: { "@id": STUDIO },
+  },
+  {
+    "@type": ["Organization", "OnlineStore"],
+    "@id": STUDIO,
+    name: site.brand,
+    alternateName: site.name,
+    url: site.url,
+    logo: `${site.url}/apple-icon.png`,
+    image: `${site.url}/opengraph-image.jpg`,
+    description: "One-person creative technology studio from India: 3D websites, online stores, branding and video ads, plus a shop for hacking and maker gadgets.",
+    address: { "@type": "PostalAddress", addressCountry: "IN" },
+    areaServed: "Worldwide",
+    knowsAbout: ["3D website design", "WebGL", "E-commerce websites", "Branding", "Video ads", "Flipper Zero", "ESP32", "RP2040"],
+    sameAs: [site.instagram],
+    makesOffer: studioServices.map((x) => {
+      const page = servicePages.find((p) => p.id === x.id);
+      return {
         "@type": "Offer",
-        itemOffered: { "@type": "Service", name: s.title, description: s.text },
-        ...(s.from ? { priceSpecification: { "@type": "PriceSpecification", minPrice: s.from, priceCurrency: "INR" } } : {}),
-      })),
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    },
-  ],
-};
+        itemOffered: { "@type": "Service", name: x.title, description: x.text, ...(page ? { url: abs(`/services/${page.slug}`) } : {}) },
+        ...(x.from ? { priceSpecification: { "@type": "PriceSpecification", minPrice: x.from, priceCurrency: "INR" } } : {}),
+      };
+    }),
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${site.url}/#faq`,
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
 
 /** Sections that get the 3D tilt-in scroll effect. */
 const FX = ({ children }: { children: React.ReactNode }) => (
@@ -56,7 +72,7 @@ const FX = ({ children }: { children: React.ReactNode }) => (
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd graph={graph} />
       <main id="main">
         <Hero />
         <Manifesto />

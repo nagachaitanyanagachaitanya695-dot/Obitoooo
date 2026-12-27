@@ -7,6 +7,10 @@ export const site = {
   domain: "knc404.com",
   /** Where the site lives. Links, previews and search engines all use this address. */
   url: "https://knc404.com",
+  /** The name search engines and AI answers should use. "KNC" alone means many other things. */
+  brand: "KNC404",
+  /** When the words, prices or pages last changed: tells search engines what is new. */
+  updated: "2026-12-27",
   handle: "obito.dev_404",
   role: "Freelance Developer",
   tagline: "Cinematic 3D websites, cinematic ads and a store full of drops.",
@@ -126,6 +130,12 @@ export const currency = "₹";
 
 export type Product = {
   id: string; name: string; kind: string; price: number; image: string; hue: number; badge?: string;
+  /** Who makes it, and in a few words what it is: used on the product's own page and in search results. */
+  brand?: string; short: string;
+  /** For something that can't be delivered yet: what is known about when. Shown wherever it is sold. */
+  ships?: string;
+  /** In the shop, but not offered to search engines and AI tools until the owner has confirmed the listing. */
+  unlisted?: boolean;
   /** Pick-one options (e.g. flash size); each becomes its own cart line with its own price. */
   variants?: { id: string; label: string; price: number }[];
   variantLabel?: string;
@@ -136,6 +146,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: "flipper-zero", name: "Flipper Zero", kind: "Layer ZERO · pocket multi-tool", price: 60000, image: "/products/flipper-zero.jpg", hue: 12,
+    brand: "Flipper Devices", short: "a pocket multi-tool for Sub-GHz radio, RFID, NFC, infrared and GPIO",
     desc: "Layer ZERO: the offline security and hardware tool. A pocket-sized multi-tool that reads, emulates and analyses everyday radio, RFID, NFC and infrared signals, with a huge community app library and a companion mobile app.",
     features: [
       "Sub-GHz radio with a signal analyzer: capture, record and replay your own remotes and sensors (usable frequencies depend on your region)",
@@ -155,7 +166,9 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "flipper-one", name: "Flipper One", kind: "Layer ONE · network-connected Linux platform", price: 40776, image: "/products/flipper-one.jpg", hue: 22, badge: "New",
+    id: "flipper-one", name: "Flipper One", kind: "Layer ONE · network-connected Linux platform", price: 40776, image: "/products/flipper-one-clean.jpg", hue: 22, badge: "Coming 2027",
+    brand: "Flipper Devices", short: "a pocket Linux computer with Wi-Fi 6E, two Ethernet ports and add-on 5G or SDR modules",
+    ships: "Not shipping yet: Flipper Devices plans the first deliveries from July 2027.",
     variantLabel: "Bundle",
     variants: [
       { id: "base", label: "Base unit", price: 40776 },
@@ -163,17 +176,17 @@ export const products: Product[] = [
       { id: "retail", label: "Standard retail", price: 54694 },
       { id: "ultimate", label: "Ultimate bundle", price: 73957 },
     ],
-    desc: "Layer ONE: the network-connected Linux platform. Where Flipper Zero (Layer ZERO) is an offline hardware tool, Flipper One is a pocket Linux computer with fast networking, a cellular modem and SDR radio, built for networking, radio and hardware work.",
+    desc: "Layer ONE: the network-connected Linux platform. Where Flipper Zero (Layer ZERO) is an offline hardware tool, Flipper One is a pocket Linux computer with fast networking, built for networking, radio and hardware work. 5G and SDR radio are add-on modules, so they depend on the bundle.",
     features: [
       "Linux computer in your pocket: use it as a desktop or a TV media box",
-      "Wi-Fi 6E, Ethernet and a 5G cellular modem",
+      "Wi-Fi 6E and two Gigabit Ethernet ports",
       "Works as a router, a VPN device and a packet analyzer",
-      "SDR radio, plus USB device emulation",
-      "M.2 module slots for add-on hardware",
+      "5G or LTE modem and SDR radio as add-on modules",
+      "M.2 slot for add-on hardware, plus USB device emulation",
       "Can double as a power bank",
       "FlipCTL control tool and a GPIO header for your own electronics",
     ],
-    specs: [["Layer", "ONE (network-connected Linux platform)"], ["OS", "Linux"], ["Networking", "Wi-Fi 6E, Ethernet, 5G cellular modem"], ["Radio", "SDR radio, USB device emulation"], ["Expansion", "M.2 modules, GPIO"], ["Roles", "Router, VPN, packet analyzer, power bank, desktop, media box"]],
+    specs: [["Layer", "ONE (network-connected Linux platform)"], ["OS", "Linux"], ["Networking", "Wi-Fi 6E, 2 × Gigabit Ethernet"], ["Add-on modules", "5G or LTE modem, SDR radio (depends on the bundle)"], ["Expansion", "M.2 slot, GPIO header"], ["Roles", "Router, VPN, packet analyzer, power bank, desktop, media box"]],
     inBox: ["Flipper One in the bundle you pick (base, SDR or ultimate: exact contents confirmed on WhatsApp)"],
     options: "Pick your bundle on the card. Availability and delivery time are confirmed on WhatsApp after you order.",
     note: "Independent reseller listing; brand and product names belong to their owners. Features are taken from the maker's Layer ONE overview and may change before release. Use only on networks, devices and systems you own or have written permission to test.",
@@ -181,6 +194,7 @@ export const products: Product[] = [
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
     id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1634, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
+    brand: "RDH Robotics", short: "a 2.4 GHz radio research tool with an OLED screen and a robot eye", unlisted: true,
     desc: "Scan. Hop. Chat. Play. A pocket-sized 2.4 GHz RF research tool and robot eye companion, all in 48 × 40 × 22 mm.",
     features: [
       "Wi-Fi Hopper & BLE Sweeper: fast 2.4 GHz channel hopping (Wi-Fi 1-11, full-band CH 0-124) for authorized interference testing",
@@ -203,6 +217,7 @@ export const products: Product[] = [
   },
   {
     id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 984, image: "/products/usb-d-byte.jpg", hue: 350,
+    brand: "RDH Robotics", short: "a thumb-drive-sized RP2040 board for USB automation and learning",
     variantLabel: "Flash size",
     variants: [{ id: "4mb", label: "4 MB", price: 984 }, { id: "8mb", label: "8 MB", price: 1134 }, { id: "16mb", label: "16 MB", price: 1234 }],
     desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
@@ -222,6 +237,7 @@ export const products: Product[] = [
   },
   {
     id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "/products/t-embed-cc1101.jpg", hue: 348,
+    brand: "LILYGO", short: "an ESP32-S3 wireless lab with Sub-GHz, 2.4 GHz, NFC and infrared",
     desc: "A compact all-in-one wireless lab built around the ESP32-S3. Wi-Fi and BLE sit alongside Sub-GHz, 2.4 GHz, NFC/RFID and infrared in a single desktop-and-pocket device with a rotary encoder and colour screen.",
     features: [
       "ESP32-S3 with Wi-Fi and Bluetooth LE",
@@ -237,7 +253,8 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 4860, image: "/products/m5-cardputer.jpg", hue: 200,
+    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 4860, image: "/products/m5-cardputer-clean.jpg", hue: 200,
+    brand: "M5Stack", short: "a card-sized ESP32-S3 computer with a real 56-key keyboard",
     desc: "A credit-card-sized pocket computer built on the M5StampS3 (ESP32-S3), with a real 56-key QWERTY keyboard so you can type, code and run tools without a phone or laptop.",
     features: [
       "56-key physical QWERTY keyboard",
@@ -254,6 +271,7 @@ export const products: Product[] = [
   },
   {
     id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 13499, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
+    brand: "Hak5", short: "a USB keystroke injection tool scripted with DuckyScript",
     desc: "The well-known keystroke-injection tool. It looks like an ordinary flash drive but types a prepared script into the computer it is plugged into, which makes it a staple for IT and security teams testing endpoint controls and automating repetitive input.",
     features: [
       "Presents itself as a USB keyboard (HID)",
@@ -268,6 +286,7 @@ export const products: Product[] = [
   },
   {
     id: "rp2040-usb-dongle", name: "Waveshare RP2040-One (4 MB)", kind: "RP2040 USB board", price: 599, image: "/products/rp2040-usb-dongle.jpg", hue: 340,
+    brand: "Waveshare", short: "a small USB-A RP2040 board for CircuitPython, MicroPython or C",
     desc: "A small, low-cost USB-A board that uses the same RP2040 chip as the USB D-Byte. It is a bare board, so you flash open-source CircuitPython or Pico-Ducky firmware yourself and it acts as a keyboard or mouse automation tool.",
     features: [
       "Dual-core Arm Cortex-M0+ RP2040 at up to 133 MHz",
@@ -282,6 +301,7 @@ export const products: Product[] = [
   },
   {
     id: "digispark-attiny85", name: "Digispark ATtiny85", kind: "Tiny USB dev board", price: 279, image: "/products/digispark-attiny85.jpg", hue: 60,
+    short: "a tiny, very low-cost USB board programmed from the Arduino IDE",
     desc: "An ultra-compact, very low-cost microcontroller board that plugs straight into USB. A long-time favourite for simple Arduino-based USB HID scripting and macro automation.",
     features: [
       "ATtiny85 8-bit AVR microcontroller",

@@ -3,29 +3,32 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
-import { site } from "@/content/site";
+import { servicePages } from "@/content/services";
+import { products, site } from "@/content/site";
 import { linkHandler, useGo } from "@/lib/nav";
 import RollText from "../RollText";
 import { channels } from "@/lib/contact";
 
+const SHOWN = ["flipper-zero", "flipper-one", "t-embed-cc1101", "m5-cardputer", "hak5-rubber-ducky"];
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
-    title: "Studio",
+    title: "Services",
+    links: [...servicePages.map((s) => ({ label: s.name, href: `/services/${s.slug}` })), { label: "Pricing", href: "/#pricing" }, { label: "Start a project", href: "/#book" }],
+  },
+  {
+    title: "Shop",
     links: [
-      { label: "Services", href: "/#services" },
-      { label: "Process", href: "/#process" },
-      { label: "Pricing", href: "/#pricing" },
-      { label: "About", href: "/#about" },
-      { label: "FAQ", href: "/#faq" },
+      { label: "All products", href: "/shop" },
+      ...products.filter((p) => SHOWN.includes(p.id)).map((p) => ({ label: p.name.replace("LILYGO ", "").replace(" Plus", "").replace("M5Stack ", "").replace(" Kit", "").replace("Hak5 USB ", ""), href: `/shop/${p.id}` })),
     ],
   },
   {
-    title: "Work",
+    title: "Studio",
     links: [
       { label: "Projects", href: "/#projects" },
-      { label: "Shop", href: "/#shop" },
-      { label: "Ads", href: "/#ads" },
-      { label: "Start a project", href: "/#book" },
+      { label: "Process", href: "/#process" },
+      { label: "About", href: "/#about" },
+      { label: "FAQ", href: "/#faq" },
     ],
   },
   {
@@ -56,11 +59,11 @@ export default function Footer() {
 
   return (
     <footer ref={root} className="relative z-10 overflow-hidden border-t border-bone/20 bg-ink/85 px-5 pt-16 backdrop-blur-sm sm:px-10">
-      <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
-        <div>
-          <div className="font-display text-3xl uppercase leading-none">{site.name}</div>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-[1.4fr_1fr_1fr_0.9fr_1fr_0.9fr]">
+        <div className="col-span-2 lg:col-span-1">
+          <div className="font-display text-3xl uppercase leading-none">{site.brand}</div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/85">
-            Independent creative technology studio. Cinematic 3D websites, e-commerce, branding and ads, designed and built by {site.name}.
+            {site.brand}, or just {site.name}, is an independent creative technology studio from India: 3D websites, online stores, branding and ads, plus a shop for hacking and maker gadgets.
           </p>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80">Replies within a day · India · Remote worldwide</p>
         </div>

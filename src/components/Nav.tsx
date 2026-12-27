@@ -70,7 +70,7 @@ export default function Nav() {
 
       <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 py-5 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[135%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
         <nav className="flex items-center justify-between">
-          <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label="KNC home">
+          <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label={`${site.domain}, home`}>
             <Logo size={34} />
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-bone max-[359px]:tracking-[0.04em]">
               <RollText>{site.domain}</RollText>
@@ -96,10 +96,10 @@ export default function Nav() {
             <button
               onClick={() => cartStore.setOpen(true)}
               className="relative flex h-11 items-center gap-2 rounded-full border border-bone/35 px-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
-              aria-label={`Open cart (${count} items)`}
             >
-              Cart
+              Cart{" "}
               <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] ${count ? "bg-blood text-ink" : "bg-bone/10 text-bone/85"}`}>{count}</span>
+              <span className="sr-only">{count === 1 ? "item" : "items"}, open</span>
             </button>
             <a
               href="/#book"

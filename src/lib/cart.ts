@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { currency, products, site } from "@/content/site";
+import { products, site } from "@/content/site";
 
 /** Tiny cart store (localStorage-backed) shared by the Shop, the Nav badge and the cart drawer. */
 type Cart = Record<string, number>;
@@ -58,7 +58,7 @@ export const useCart = () => useSyncExternalStore(cartStore.subscribe, () => car
 export const isCartOpen = () => open;
 export const useCartOpen = () => useSyncExternalStore(cartStore.subscribe, () => open, () => false);
 
-export const money = (n: number) => `${currency}${n.toLocaleString("en-IN")}`;
+export { money } from "./cart-text";
 
 /** Cart ids are "productId" or "productId:variantId"; a variant line carries its own label and price. */
 export const cartId = (productId: string, variantId?: string) => (variantId ? `${productId}:${variantId}` : productId);

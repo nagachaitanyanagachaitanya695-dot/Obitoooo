@@ -37,5 +37,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!_next|api|work|privacy|terms|refunds)[^/.]+)",
+  matcher: "/((?!_next|api|work|shop|services|md|privacy|terms|refunds)[^/.]+)",
 };

@@ -57,6 +57,7 @@ export default function CartDrawer() {
           open ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!open}
+        inert={!open}
         aria-label="Cart"
       >
         <div className="flex items-center justify-between border-b border-bone/20 px-6 py-5">

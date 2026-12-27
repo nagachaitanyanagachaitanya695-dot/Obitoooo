@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
-  description: "How cancellations and refunds work for KNC projects and store orders.",
+  description: "How to cancel a KNC404 project or store order, when you get your money back, what can be returned, and how fast refunds are paid.",
   alternates: { canonical: "/refunds" },
 };
 

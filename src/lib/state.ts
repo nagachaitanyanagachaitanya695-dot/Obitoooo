@@ -25,5 +25,6 @@ export const markIntroPlayed = () => sessionStorage.setItem(INTRO_KEY, "1");
 
 export const shouldPlayIntro = () =>
   appState.intro !== "done" &&
+  window.location.pathname === "/" &&
   !sessionStorage.getItem(INTRO_KEY) &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

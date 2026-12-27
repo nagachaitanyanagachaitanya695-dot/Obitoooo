@@ -18,6 +18,22 @@ The castle's models and their light are worked out in advance and live in `publi
 
 Checkout builds a message and **opens WhatsApp with it already written**; an "Or via Instagram DM" button copies the same message. The booking form is saved in the site's own inbox (Postgres) and falls back to WhatsApp if that is unavailable. Email, WhatsApp and Instagram are set in `site` in `src/content/site.ts`.
 
+## Pages and search engines
+
+| Address | What it is |
+|---|---|
+| `/` | the experience. The intro plays only when a visit starts here |
+| `/shop`, `/shop/<product>` | made from `products` in `src/content/site.ts` |
+| `/services/<service>` | texts in `src/content/services.ts` |
+| `/work/<project>` | case studies from `src/content/studio.ts` |
+| `/<any page>.md`, `/llms.txt`, `/sitemap.md` | the same pages as plain text for AI assistants (`src/lib/markdown.ts`) |
+| `/sitemap.xml`, `/robots.txt` | for search engines |
+
+- **Changed a price, a text or a product?** Also set `updated` in `src/content/site.ts` to today, so search engines know.
+- **A product that can't be delivered yet:** give it `ships: "…"`. **A product that shouldn't appear in Google yet:** `unlisted: true`.
+- **Google Search Console or Bing:** a DNS record at the domain provider is the simplest proof. Or put the code in the Vercel variable `GOOGLE_SITE_VERIFICATION` or `BING_SITE_VERIFICATION` and redeploy.
+- **Tell Bing and others about new pages:** `node scripts/indexnow.mjs` (Google uses the sitemap instead).
+
 ## Stack
 
 | | |

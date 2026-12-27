@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import EyeMark from "./EyeMark";
@@ -8,9 +9,17 @@ import { appState, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, should
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
-  const [done, setDone] = useState(false);
+  const pathname = usePathname();
+  // A visit that starts on an inner page opens at once, without this curtain
+  const [inner] = useState(pathname !== "/");
+  const [done, setDone] = useState(inner);
 
   useEffect(() => {
+    if (inner && !appState.ready) {
+      appState.ready = true;
+      window.dispatchEvent(new Event(READY_EVENT));
+      return;
+    }
     const el = root.current;
     if (!el) return;
     if (appState.ready) {
@@ -89,7 +98,7 @@ export default function Preloader() {
       cancelAnimationFrame(raf);
       window.removeEventListener(SCENE_READY_EVENT, onScene);
     };
-  }, []);
+  }, [inner]);
 
   if (done) return null;
 

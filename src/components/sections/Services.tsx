@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { servicePages } from "@/content/services";
 import { studioServices } from "@/content/studio";
 import { money } from "@/lib/cart";
 import { requestBooking } from "@/lib/booking";
@@ -48,25 +50,43 @@ export default function Services() {
       </div>
 
       <div className="sv-grid mt-16 grid gap-5 [perspective:1400px] sm:grid-cols-2 lg:grid-cols-3">
-        {studioServices.map((s, i) => (
+        {studioServices.map((s, i) => {
+          const page = servicePages.find((x) => x.id === s.id);
+          return (
           <div key={s.id} className="sv-card">
             <Tilt className="glass flex h-full flex-col rounded-3xl p-7" max={6}>
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.25em] text-ash">
                 <span className="text-blood">{String(i + 1).padStart(2, "0")}</span>
                 <span>{s.from ? `from ${money(s.from)}` : "Quoted per project"}</span>
               </div>
-              <h3 className="mt-10 font-serif text-[2.1rem] italic leading-none">{s.title}</h3>
+              <h3 className="mt-10 font-serif text-[2.1rem] italic leading-none">
+                {page ? (
+                  <Link href={`/services/${page.slug}`} className="transition-colors hover:text-blood">
+                    {s.title}
+                  </Link>
+                ) : (
+                  s.title
+                )}
+              </h3>
               <p className="mt-4 flex-1 text-sm leading-relaxed text-bone/85">{s.text}</p>
-              <button
-                onClick={() => requestBooking({ service: SERVICE_FOR[s.id] })}
-                data-cursor="START"
-                className="mt-8 self-start rounded-full border border-blood px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-blood transition-colors hover:bg-blood hover:text-ink"
-              >
-                Enquire →
-              </button>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <button
+                  onClick={() => requestBooking({ service: SERVICE_FOR[s.id] })}
+                  data-cursor="START"
+                  className="rounded-full border border-blood px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-blood transition-colors hover:bg-blood hover:text-ink"
+                >
+                  Enquire →
+                </button>
+                {page && (
+                  <Link href={`/services/${page.slug}`} className="py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-bone/90 transition-colors hover:text-bone">
+                    Prices &amp; details<span className="sr-only"> for {s.title}</span>
+                  </Link>
+                )}
+              </div>
             </Tilt>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
