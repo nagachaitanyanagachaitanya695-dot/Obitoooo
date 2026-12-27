@@ -134,10 +134,13 @@ export const offer = (id: string) => offers.find((o) => o.id === id);
 export const offersIn = (cat: Category) => offers.filter((o) => o.cat === cat);
 /** What the parts of a combo cost one by one. */
 export const partsPrice = (o: Offer) => (o.items ?? []).reduce((n, i) => n + (offer(i)?.price ?? 0), 0);
+const cut = (o: Offer, percent: number) => Math.round((o.price * percent) / 100);
+/** What something costs today, for everybody. `newYear`: is that offer on? */
+export const priceNow = (o: Offer, newYear: boolean) => (o.deal && newYear ? o.price - cut(o, deals.newYear.percent) : o.price);
 /** What something costs with every offer it can get. */
-export const bestPrice = (o: Offer) => (o.deal ? o.price - Math.round((o.price * deals.follow) / 100) - (o.price >= deals.first.from ? deals.first.off : 0) : o.price);
+export const bestPrice = (o: Offer, newYear: boolean) => (o.deal ? priceNow(o, newYear) - cut(o, deals.follow) - (o.price >= deals.first.from ? deals.first.off : 0) : o.price);
 /** The lowest price in a category. */
-export const startsAt = (cat: Category) => Math.min(...offersIn(cat).map((o) => o.price));
+export const startsAt = (cat: Category, newYear = false) => Math.min(...offersIn(cat).map((o) => priceNow(o, newYear)));
 
 /** The first shelf people see: something from everything. */
 export const picks = ["web-launch", "ad-reel", "combo-launch", "flipper-zero", "web-studio", "ad-product", "combo-usb", "t-embed-cc1101"].map((id) => offer(id)!);

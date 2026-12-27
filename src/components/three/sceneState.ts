@@ -9,6 +9,7 @@ export const sceneState = {
   work: 0, // 0..1 progress through the Work flythrough
   workRaw: -1, // unclamped work progress (negative = not reached yet)
   workVis: 0, // 0..1 visibility of the 3D gallery
+  turned: 0, // how far the castle's gravity has been turned by dragging, in radians
   pulse: 0, // 0..1 energy from the last click/tap, decays quickly
   shape: 0, // 0..1 how much the particles have left the hero disc for a section shape
   px: 1, // how finely the 3D is drawn: its own pixels for each CSS pixel

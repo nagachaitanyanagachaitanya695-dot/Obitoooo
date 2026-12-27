@@ -1,3 +1,5 @@
+import { newYearOn } from "@/content/deals";
+import { Season } from "@/lib/season";
 import SmoothScroll from "./SmoothScroll";
 import Preloader from "./Preloader";
 import Cursor from "./Cursor";
@@ -12,7 +14,7 @@ import Loops from "./Loops";
 /** Everything around the public pages. The private console doesn't load any of it. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <Season on={newYearOn()}>
       <CinematicIntroLoader />
       <SmoothScroll />
       <RouteWatcher />
@@ -24,6 +26,6 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <div className="relative z-10">{children}</div>
       <Footer />
       <LateDrawers />
-    </>
+    </Season>
   );
 }

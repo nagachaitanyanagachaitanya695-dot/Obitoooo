@@ -27,6 +27,15 @@ export default function CartDeals({ r }: { r: ReturnType<typeof reckon> }) {
   return (
     <fieldset className="rounded-2xl border border-ember/50 bg-ember/[0.07] p-4">
       <legend className="px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ember">Your offers</legend>
+      {r.newYear > 0 && (
+        <p className="flex min-h-11 items-center gap-3 text-sm leading-snug">
+          {tick(true)}
+          <span className="flex-1">
+            Happy New Year: <b className="font-medium">{deals.newYear.percent}% off</b> for everybody until {dealText.until}
+          </span>
+          <span className="font-mono text-xs text-ember">−{money(r.newYear)}</span>
+        </p>
+      )}
       <button onClick={() => pickDeal({ follow: !claim.follow })} aria-pressed={claim.follow} className="flex min-h-11 w-full items-center gap-3 text-left text-sm leading-snug">
         {tick(claim.follow)}
         <span className="flex-1">

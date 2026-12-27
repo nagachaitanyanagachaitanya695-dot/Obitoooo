@@ -103,22 +103,24 @@ export function cartLines(c: Cart): Line[] {
 /** What the cart adds up to, and if that is a price or where it starts. */
 export const cartTotal = (lines: Line[]) => ({ sum: lines.reduce((n, l) => n + l.price * l.qty, 0), from: lines.some((l) => l.from) });
 
-/** What a cart costs with the offers that were picked. */
-export function reckon(lines: Line[], c: Claim) {
+/** What a cart costs with the offers that were picked, and with the New Year offer if it is on. */
+export function reckon(lines: Line[], c: Claim, party: boolean) {
   const { sum, from } = cartTotal(lines);
   /** The part of the cart the offers count for. */
   const base = lines.reduce((n, l) => n + (l.deal ? l.price * l.qty : 0), 0);
   const big = base >= deals.first.from;
+  const newYear = party ? Math.round((base * deals.newYear.percent) / 100) : 0;
   const follow = c.follow ? Math.round((base * deals.follow) / 100) : 0;
   const off = c.gift === "off" && big ? deals.first.off : 0;
-  return { sum, from, base, big, follow, off, ads: c.gift === "ads" && base > 0, total: sum - follow - off };
+  return { sum, from, base, big, newYear, follow, off, ads: c.gift === "ads" && base > 0, total: sum - newYear - follow - off };
 }
 
 /** The order as a message, ready to send. */
-export function orderMessage(lines: Line[], claim: Claim) {
-  const r = reckon(lines, claim);
+export function orderMessage(lines: Line[], claim: Claim, party: boolean) {
+  const r = reckon(lines, claim, party);
   const name = claim.name.trim().replace(/^@+/, "");
   const picked = [
+    r.newYear && `• New Year ${deals.newYear.year}, ${deals.newYear.percent}% off: −${money(r.newYear)}`,
     r.follow && `• ${deals.follow}% off, I follow @${site.handle}${name ? ` (I am @${name})` : ""}: −${money(r.follow)}`,
     r.off && `• First order, ${money(r.off)} off`,
     r.ads && `• First order, free ads for ${deals.first.days}`,

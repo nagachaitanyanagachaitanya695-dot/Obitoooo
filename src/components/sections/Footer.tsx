@@ -118,7 +118,8 @@ export default function Footer() {
       </div>
 
       <div className="flex flex-col justify-between gap-2 border-t border-bone/20 py-6 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/80 sm:flex-row">
-        <span>
+        {/* on New Year's Eve the browser can be a year ahead of the ready-made page */}
+        <span suppressHydrationWarning>
           © {new Date().getFullYear()} {site.name}. All rights reserved.
         </span>
         <span>

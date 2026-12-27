@@ -444,6 +444,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const sway = S.calm ? 0.2 : wide ? 1 : 1.5;
     const yaw = degToRad(look[0] - S.px * (S.calm ? 1 : 5) + Math.sin(time * 0.31) * 3.1 * sway);
     const pitch = degToRad(look[1] + S.py * 3.5 + Math.sin(time * 0.26 + 1) * 2.1 * sway + S.kick * 1.3);
+    s.turned = S.roll;
     const roll = degToRad(look[2] + Math.sin(time * 0.21 + 2) * 2.6) + S.roll + S.tip + (S.calm ? 0 : clamp(s.vel / 9000, -0.22, 0.22));
     T.e.set(pitch, yaw, roll);
     T.q.setFromEuler(T.e);

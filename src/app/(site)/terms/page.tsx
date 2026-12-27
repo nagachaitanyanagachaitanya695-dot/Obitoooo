@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { dealText } from "@/content/deals";
+import { allDeals, dealText } from "@/content/deals";
 import { terms } from "@/content/studio";
 
 export const metadata: Metadata = {
@@ -28,8 +28,7 @@ export default function Terms() {
         {
           h: "Offers",
           list: [
-            dealText.follow,
-            dealText.first,
+            ...allDeals,
             `The free ads: ${dealText.ads}`,
             `${dealText.both} They can't be paid out in cash.`,
             "The first-order offer counts once per customer. Every offer is checked and confirmed in the chat before you pay, and the price in your written quote already includes it.",

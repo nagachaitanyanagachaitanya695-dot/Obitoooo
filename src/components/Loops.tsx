@@ -7,7 +7,8 @@ const endless = (a: Animation) => a.effect?.getComputedTiming().iterations === I
 
 /**
  * Endless animations run only while somebody can see them. Browsers keep the unseen ones going as well,
- * and on a phone the time that takes is missing from the 3D scene.
+ * and on a phone the time that takes is missing from the 3D scene. What waits out of sight for its turn looks after
+ * itself: [data-own-loop].
  */
 export default function Loops() {
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function Loops() {
     const scan = () => {
       for (const a of document.getAnimations()) {
         const el = target(a);
-        if (!el || known.has(el) || !endless(a)) continue;
+        if (!el || known.has(el) || !endless(a) || el.hasAttribute("data-own-loop")) continue;
         known.add(el);
         // sheets that open and close look after their own (globals.css)
         if (!el.closest('[role="dialog"], aside')) seen.observe(el);

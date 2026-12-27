@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useNewYear } from "@/lib/season";
 import { appState, INTRO_EVENT, SCENE_READY_EVENT } from "@/lib/state";
 import { sceneState, smoothstep } from "./sceneState";
 import Eye from "./Eye";
@@ -10,6 +11,7 @@ import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
+import Snowfall from "./Snowfall";
 import { Finish } from "./finish";
 import { Quality, sharpness } from "./quality";
 
@@ -169,6 +171,7 @@ function Pace({ paused, quality }: { paused: boolean; quality: Quality }) {
 
 export default function Scene() {
   const [paused, setPaused] = useState(appState.intro === "playing");
+  const snow = useNewYear();
   const [{ quality, screen }] = useState(() => {
     const { start, most, screen } = sharpness();
     return { quality: new Quality(start, most), screen };
@@ -199,6 +202,7 @@ export default function Scene() {
       <Katana />
       <Eye />
       <WorkGallery />
+      {snow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && <Snowfall />}
       <Coat quality={quality} />
     </Canvas>
   );

@@ -7,14 +7,16 @@ import { dealText, deals } from "@/content/deals";
 import { packages } from "@/content/site";
 import { comparison, terms } from "@/content/studio";
 import { money } from "@/lib/cart-text";
-import { bestPrice, offer } from "@/content/store";
+import { bestPrice, offer, priceNow } from "@/content/store";
 import { requestBooking } from "@/lib/booking";
+import { useNewYear } from "@/lib/season";
 import DragRow from "../DragRow";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
 
 export default function Pricing() {
   const root = useRef<HTMLElement>(null);
+  const party = useNewYear();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -56,9 +58,10 @@ export default function Pricing() {
               <h3 className="mt-8 font-display text-5xl uppercase leading-none">{p.name}</h3>
               <div className={`mt-1 font-serif text-2xl italic ${p.featured ? "text-ink/95" : "text-bone/90"}`}>{p.tagline}</div>
               <div className="mt-6 font-mono text-sm">
-                from <span className="font-display text-4xl">{money(p.from)}</span>
+                from <span className="font-display text-4xl">{money(priceNow(offer(`web-${p.id}`)!, party))}</span>
+                {party && <s className="ml-2.5 opacity-75">{money(p.from)}</s>}
               </div>
-              <div className={`mt-1.5 text-sm font-medium ${p.featured ? "text-ink" : "text-ember"}`}>{money(bestPrice(offer(`web-${p.id}`)!))} with both offers</div>
+              <div className={`mt-1.5 text-sm font-medium ${p.featured ? "text-ink" : "text-ember"}`}>{money(bestPrice(offer(`web-${p.id}`)!, party))} with {party ? "all" : "both"} offers</div>
               <ul className={`mt-6 flex-1 space-y-2 text-sm ${p.featured ? "text-ink/95" : "text-bone/90"}`}>
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2">
@@ -82,7 +85,7 @@ export default function Pricing() {
       </div>
 
       <p className="readable mt-6 max-w-3xl text-bone/95">
-        <b className="font-medium text-ember">{deals.follow}% off and a first-order gift.</b> {dealText.follow} {dealText.first} {dealText.both}
+        <b className="font-medium text-ember">{party ? `${deals.newYear.percent}% off for New Year, ${deals.follow}% for followers` : `${deals.follow}% off`} and a first-order gift.</b> {party && dealText.newYear} {dealText.follow} {dealText.first} {dealText.both}
       </p>
 
       {/* Comparison */}

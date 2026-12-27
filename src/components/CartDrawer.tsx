@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { category, goesWith } from "@/content/store";
+import { category, goesWith, priceNow } from "@/content/store";
 import { cartLines, cartStore, money, orderMessage, reckon, sendViaInstagram, sendViaWhatsApp, TOAST_EVENT, useCart, useCartOpen } from "@/lib/cart";
 import { useClaim } from "@/lib/deals";
 import { getLenis } from "@/lib/lenis";
+import { useNewYear } from "@/lib/season";
 import CartDeals from "./store/CartDeals";
 import { sceneState } from "./three/sceneState";
 
@@ -14,7 +15,8 @@ export default function CartDrawer() {
   const open = useCartOpen();
   const lines = cartLines(cart);
   const claim = useClaim();
-  const total = reckon(lines, claim);
+  const party = useNewYear();
+  const total = reckon(lines, claim, party);
   const quoted = lines.some((l) => l.from);
   const gadgets = lines.some((l) => l.cat === "gadgets" || (l.cat === "combos" && !l.from));
   const extra = goesWith(lines.map((l) => l.id));
@@ -106,7 +108,7 @@ export default function CartDrawer() {
                 <span className="text-bone/85">Goes well with it:</span>
                 <span className="block font-medium">
                   {extra.name}, {extra.from && "from "}
-                  {money(extra.price)}
+                  {money(priceNow(extra, party))}
                 </span>
               </div>
               <button
@@ -129,23 +131,23 @@ export default function CartDrawer() {
               {money(total.total)}
             </span>
           </div>
-          {(total.follow > 0 || total.off > 0 || total.ads) && (
+          {(total.newYear > 0 || total.follow > 0 || total.off > 0 || total.ads) && (
             <p className="mt-1 text-right text-xs leading-snug text-ember">
-              {[total.follow > 0 && `−${money(total.follow)} Instagram`, total.off > 0 && `−${money(total.off)} first order`, total.ads && "+ free ads"].filter(Boolean).join(" · ")}
+              {[total.newYear > 0 && `−${money(total.newYear)} New Year`, total.follow > 0 && `−${money(total.follow)} Instagram`, total.off > 0 && `−${money(total.off)} first order`, total.ads && "+ free ads"].filter(Boolean).join(" · ")}
             </p>
           )}
           {quoted && <p className="mt-2 text-xs leading-snug text-bone/90">Websites and ads: you get a fixed written quote first. 50% starts the work, 50% before launch.</p>}
           {gadgets && <p className="mt-2 text-xs leading-snug text-bone/90">Gadgets: availability and delivery time are confirmed in the chat. Free to cancel until dispatch.</p>}
           <button
             disabled={!lines.length}
-            onClick={() => sendViaWhatsApp(orderMessage(lines, claim))}
+            onClick={() => sendViaWhatsApp(orderMessage(lines, claim, party))}
             className="btn-glow mt-4 w-full rounded-full bg-blood py-4 font-mono text-xs font-medium uppercase tracking-[0.2em] text-ink disabled:opacity-40"
           >
             Checkout on WhatsApp ↗
           </button>
           <button
             disabled={!lines.length}
-            onClick={() => sendViaInstagram(orderMessage(lines, claim))}
+            onClick={() => sendViaInstagram(orderMessage(lines, claim, party))}
             className="mt-3 w-full rounded-full border border-bone/35 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] text-bone/95 transition-colors hover:border-blood hover:text-bone disabled:opacity-40"
           >
             Or via Instagram DM ↗

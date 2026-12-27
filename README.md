@@ -39,7 +39,8 @@ Checkout builds a message and **opens WhatsApp with it already written**; an "Or
 
 - `src/content/store.ts` puts websites (`packages`), ads (`adServices`), gadgets (`products`) and combos on one shelf. Prices come from `site.ts`, so change them there.
 - **Prices of websites and ads** stand in `packages`, `storeFrom` and `adServices` in `src/content/site.ts`. Every sentence that names one takes it from there (`src/content/prices.ts`).
-- **The offers** (10% for Instagram followers; free ads or money off on the first order) stand in `src/content/deals.ts`. Cart, order message, questions, terms and search texts follow. Offers count for websites, ads and their combos; `gadgets: true` adds the gadgets.
+- **The offers** (New Year percent for everybody; 10% for Instagram followers; free ads or money off on the first order) stand in `src/content/deals.ts`. Cart, order message, questions, terms and search texts follow. Offers count for websites, ads and their combos; `gadgets: true` adds the gadgets.
+- **New Year** ends by itself at the end of the day `newYear.until` (Indian time): banner, snow, Santa and prices go back to normal, in open pages at once and in the ready-made ones within the hour (`revalidate` in `src/app/(site)/layout.tsx`). `percent: 0` ends it earlier. Everything festive lives in `src/components/festive/` and `public/newyear/`; all pictures are our own 3D renders. The golden "10% off" is part of its picture: with another number the card writes it with normal letters.
 - **A combo** costs what its parts cost. To give a discount, set `comboSaving` to a percentage: the old price then shows crossed out.
 - A new combo is one line in `combos`, plus a picture in `public/store/`.
 

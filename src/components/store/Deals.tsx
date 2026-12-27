@@ -7,12 +7,15 @@ import { site } from "@/content/site";
 import { money, toast } from "@/lib/cart";
 import { pickDeal, useClaim } from "@/lib/deals";
 import { linkHandler, useGo } from "@/lib/nav";
+import { useNewYear } from "@/lib/season";
+import NewYearTicket from "../festive/NewYearTicket";
 
 /** The way to the offers, from the top of the page. */
 export function DealLink({ className = "" }: { className?: string }) {
   const go = useGo();
   const home = usePathname() === "/";
   const to = home ? "/#offers" : "/store#offers";
+  const party = useNewYear();
   return (
     <a
       href={to}
@@ -23,7 +26,11 @@ export function DealLink({ className = "" }: { className?: string }) {
         <path d="M3 9V6.5h18V9a3 3 0 0 0 0 6v2.5H3V15a3 3 0 0 0 0-6z" />
         <path d="M14.5 7v10" strokeDasharray="2 2.4" />
       </svg>
-      {deals.follow}% off + first-order gift
+      <span>
+        {party && `${deals.newYear.percent}% + `}
+        {deals.follow}% off
+        <span className={party ? "max-[1180px]:hidden" : ""}> + first-order gift</span>
+      </span>
       <span aria-hidden>→</span>
     </a>
   );
@@ -46,9 +53,10 @@ const press = "min-h-11 whitespace-nowrap rounded-full px-3.5 font-mono text-[11
 const dark = "bg-black text-white hover:bg-black/80";
 const light = "border-2 border-black/80 text-black hover:bg-black/10";
 
-/** The offers, as two paper tickets. What is picked here waits in the cart. */
+/** The offers, as paper tickets. What is picked here waits in the cart. */
 export default function Deals({ className = "", as = "h3" }: { className?: string; as?: "h2" | "h3" }) {
   const claim = useClaim();
+  const party = useNewYear();
   const gift = (id: "ads" | "off") => {
     const on = claim.gift !== id;
     pickDeal({ gift: on ? id : "" });
@@ -58,8 +66,9 @@ export default function Deals({ className = "", as = "h3" }: { className?: strin
     <div id="offers" className={`scroll-mt-36 ${className}`}>
       <ul
         aria-label="Offers"
-        className="grid gap-3 px-5 sm:px-10 md:max-w-5xl md:grid-cols-2 md:gap-4"
+        className={`grid gap-3 px-5 sm:px-10 md:gap-4 ${party ? "md:max-w-6xl md:grid-cols-[1.12fr_1fr]" : "md:max-w-5xl md:grid-cols-2"}`}
       >
+        {party && <NewYearTicket as={as} />}
         <Ticket as={as} big={`${deals.follow}%`} small="off" look="linear-gradient(115deg, #ff5f9e, #ff8a4c 58%, #ffc22e)" title="Follow on Instagram" text={`@${site.handle} · ${deals.gadgets ? "everything in the store" : "websites, ads and their combos"}`}>
           <a
             href={site.instagram}

@@ -63,6 +63,7 @@ const nextConfig: NextConfig = {
       { source: "/castle/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/ads/:file*", headers: media },
       { source: "/products/:file*", headers: media },
+      { source: "/newyear/:file*", headers: media },
       { source: "/shop/share/:file*", headers: media },
       { source: "/store/:file(.+\\.webp)", headers: media },
       { source: "/work/:file(.+\\.(?:jpg|png|webp|avif|mp4))", headers: media },

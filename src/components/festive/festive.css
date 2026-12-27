@@ -1,0 +1,252 @@
+/* New Year. Everything that moves only slides, turns or fades, so the graphics chip does it alone.
+   No class here sets `display`: the utilities on the element decide that. Without motion every part rests in a good place. */
+
+.ny-card {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  background: linear-gradient(#050822, #0d1650 48%, #2a2c84 74%, #4a3f9c);
+  box-shadow: 0 0 0 1px rgb(190 205 255 / 0.32), 0 22px 50px -14px #000;
+  color: #fff;
+}
+.ny-card > * {
+  position: absolute;
+}
+.ny-card :is(h2, h3, p, span, a) {
+  text-shadow: none;
+}
+.ny-stars {
+  inset: 0;
+  background:
+    radial-gradient(1.2px 1.2px at 6% 12%, #fff, #0000), radial-gradient(1px 1px at 17% 33%, #cfe0ff, #0000), radial-gradient(1.4px 1.4px at 33% 8%, #fff, #0000),
+    radial-gradient(1px 1px at 44% 27%, #cfe0ff, #0000), radial-gradient(1.2px 1.2px at 51% 9%, #ffe9c2, #0000), radial-gradient(1px 1px at 58% 38%, #fff, #0000),
+    radial-gradient(1.3px 1.3px at 71% 14%, #fff, #0000), radial-gradient(1px 1px at 83% 7%, #cfe0ff, #0000), radial-gradient(1.2px 1.2px at 97% 22%, #fff, #0000);
+}
+
+/* the rendered scene: its parts are placed in percent of the whole picture (1400 x 660) */
+.ny-scene {
+  inset: auto 0 0;
+  aspect-ratio: 1400 / 660;
+}
+.ny-scene > *,
+.ny-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ny-scene > .ny-arm {
+  left: 91%;
+  top: 27.88%;
+  width: 6.857%;
+  height: 22.727%;
+  background: url("/newyear/arm.webp") 0 0 / 100% 100%;
+  background-image: image-set(url("/newyear/arm.avif") type("image/avif"), url("/newyear/arm.webp") type("image/webp"));
+  transform-origin: 14% 96%;
+  animation: ny-wave 1.5s ease-in-out infinite alternate;
+}
+@keyframes ny-wave { from { transform: rotate(-11deg); } to { transform: rotate(13deg); } }
+
+.ny-scene > .ny-spark {
+  left: 55.357%;
+  top: 4.091%;
+  width: 14.929%;
+  height: 30.303%;
+  overflow: hidden;
+}
+.ny-spark > * {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 300%;
+  background: url("/newyear/spark.webp") 0 0 / 100% 100%;
+  background-image: image-set(url("/newyear/spark.avif") type("image/avif"), url("/newyear/spark.webp") type("image/webp"));
+  animation: ny-frames 0.27s steps(3) infinite;
+}
+@keyframes ny-frames { to { transform: translateY(-100%); } }
+
+/* a light runs over the gold, and only over the gold */
+.ny-scene > .ny-shine {
+  left: 1.571%;
+  top: 47.424%;
+  width: 59.714%;
+  height: 30.758%;
+  overflow: hidden;
+  -webkit-mask: url("/newyear/letters.webp") 0 0 / 100% 100%;
+  mask: url("/newyear/letters.webp") 0 0 / 100% 100%;
+}
+.ny-shine > * {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(100deg, #0000 8%, rgb(255 244 214 / 0.95) 50%, #0000 92%);
+  transform: translateX(-130%);
+  animation: ny-shine 4.6s ease-in-out infinite;
+}
+@keyframes ny-shine { 0%, 12% { transform: translateX(-130%); } 52%, 100% { transform: translateX(330%); } }
+
+.ny-fire {
+  aspect-ratio: 1;
+  background: url("/newyear/fire.webp") calc(var(--kind) * 50%) 0 / 300% 100%;
+  background-image: image-set(url("/newyear/fire.avif") type("image/avif"), url("/newyear/fire.webp") type("image/webp"));
+  opacity: 0.85;
+  animation: ny-burst 5.7s cubic-bezier(0.12, 0.7, 0.3, 1) infinite;
+}
+@keyframes ny-burst {
+  0% { transform: scale(0.06); opacity: 0; }
+  3% { opacity: 1; }
+  38% { transform: scale(1); opacity: 0.95; }
+  62%, 100% { transform: translateY(5%) scale(1.05); opacity: 0; }
+}
+
+/* snow: two sheets of flakes, each slides down by exactly one tile */
+.ny-snow {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ny-snow::before,
+.ny-snow::after {
+  content: "";
+  position: absolute;
+  inset: -200px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='%23fff'%3E%3Ccircle cx='14' cy='22' r='1.1' opacity='.8'/%3E%3Ccircle cx='52' cy='71' r='.8' opacity='.7'/%3E%3Ccircle cx='91' cy='12' r='1.3' opacity='.9'/%3E%3Ccircle cx='128' cy='54' r='.9' opacity='.7'/%3E%3Ccircle cx='171' cy='30' r='1.2' opacity='.8'/%3E%3Ccircle cx='187' cy='96' r='.8' opacity='.6'/%3E%3Ccircle cx='33' cy='121' r='1.2' opacity='.85'/%3E%3Ccircle cx='78' cy='139' r='.9' opacity='.7'/%3E%3Ccircle cx='112' cy='108' r='1.1' opacity='.8'/%3E%3Ccircle cx='150' cy='151' r='1.3' opacity='.9'/%3E%3Ccircle cx='9' cy='178' r='.9' opacity='.7'/%3E%3Ccircle cx='61' cy='190' r='1.2' opacity='.8'/%3E%3Ccircle cx='121' cy='183' r='.8' opacity='.6'/%3E%3C/svg%3E");
+  animation: ny-fall 11s linear infinite;
+}
+.ny-snow::after {
+  background-size: 330px 330px;
+  inset: -330px 0 0;
+  animation: ny-fall-2 9s linear infinite;
+}
+@keyframes ny-fall { to { transform: translateY(200px); } }
+@keyframes ny-fall-2 { to { transform: translateY(330px); } }
+
+/* Santa crosses the first screen, comes closer on the way and is gone for a while. Without motion he hovers in the middle */
+.ny-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(15.5rem, 62vw, 33rem);
+  pointer-events: none;
+  transform: translate3d(30vw, 46svh, 0) scale(0.8);
+  visibility: hidden;
+}
+.ny-go {
+  visibility: visible;
+  animation: ny-flight 20s linear infinite;
+}
+@keyframes ny-flight {
+  0% { transform: translate3d(102vw, 49svh, 0) scale(0.66); }
+  44%, 100% { transform: translate3d(-150%, 20svh, 0) scale(1.05); }
+}
+/* on phones he has a lane of his own, between the headline and the text at the bottom */
+@media (max-width: 767px) {
+  .ny-flight {
+    --lane: calc(100svh - 176px - 34vw);
+    transform: translate3d(30vw, var(--lane), 0) scale(0.95);
+  }
+  .ny-go {
+    animation-name: ny-flight-s;
+  }
+}
+@keyframes ny-flight-s {
+  0% { transform: translate3d(102vw, calc(var(--lane) + 8px), 0) scale(0.84); }
+  44%, 100% { transform: translate3d(-160%, calc(var(--lane) - 7svh), 0) scale(1.06); }
+}
+.ny-bob {
+  animation: ny-bob 1.6s ease-in-out infinite alternate;
+}
+@keyframes ny-bob { from { transform: translateY(-2.5%) rotate(5deg); } to { transform: translateY(3%) rotate(8.5deg); } }
+/* ten pictures below each other, one after the other in the window */
+.ny-run {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 920 / 520;
+}
+.ny-run img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 1000%;
+  animation: ny-frames 0.82s steps(10) infinite;
+}
+.ny-dust {
+  position: absolute;
+  left: 90%;
+  top: 38%;
+  width: 104%;
+  aspect-ratio: 620 / 220;
+  background: url("/newyear/dust.webp") 0 0 / 100% 100%;
+  background-image: image-set(url("/newyear/dust.avif") type("image/avif"), url("/newyear/dust.webp") type("image/webp"));
+  transform-origin: 0 50%;
+  animation: ny-dust 0.7s ease-in-out infinite alternate;
+}
+@keyframes ny-dust { from { opacity: 0.65; transform: scaleY(0.92); } to { opacity: 1; transform: scaleY(1.06); } }
+/* presents he drops when somebody taps him */
+.ny-gift {
+  position: fixed;
+  z-index: 60;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  margin: -1.8rem;
+  background: url("/newyear/gifts.webp") calc(var(--kind) * 50%) 0 / 300% 100%;
+  pointer-events: none;
+  opacity: 0;
+  animation: ny-gift 1.7s cubic-bezier(0.5, 0, 0.9, 0.6) var(--wait) both;
+}
+@keyframes ny-gift {
+  0% { transform: scale(0.3); opacity: 0; }
+  12% { transform: translate3d(calc(var(--x) * 0.2), -8vh, 0) scale(1) rotate(calc(var(--turn) * 0.15)); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--x), 74vh, 0) rotate(var(--turn)); opacity: 0; }
+}
+
+/* the card in the shop: Santa in front of the moon, over the hills */
+.ny-moon {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 30%, rgb(214 160 92 / 0.55) 0 7%, #0000 9%), radial-gradient(circle at 38% 66%, rgb(214 160 92 / 0.5) 0 11%, #0000 13.5%), radial-gradient(circle at 74% 62%, rgb(214 160 92 / 0.42) 0 5%, #0000 7%),
+    radial-gradient(circle at 26% 34%, rgb(214 160 92 / 0.35) 0 8%, #0000 10.5%), radial-gradient(circle at 40% 36%, #fffbe9, #ffe7b0 55%, #f3c277);
+  box-shadow: 0 0 34px 10px rgb(255 216 140 / 0.45), 0 0 110px 40px rgb(255 190 110 / 0.22);
+}
+.ny-hover {
+  animation: ny-hover 2.6s ease-in-out infinite alternate;
+}
+@keyframes ny-hover { from { transform: translateY(-4%) rotate(3deg); } to { transform: translateY(5%) rotate(6deg); } }
+.ny-gold {
+  background: linear-gradient(178deg, #fff3cf 8%, #ffd36e 38%, #f3a531 62%, #ffe3a0 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* snow that lies on an edge and hangs over a little: one long piece for the card, four short ones for the shop's buttons */
+.ny-ledge {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: -0.4rem;
+  z-index: 2;
+  aspect-ratio: 1400 / 66;
+  background: url("/newyear/snow-long.webp") 0 0 / 100% 100%;
+  background-image: image-set(url("/newyear/snow-long.avif") type("image/avif"), url("/newyear/snow-long.webp") type("image/webp"));
+  pointer-events: none;
+}
+.ny-cap {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -0.4rem;
+  height: 0.75rem;
+  background: url("/newyear/snow-caps.webp") calc(var(--cap) * 100% / 3) 0 / 400% 100%;
+  background-image: image-set(url("/newyear/snow-caps.avif") type("image/avif"), url("/newyear/snow-caps.webp") type("image/webp"));
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .ny-cap {
+    left: 13%;
+    right: 13%;
+    top: -0.4rem;
+    height: 0.95rem;
+  }
+}

@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { deals } from "@/content/deals";
-import { bestPrice, category, comboSaving, partsPrice, type Offer } from "@/content/store";
+import { bestPrice, category, comboSaving, partsPrice, priceNow, type Offer } from "@/content/store";
 import { cartStore, money, toast, useCart } from "@/lib/cart";
+import { useNewYear } from "@/lib/season";
 
 /** One thing to buy: picture, name, price, and two buttons. Everything on the shelf looks and works the same. `small`: two of them fit next to each other on a phone. */
 export default function OfferCard({ o, eager = false, small = false }: { o: Offer; eager?: boolean; small?: boolean }) {
@@ -17,6 +18,11 @@ export default function OfferCard({ o, eager = false, small = false }: { o: Offe
     else toast(`${o.name} added to cart`);
   };
   const photo = o.cat === "gadgets";
+  const party = useNewYear();
+  const price = priceNow(o, party);
+  // what it cost before: New Year, or the parts of a combo one by one
+  const before = price < o.price ? o.price : o.items && comboSaving > 0 ? partsPrice(o) : 0;
+  const label = "font-mono text-[11px] uppercase tracking-[0.1em] text-bone/85";
   return (
     <article
       className="group relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border bg-[rgb(10_6_16/0.86)] transition-[transform,border-color] duration-500 hover:-translate-y-1.5"
@@ -58,15 +64,22 @@ export default function OfferCard({ o, eager = false, small = false }: { o: Offe
         {o.product?.ships && <p className="mt-2 text-xs leading-snug text-ember">{o.product.ships}</p>}
         <div className={`mt-auto flex items-baseline justify-between gap-3 ${small ? "pt-3 md:pt-4" : "pt-4"}`}>
           <span className={`font-display leading-none ${small ? "text-2xl md:text-[1.65rem]" : "text-[1.65rem]"}`}>
-            {o.from && <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.1em] text-bone/85">from</span>}
-            {money(o.price)}
-            {!!o.items && comboSaving > 0 && <s className="ml-2 font-mono text-xs text-bone/70">{money(partsPrice(o))}</s>}
+            {before > 0 ? (
+              <span className={`mb-1 block ${label}`}>
+                {o.from && "from "}
+                <s className="text-bone/70">{money(before)}</s>
+                <span className="sr-only">, now</span>
+              </span>
+            ) : (
+              o.from && <span className={`mr-1 ${label}`}>from</span>
+            )}
+            {money(price)}
           </span>
           {o.time && <span className={`text-right font-mono text-[11px] leading-tight text-bone/85 ${small ? "hidden md:block" : ""}`}>{o.time}</span>}
         </div>
         {o.deal && (
           <p className={`mt-1.5 font-medium leading-snug ${small ? "text-xs md:text-[13px]" : "text-[13px]"}`} style={{ color: c.colour }}>
-            {money(bestPrice(o))} {small ? "with offers" : o.price >= deals.first.from ? "with both offers" : "for Instagram followers"}
+            {money(bestPrice(o, party))} {o.price >= deals.first.from ? (party ? "with all offers" : small ? "with offers" : "with both offers") : small ? "for followers" : "for Instagram followers"}
           </p>
         )}
         <div className={`flex gap-2 ${small ? "mt-3 md:mt-4" : "mt-4"}`}>

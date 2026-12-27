@@ -7,7 +7,7 @@
  *   that can be checked (what shipped, where it lives, what it does).
  * - Policy values (revisions, payment split, support period) are KNC's defaults. Edit them here.
  */
-import { dealText } from "./deals";
+import { allDeals, dealText } from "./deals";
 import { ad, web } from "./prices";
 import { adServices, packages, storeFrom } from "./site";
 
@@ -252,7 +252,7 @@ export const terms = {
 export const faq = [
   { q: "What is KNC404?", a: "KNC404 is a one-person creative technology studio from India. It designs and codes 3D websites, business sites and online stores, makes branding and video ads, and runs a shop for hacking and maker gadgets." },
   { q: "How much does a website cost?", a: `Packages start at ${web.launch} for a one-page cinematic site, ${web.studio} for a full multi-page 3D website and ${web.legendary} for a fully custom 3D experience. You get a fixed written quote before any work begins.` },
-  { q: "Is there a discount for new customers?", a: `Yes. ${dealText.first} ${dealText.follow} ${dealText.both}` },
+  { q: "Is there a discount for new customers?", a: `Yes. ${allDeals.join(" ")} ${dealText.both}` },
   { q: "How long does it take?", a: "Usually 1–2 weeks for Launch, 3–4 weeks for Studio and 5–8 weeks for Legendary, counted from the advance payment and receiving your content." },
   { q: "What do I need to provide?", a: "Your logo (if you have one), text about your business, photos or product images, and links to sites you like. If you don't have some of these, we can plan for them in the quote." },
   { q: "How does payment work?", a: "50% advance to start, 50% before launch. UPI and bank transfer are accepted. Full details are on your written quote." },
