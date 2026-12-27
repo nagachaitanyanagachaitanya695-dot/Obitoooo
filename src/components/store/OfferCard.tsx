@@ -6,8 +6,8 @@ import { deals } from "@/content/deals";
 import { bestPrice, category, comboSaving, partsPrice, type Offer } from "@/content/store";
 import { cartStore, money, toast, useCart } from "@/lib/cart";
 
-/** One thing to buy: picture, name, price, and two buttons. Everything on the shelf looks and works the same. */
-export default function OfferCard({ o, eager = false }: { o: Offer; eager?: boolean }) {
+/** One thing to buy: picture, name, price, and two buttons. Everything on the shelf looks and works the same. `small`: two of them fit next to each other on a phone. */
+export default function OfferCard({ o, eager = false, small = false }: { o: Offer; eager?: boolean; small?: boolean }) {
   const cart = useCart();
   const c = category(o.cat);
   const choose = !!o.product?.variants; // versions are picked on the product's own page
@@ -29,22 +29,22 @@ export default function OfferCard({ o, eager = false }: { o: Offer; eager?: bool
           fill
           unoptimized={!photo} // these are already as small as they can be
           loading={eager ? "eager" : "lazy"}
-          sizes="(min-width: 1280px) 22vw, (min-width: 768px) 31vw, 74vw"
+          sizes={`(min-width: 1280px) 22vw, (min-width: 768px) 31vw, ${small ? "46vw" : "90vw"}`}
           className={`${photo ? "object-contain p-3" : "object-contain"} transition-transform duration-700 group-hover:scale-[1.05]`}
         />
-        <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-ink [text-shadow:none]" style={{ background: c.colour }}>
+        <span className={`absolute rounded-full font-mono text-[10px] ${small ? "left-2 top-2 px-2 py-0.5 md:left-3 md:top-3 md:px-2.5 md:py-1" : "left-3 top-3 px-2.5 py-1"} font-medium uppercase tracking-[0.1em] text-ink [text-shadow:none]`} style={{ background: c.colour }}>
           {o.badge ?? c.one}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <h3 className="font-serif text-[1.7rem] italic leading-none">
+      <div className={`flex flex-1 flex-col ${small ? "p-3 md:p-5" : "p-4 sm:p-5"}`}>
+        <h3 className={`font-serif italic leading-none ${small ? "text-[1.35rem] md:text-[1.7rem]" : "text-[1.7rem]"}`}>
           <Link href={o.href} className="after:absolute after:inset-x-0 after:top-0 after:aspect-[5/4]">
             {o.name}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-snug text-bone/90">{o.line}</p>
+        <p className={`mt-2 line-clamp-2 leading-snug text-bone/90 ${small ? "text-xs md:text-sm" : "text-sm"}`}>{o.line}</p>
         {o.points.length > 0 && (
-          <ul className="mt-3 space-y-1 text-[13px] leading-snug text-bone/95">
+          <ul className={`mt-3 space-y-1 text-[13px] leading-snug text-bone/95 ${small ? "hidden md:block" : ""}`}>
             {o.points.slice(0, 4).map((p) => (
               <li key={p} className="flex gap-2">
                 <span aria-hidden style={{ color: c.colour }}>
@@ -56,24 +56,24 @@ export default function OfferCard({ o, eager = false }: { o: Offer; eager?: bool
           </ul>
         )}
         {o.product?.ships && <p className="mt-2 text-xs leading-snug text-ember">{o.product.ships}</p>}
-        <div className="mt-auto flex items-baseline justify-between gap-3 pt-4">
-          <span className="font-display text-[1.65rem] leading-none">
-            {o.from && <span className="mr-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-bone/85">from</span>}
+        <div className={`mt-auto flex items-baseline justify-between gap-3 ${small ? "pt-3 md:pt-4" : "pt-4"}`}>
+          <span className={`font-display leading-none ${small ? "text-2xl md:text-[1.65rem]" : "text-[1.65rem]"}`}>
+            {o.from && <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.1em] text-bone/85">from</span>}
             {money(o.price)}
             {!!o.items && comboSaving > 0 && <s className="ml-2 font-mono text-xs text-bone/70">{money(partsPrice(o))}</s>}
           </span>
-          {o.time && <span className="text-right font-mono text-[11px] leading-tight text-bone/85">{o.time}</span>}
+          {o.time && <span className={`text-right font-mono text-[11px] leading-tight text-bone/85 ${small ? "hidden md:block" : ""}`}>{o.time}</span>}
         </div>
         {o.deal && (
-          <p className="mt-2 text-[13px] font-medium leading-snug" style={{ color: c.colour }}>
-            {money(bestPrice(o))} {o.price >= deals.first.from ? "with both offers" : "for Instagram followers"}
+          <p className={`mt-1.5 font-medium leading-snug ${small ? "text-xs md:text-[13px]" : "text-[13px]"}`} style={{ color: c.colour }}>
+            {money(bestPrice(o))} {small ? "with offers" : o.price >= deals.first.from ? "with both offers" : "for Instagram followers"}
           </p>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className={`flex gap-2 ${small ? "mt-3 md:mt-4" : "mt-4"}`}>
           {choose ? (
             <Link
               href={o.href}
-              className="flex min-h-11 flex-1 items-center justify-center rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-[filter] [text-shadow:none] hover:brightness-110"
+              className="flex min-h-11 flex-1 items-center justify-center rounded-full px-2 text-center font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.06em] sm:tracking-[0.12em] text-ink transition-[filter] [text-shadow:none] hover:brightness-110"
               style={{ background: c.colour }}
             >
               Choose version
@@ -82,14 +82,19 @@ export default function OfferCard({ o, eager = false }: { o: Offer; eager?: bool
             <>
               <button
                 onClick={() => add(false)}
-                className="min-h-11 flex-1 whitespace-nowrap rounded-full border border-bone/40 px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-bone"
+                className={`min-h-11 whitespace-nowrap rounded-full border border-bone/40 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-bone ${small ? "order-2 w-11 shrink-0 md:order-none md:w-auto md:flex-1 md:px-3" : "flex-1 px-3"}`}
               >
-                {cart[o.id] ? `In cart (${cart[o.id]})` : "Add"}
+                {small && (
+                  <span aria-hidden className="text-lg leading-none md:hidden">
+                    {cart[o.id] ?? "+"}
+                  </span>
+                )}
+                <span className={small ? "sr-only md:not-sr-only" : ""}>{cart[o.id] ? `In cart (${cart[o.id]})` : "Add"}</span>
                 <span className="sr-only">: {o.name}</span>
               </button>
               <button
                 onClick={() => add(true)}
-                className="min-h-11 flex-1 whitespace-nowrap rounded-full px-3 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-[filter] [text-shadow:none] hover:brightness-110"
+                className="min-h-11 flex-1 whitespace-nowrap rounded-full px-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink transition-[filter] sm:px-3 sm:tracking-[0.12em] [text-shadow:none] hover:brightness-110"
                 style={{ background: c.colour }}
               >
                 Buy now

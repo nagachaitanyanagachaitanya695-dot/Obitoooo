@@ -1,3 +1,5 @@
+import DragRow from "./DragRow";
+
 /** One numbered part of an inner page: its name on the left, the words on a readable base on the right. */
 export default function Block({ n, title, children, plain = false }: { n: number; title: string; children: React.ReactNode; plain?: boolean }) {
   const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -51,9 +53,9 @@ export function Wide({ label, children }: { label: string; children: React.React
       <p aria-hidden className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ember sm:hidden">
         Swipe to compare →
       </p>
-      <div role="region" aria-label={label} tabIndex={0} data-lenis-prevent className="relative -mx-2 overflow-x-auto">
+      <DragRow role="region" aria-label={label} tabIndex={0} className="relative -mx-2">
         {children}
-      </div>
+      </DragRow>
     </>
   );
 }

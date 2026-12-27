@@ -9,6 +9,7 @@ import { comparison, terms } from "@/content/studio";
 import { money } from "@/lib/cart-text";
 import { bestPrice, offer } from "@/content/store";
 import { requestBooking } from "@/lib/booking";
+import DragRow from "../DragRow";
 import Chapter from "./Chapter";
 import Tilt from "../Tilt";
 
@@ -85,7 +86,7 @@ export default function Pricing() {
       </p>
 
       {/* Comparison */}
-      <div className="pc-more mt-16 overflow-x-auto rounded-3xl border border-bone/20">
+      <DragRow className="pc-more mt-16 rounded-3xl border border-bone/20">
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <caption className="sr-only">Package comparison</caption>
           <thead>
@@ -116,7 +117,7 @@ export default function Pricing() {
             ))}
           </tbody>
         </table>
-      </div>
+      </DragRow>
 
       {/* Terms at a glance */}
       <div className="mt-8 grid gap-5 lg:grid-cols-3">

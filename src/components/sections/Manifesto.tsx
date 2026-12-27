@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, type CSSProperties } from "react";
 import { gsap } from "@/lib/gsap";
 import { manifesto } from "@/content/site";
 import Chapter from "./Chapter";
@@ -49,7 +49,7 @@ export default function Manifesto() {
   }, []);
 
   return (
-    <section ref={root} id="manifesto" className="relative" style={{ height: `${manifesto.length * 90 + 60}svh` }}>
+    <section ref={root} id="manifesto" className="relative h-[calc(var(--n)*52svh+50svh)] md:h-[calc(var(--n)*90svh+60svh)]" style={{ "--n": manifesto.length } as CSSProperties}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden bg-[radial-gradient(ellipse_80%_40%_at_50%_52%,rgb(5_2_10/0.6),rgb(5_2_10/0.36)_60%,transparent)] px-5 pb-8 pt-28 sm:px-10">
         <Chapter n={1} name="Manifesto" />
 

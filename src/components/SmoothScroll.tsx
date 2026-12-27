@@ -18,8 +18,18 @@ export default function SmoothScroll() {
       return () => window.removeEventListener(READY_EVENT, onReadyRefresh);
     }
 
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+    // Fingers scroll the page by themselves. If the library listened in, every swipe would have to wait for our
+    // code first, and on a busy phone the page would seem stuck. So on touch screens it only does what we ask for
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, ...(touch && { eventsTarget: document.createElement("div") }) });
     setLenis(lenis);
+    // a finger on the glass ends a scroll that a button has started
+    const grab = () => {
+      if (lenis.isScrolling !== "smooth" || lenis.isStopped) return;
+      lenis.stop();
+      lenis.start();
+    };
+    if (touch) window.addEventListener("touchstart", grab, { passive: true });
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -35,6 +45,7 @@ export default function SmoothScroll() {
 
     return () => {
       window.removeEventListener(READY_EVENT, onReady);
+      window.removeEventListener("touchstart", grab);
       gsap.ticker.remove(tick);
       lenis.destroy();
       setLenis(null);

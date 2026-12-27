@@ -23,7 +23,8 @@ class GLBoundary extends Component<{ children: ReactNode }, { failed: boolean }>
 
 export default function Experience() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
+    // as tall as the screen without its address bar: when that slides away while somebody scrolls, nothing has to be built again
+    <div className="pointer-events-none fixed inset-0 z-0 h-lvh" aria-hidden>
       <GLBoundary>
         <Scene />
       </GLBoundary>

@@ -8,6 +8,7 @@ import { web } from "@/content/prices";
 import { site } from "@/content/site";
 import Magnetic from "../Magnetic";
 import { DealLink } from "../store/Deals";
+import { sideways } from "../three/hands";
 import EyeMark from "../EyeMark";
 
 /** What the 3D behind the page answers to. */
@@ -25,6 +26,7 @@ const Hint = ({ className }: { className: string }) => (
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  useEffect(() => sideways(root.current!), []); // turns the castle
 
   useEffect(() => {
     const el = root.current!;

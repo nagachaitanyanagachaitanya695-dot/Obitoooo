@@ -188,6 +188,7 @@ export default function Scene() {
       camera={{ position: [0, 0, 6], fov: 40, near: 0.1, far: 100 }}
       eventSource={document.body}
       eventPrefix="client"
+      resize={{ scroll: false }}
       onCreated={({ gl }) => gl.setClearColor("#000000")}
     >
       <ScrollSampler />

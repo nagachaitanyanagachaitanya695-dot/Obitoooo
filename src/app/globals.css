@@ -38,6 +38,12 @@ body {
   color: var(--color-ink);
 }
 
+/* A swipe that a box can't use goes on to the page. The scrolling library would hold it back,
+   and the page would seem stuck under the finger */
+html.lenis main :is([data-lenis-prevent], [data-lenis-prevent-horizontal], [data-lenis-prevent-vertical]) {
+  overscroll-behavior: auto;
+}
+
 /* Custom cursor (desktop only — toggled by <Cursor />) */
 .has-cursor,
 .has-cursor * {

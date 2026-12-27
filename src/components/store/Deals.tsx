@@ -30,7 +30,7 @@ export function DealLink({ className = "" }: { className?: string }) {
 }
 
 const Ticket = ({ big, small, look, title, text, as: Title, children }: { big: string; small: string; look: string; title: string; text: string; as: "h2" | "h3"; children: ReactNode }) => (
-  <li className="ticket btn-shine w-[84vw] max-w-[25rem] shrink-0 snap-start md:w-auto md:max-w-none" style={{ "--look": look } as CSSProperties}>
+  <li className="ticket btn-shine" style={{ "--look": look } as CSSProperties}>
     <div className="flex flex-col items-center justify-center px-2 text-center font-display uppercase leading-[0.86]">
       <span className="text-[2.3rem]">{big}</span>
       <span className="text-lg">{small}</span>
@@ -58,9 +58,7 @@ export default function Deals({ className = "", as = "h3" }: { className?: strin
     <div id="offers" className={`scroll-mt-36 ${className}`}>
       <ul
         aria-label="Offers"
-        data-own-drag
-        data-lenis-prevent-horizontal
-        className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none] sm:scroll-px-10 sm:px-10 md:grid md:max-w-5xl md:grid-cols-2 md:gap-4 md:overflow-visible"
+        className="grid gap-3 px-5 sm:px-10 md:max-w-5xl md:grid-cols-2 md:gap-4"
       >
         <Ticket as={as} big={`${deals.follow}%`} small="off" look="linear-gradient(115deg, #ff5f9e, #ff8a4c 58%, #ffc22e)" title="Follow on Instagram" text={`@${site.handle} · ${deals.gadgets ? "everything in the store" : "websites, ads and their combos"}`}>
           <a
