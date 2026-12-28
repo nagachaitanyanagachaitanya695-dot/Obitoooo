@@ -31,6 +31,20 @@ export function setIntro(phase: IntroPhase) {
 
 const INTRO_KEY = "knc-intro-played";
 
+declare global {
+  interface Window {
+    /** 1: the door was tapped before React was there. 0: React listens itself now. */
+    kncTap?: 0 | 1;
+    kncAudio?: AudioContext;
+  }
+}
+/**
+ * Runs while the page is still being read, long before React. Who has seen the intro in this tab gets no door,
+ * and a tap that comes early is kept, together with the right to make sound, until the door can open.
+ */
+export const DOOR_SCRIPT = `(function(d,w){try{if(sessionStorage.getItem("${INTRO_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)d.documentElement.dataset.door="off"}catch(e){}
+d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".door button"),A=w.AudioContext||w.webkitAudioContext;if(!b||w.kncTap===0)return;w.kncTap=1;b.parentNode.classList.add("is-tapped");if(A&&!w.kncAudio)w.kncAudio=new A();if(w.kncAudio)w.kncAudio.resume()},true)})(document,window)`;
+
 export const markIntroPlayed = () => sessionStorage.setItem(INTRO_KEY, "1");
 
 export const shouldPlayIntro = () =>

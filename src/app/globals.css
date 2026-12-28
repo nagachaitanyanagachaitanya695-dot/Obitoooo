@@ -437,6 +437,7 @@ select option {
 }
 
 /* The door in front of the intro: the boy with the orb. Only transform and opacity move */
+html[data-door="off"] .door { display: none; }
 .door-frame {
   /* the orb is at 30.9% / 20.35% of the picture: everything turns round that point */
   --high: 92svh;
@@ -518,3 +519,21 @@ select option {
   transition: transform 0.86s cubic-bezier(0.72, 0.02, 0.86, 0.32);
 }
 .door.is-open :is(.door-shade, .door-words, .door-orb) { opacity: 0; }
+/* tapped while the page was still loading: the orb answers at once */
+.door.is-tapped .door-words { opacity: 0.25; }
+.door.is-tapped .door-orb i { animation-duration: 0.9s; }
+/* a slow phone still has to get the film ready: a quiet light in the dark until then */
+.door.is-open::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.4rem;
+  aspect-ratio: 1;
+  margin: -1.7rem;
+  border: 1.5px solid #b79cff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: door-wait 1.6s ease-out 1.2s infinite;
+}
+@keyframes door-wait { 0% { transform: scale(0.2); opacity: 0; } 30% { opacity: 0.85; } 100% { transform: scale(1.7); opacity: 0; } }

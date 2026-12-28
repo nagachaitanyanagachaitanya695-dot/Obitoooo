@@ -109,7 +109,7 @@ function wake() {
   const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!A) return;
   if (!ctx) {
-    ctx = new A();
+    ctx = window.kncAudio ??= new A(); // there already if the door was tapped very early
     master = ctx.createGain();
     music = ctx.createGain();
     music.connect(master);

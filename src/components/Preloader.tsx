@@ -17,7 +17,8 @@ export default function Preloader() {
   const [inner] = useState(pathname !== "/");
   if (!inner) preload("/door/1/boy-1080.avif", { as: "image", type: "image/avif", imageSrcSet: doorPicture.srcSet, imageSizes: doorPicture.sizes, fetchPriority: "high" });
   const [done, setDone] = useState(inner);
-  const [door, setDoor] = useState(false);
+  // "wait": sent by the server, until it is known whether this visit gets the intro at all
+  const [door, setDoor] = useState<"wait" | "closed" | "none">(() => (appState.ready || appState.intro !== "pending" ? "none" : "wait"));
 
   useEffect(() => {
     if (inner && !appState.ready) {
@@ -55,7 +56,7 @@ export default function Preloader() {
       window.addEventListener(INTRO_EVENT, onIntro);
       // If the intro chunk never loads, don't hold the site hostage.
       const bail = setTimeout(() => appState.intro === "pending" && setIntro("done"), DOOR_MS + 6000);
-      const shown = requestAnimationFrame(() => setDoor(!appState.entered));
+      const shown = requestAnimationFrame(() => setDoor(appState.entered ? "none" : "closed"));
       // nobody sees the 3D behind the door: once it is ready it can rest
       const rest = () => (sceneState.covered = appState.intro === "pending");
       if (appState.sceneReady) rest();
@@ -69,6 +70,7 @@ export default function Preloader() {
       };
     }
 
+    const away = requestAnimationFrame(() => setDoor("none"));
     let sceneReady = appState.sceneReady;
     const onScene = () => (sceneReady = true);
     window.addEventListener(SCENE_READY_EVENT, onScene);
@@ -110,6 +112,7 @@ export default function Preloader() {
       intro.kill();
       outro?.kill();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(away);
       window.removeEventListener(SCENE_READY_EVENT, onScene);
     };
   }, [inner]);
@@ -117,7 +120,7 @@ export default function Preloader() {
   if (done) return null;
 
   return (
-    <div ref={root} className="fixed inset-0 z-[100]" aria-hidden={!door}>
+    <div ref={root} className="fixed inset-0 z-[100]" aria-hidden={door === "none"}>
       <div className="pl-top absolute inset-x-0 top-0 h-1/2 bg-ink" />
       <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-ink" />
       <div className="pl-line absolute inset-x-0 top-1/2 h-px -translate-y-1/2 scale-x-0 bg-blood shadow-[0_0_30px_4px_rgba(255,43,63,0.8)]" />
@@ -130,7 +133,7 @@ export default function Preloader() {
         {site.domain}
       </div>
 
-      {door && <Door onOpen={enter} />}
+      {door !== "none" && <Door ready={door === "closed"} onOpen={enter} />}
     </div>
   );
 }
