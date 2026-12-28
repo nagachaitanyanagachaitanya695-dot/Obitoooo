@@ -471,7 +471,11 @@ select option {
   .door-boy-place { width: 200px; top: -40%; right: calc(100% + 0.5rem); --arm: 26deg; }
 }
 @media (max-height: 560px) { .door-boy-place { display: none; } }
-.door-boy { overflow: visible; animation: db-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both; }
+.door-boy {
+  overflow: visible;
+  /* a thin crimson rim light so the black hoodie reads on the black screen */
+  filter: drop-shadow(0 0 1.2px rgba(255, 74, 90, 0.95)) drop-shadow(0 0 16px rgba(255, 43, 63, 0.3));
+  animation: db-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both; }
 .door-boy .db-body { animation: db-bob 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 270px; }
 .door-boy .db-head { animation: db-tilt 5.2s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 140px; }
 .door-boy .db-hair { animation: db-hair 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 90px; }

@@ -35,14 +35,14 @@ export default function DoorSky({ open }: { open: boolean }) {
     window.addEventListener("resize", resize);
 
     // Fewer embers on small screens
-    const count = w < 640 ? 46 : 72;
+    const count = w < 640 ? 70 : 110;
     const DEPTH = 1000;
     type P = { x: number; y: number; z: number; r: number; white: boolean; px: number; py: number };
     const spawn = (p: Partial<P> = {}, far = false): P => ({
       x: (Math.random() - 0.5) * 1600,
       y: (Math.random() - 0.5) * 1600,
       z: far ? DEPTH : 60 + Math.random() * DEPTH,
-      r: 0.6 + Math.random() * 1.6,
+      r: 0.8 + Math.random() * 1.8,
       white: Math.random() < 0.12,
       px: NaN,
       py: NaN,

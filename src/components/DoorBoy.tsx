@@ -17,8 +17,8 @@ export default function DoorBoy({ className = "" }: { className?: string }) {
           <stop offset="100%" stopColor="#0d0c12" />
         </linearGradient>
         <linearGradient id="db-hood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1d1b24" />
-          <stop offset="100%" stopColor="#0b0a0f" />
+          <stop offset="0%" stopColor="#2d2a38" />
+          <stop offset="100%" stopColor="#141219" />
         </linearGradient>
         <radialGradient id="db-iris" cx="50%" cy="38%" r="65%">
           <stop offset="0%" stopColor="#ff8a8f" />
