@@ -463,12 +463,12 @@ select option {
 .door-boy-place {
   position: absolute; pointer-events: none;
   /* phones: below the words, finger up toward them */
-  width: 150px; top: calc(100% + 0.25rem); right: 46%;
+  width: 170px; top: calc(100% + 0.5rem); right: 42%;
   --arm: 0deg;
 }
 @media (min-width: 768px) {
   /* wider screens: to the left of the words, finger toward them */
-  .door-boy-place { width: 200px; top: -40%; right: calc(100% + 0.5rem); --arm: 26deg; }
+  .door-boy-place { width: 240px; top: -111px; right: calc(100% + 30px); --arm: 28deg; }
 }
 @media (max-height: 560px) { .door-boy-place { display: none; } }
 .door-boy {
@@ -476,15 +476,17 @@ select option {
   /* a thin crimson rim light so the black hoodie reads on the black screen */
   filter: drop-shadow(0 0 1.2px rgba(255, 74, 90, 0.95)) drop-shadow(0 0 16px rgba(255, 43, 63, 0.3));
   animation: db-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both; }
-.door-boy .db-body { animation: db-bob 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 270px; }
-.door-boy .db-head { animation: db-tilt 5.2s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 140px; }
-.door-boy .db-hair { animation: db-hair 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 90px; }
-.door-boy .db-eyes { animation: db-blink 4.6s infinite; transform-box: view-box; transform-origin: 100px 102px; }
-.door-boy .db-arm { transform-box: view-box; transform-origin: 126px 160px; transform: rotate(var(--arm)); animation: db-poke 1.4s ease-in-out infinite; }
+.door-boy .db-body { animation: db-bob 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 120px 320px; }
+.door-boy .db-head { animation: db-tilt 5.2s ease-in-out infinite; transform-box: view-box; transform-origin: 118px 150px; }
+.door-boy .db-hair { animation: db-hair 3.2s ease-in-out infinite; transform-box: view-box; transform-origin: 118px 100px; }
+.door-boy .db-eyes { animation: db-blink 4.6s infinite; transform-box: view-box; transform-origin: 118px 111px; }
+.door-boy .db-arm { transform-box: view-box; transform-origin: 168px 206px; transform: rotate(var(--arm)); animation: db-poke 1.4s ease-in-out infinite; }
 .door-boy .db-spark { animation: db-spark 1.4s ease-out infinite; }
 @keyframes db-in { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes db-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes db-tilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+@keyframes db-tilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2deg); } }
+.door-boy .db-glow { animation: db-glow 2.4s ease-in-out infinite alternate; }
+@keyframes db-glow { from { opacity: 0.12; } to { opacity: 0.4; } }
 @keyframes db-hair { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.5deg); } }
 @keyframes db-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @keyframes db-poke {
