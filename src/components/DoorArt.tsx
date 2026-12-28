@@ -19,6 +19,7 @@ precision highp float;
 uniform sampler2D uArt;
 uniform sampler2D uDepth;   // r: depth, g: figure, b: cloak flutter
 uniform sampler2D uItems;   // r: rock or orb id, g: how much it moves
+uniform sampler2D uBg;      // the picture, tiny and blurred, for the space around it
 uniform vec2 uRes;
 uniform vec4 uRect;         // where the picture sits: x, y (from the bottom), width, height, in canvas pixels
 uniform float uTime;
@@ -137,7 +138,10 @@ void main() {
 
   // outside the picture (wide screens): dark violet sky, and the picture's edges fade into it
   float ex = smoothstep(0.0, 0.14, p.x) * smoothstep(0.0, 0.14, 1.0 - p.x) * step(0.0, p.y) * step(p.y, 1.0);
-  vec3 bg = vec3(0.03, 0.022, 0.055);
+  vec2 s = frag / uRes;
+  float A = uRes.x / uRes.y;
+  vec2 bu = A > ART.x / ART.y ? vec2(s.x, 0.5 + (0.5 - s.y) * (ART.x / ART.y) / A) : vec2(0.5 + (s.x - 0.5) * A / (ART.x / ART.y), 1.0 - s.y);
+  vec3 bg = texture2D(uBg, bu + cam * 0.3).rgb * 0.42;
   col = mix(bg, col, ex);
 
   // smoke drifts across everything, thicker low down
@@ -173,6 +177,14 @@ export default function DoorArt({ open }: { open: boolean }) {
     if (!el || !pic) return;
     let disposed = false;
     let cleanup = () => {};
+    // ?gldebug shows, in a corner, whether the animated version is running (for testing)
+    const note = (msg: string) => {
+      if (!location.search.includes("gldebug")) return;
+      const d = document.createElement("div");
+      d.textContent = msg;
+      d.style.cssText = "position:absolute;right:8px;bottom:8px;font:12px monospace;color:#fff;background:#000;padding:2px 6px;z-index:5";
+      el.appendChild(d);
+    };
 
     import("three").then(async (THREE) => {
       if (disposed) return;
@@ -180,6 +192,7 @@ export default function DoorArt({ open }: { open: boolean }) {
       try {
         renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
       } catch {
+        note("gl: none");
         return; // no WebGL: the still picture stays
       }
       const loader = new THREE.TextureLoader();
@@ -187,8 +200,9 @@ export default function DoorArt({ open }: { open: boolean }) {
         new Promise<InstanceType<typeof THREE.Texture>>((res, rej) => loader.load(src, res, undefined, rej));
       let tex: InstanceType<typeof THREE.Texture>[];
       try {
-        tex = await Promise.all([load("/door/art.webp"), load("/door/depth.png"), load("/door/items.png")]);
+        tex = await Promise.all([load("/door/art.webp"), load("/door/depth.png"), load("/door/items.png"), load("/door/bg.webp")]);
       } catch {
+        note("gl: textures failed");
         renderer.dispose();
         return;
       }
@@ -212,6 +226,7 @@ export default function DoorArt({ open }: { open: boolean }) {
         uArt: { value: tex[0] },
         uDepth: { value: tex[1] },
         uItems: { value: tex[2] },
+        uBg: { value: tex[3] },
         uRes: { value: new THREE.Vector2(1, 1) },
         uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
         uTime: { value: 0 },
@@ -225,6 +240,11 @@ export default function DoorArt({ open }: { open: boolean }) {
         depthTest: false,
         depthWrite: false,
       });
+      // If the shader can't compile on this device, keep the still picture rather than a black screen
+      let broken = false;
+      renderer.debug.onShaderError = () => {
+        broken = true;
+      };
       const geometry = new THREE.PlaneGeometry(2, 2);
       const scene = new THREE.Scene();
       scene.add(new THREE.Mesh(geometry, material));
@@ -272,9 +292,15 @@ export default function DoorArt({ open }: { open: boolean }) {
         const target = openRef.current ? 1 : 0;
         uniforms.uOpen.value += (target - uniforms.uOpen.value) * 0.06;
         renderer.render(scene, camera);
+        if (broken) {
+          note("gl: shader failed");
+          canvas.remove();
+          return;
+        }
         if (first) {
           first = false;
           canvas.style.opacity = "1";
+          note("gl: on");
         }
         if ((!still || openRef.current) && !document.hidden) raf = requestAnimationFrame(frame);
       };

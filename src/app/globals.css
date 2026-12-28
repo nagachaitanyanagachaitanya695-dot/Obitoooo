@@ -444,6 +444,11 @@ select option {
 
 /* The door: the KNC artwork, brought to life by DoorArt's shader once it loads */
 .door-art { background: #08060e; }
+.door-art::before {
+  content: ""; position: absolute; inset: -60px;
+  background: url("/door/bg.webp") center / cover no-repeat;
+  filter: blur(28px) brightness(0.42);
+}
 .da-img {
   position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none;
   transform: translateX(-46%);
@@ -460,7 +465,8 @@ select option {
 }
 @media (min-aspect-ratio: 1/1) {
   .da-img { left: auto; right: 3vw; transform: none; }
-  .door-prompt { left: 7vw; right: auto; bottom: auto; top: 24%; text-align: left; }
+  /* right-aligned just short of his open hand, so he reaches toward the words */
+  .door-prompt { left: auto; right: calc(3vw + 100vh * 0.863 * 0.86); bottom: auto; top: 23%; text-align: right; }
   .door-prompt .door-text { font-size: clamp(2.4rem, 4.4vw, 4.6rem); }
 }
 
