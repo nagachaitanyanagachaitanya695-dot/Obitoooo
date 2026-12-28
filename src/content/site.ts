@@ -10,7 +10,7 @@ export const site = {
   /** The name search engines and AI answers should use. "KNC" alone means many other things. */
   brand: "KNC404",
   /** When the words, prices or pages last changed: tells search engines what is new. */
-  updated: "2026-12-27",
+  updated: "2026-12-28",
   handle: "obito.dev_404",
   role: "Freelance Developer",
   tagline: "Cinematic 3D websites, cinematic ads and a store full of drops.",

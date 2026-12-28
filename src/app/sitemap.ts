@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/content/guides";
 import { servicePages } from "@/content/services";
 import { site } from "@/content/site";
 import { caseStudies } from "@/content/studio";
@@ -12,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/shop"),
     ...listed.map((p) => page(`/shop/${p.id}`, [p.image])),
     ...servicePages.map((s) => page(`/services/${s.slug}`)),
+    page("/guides"),
+    ...guides.map((g) => page(`/guides/${g.slug}`)),
     ...caseStudies.map((c) => page(`/work/${c.slug}`, [c.cover])),
     ...["/privacy", "/terms", "/refunds"].map((p) => page(p)),
   ];

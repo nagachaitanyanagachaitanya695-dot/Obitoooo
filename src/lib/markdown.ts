@@ -1,4 +1,5 @@
 import { allDeals, dealText } from "@/content/deals";
+import { guides } from "@/content/guides";
 import { servicePages } from "@/content/services";
 import { adServices, packages, site } from "@/content/site";
 import { about, caseStudies, comparison, faq, processSteps, studioServices, terms } from "@/content/studio";
@@ -76,6 +77,13 @@ for (const s of servicePages)
     ["Questions", qa(s.faq)],
   ]);
 
+docs.guides = doc("/guides", `${site.brand} guides`, "Short, honest answers with prices in rupees about websites, video ads and gadgets in India.", [["All guides", guides.map((g) => `- [${g.h1}](${md(`guides/${g.slug}`)}): ${g.description}`).join("\n")]]);
+for (const g of guides)
+  docs[`guides/${g.slug}`] = doc(`/guides/${g.slug}`, g.h1, g.answer, [
+    ...g.parts.map((x) => [x.h, [...(x.table ? [table(x.table.head, x.table.rows)] : []), ...(x.p ?? []), ...(x.list ? [list(x.list)] : [])].join("\n\n")] as [string, string]),
+    ["Questions", qa(g.faq)],
+  ]);
+
 for (const c of caseStudies)
   docs[`work/${c.slug}`] = doc(`/work/${c.slug}`, `${c.title}: ${c.category.toLowerCase()} case study`, c.summary, [
     ["Objective", c.objective],
@@ -89,6 +97,7 @@ for (const c of caseStudies)
 const groups: [string, string[]][] = [
   ["Studio", ["index", ...servicePages.map((s) => `services/${s.slug}`)]],
   ["Store", ["store", "shop", ...listed.map((p) => `shop/${p.id}`)]],
+  ["Guides", ["guides", ...guides.map((g) => `guides/${g.slug}`)]],
   ["Work", caseStudies.map((c) => `work/${c.slug}`)],
 ];
 const title = (d: Doc) => d.text.slice(2, d.text.indexOf("\n"));

@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import Block, { Answers, Points } from "@/components/Block";
 import BuyBox from "@/components/BuyBox";
 import Crumbs from "@/components/Crumbs";
+import GuideLinks from "@/components/GuideLinks";
 import JsonLd from "@/components/JsonLd";
 import ProductBox from "@/components/ProductBox";
+import { guidesFor } from "@/content/guides";
 import { products, site } from "@/content/site";
 import { money } from "@/lib/cart-text";
 import { crumbList, lowest, priceText, productBlurb, productData, productFaq } from "@/lib/seo";
@@ -120,6 +122,11 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
           <Answers items={productFaq(p)} />
           {p.note && <p className="mt-8 border-t border-bone/20 pt-6 text-sm leading-relaxed text-bone/85">{p.note}</p>}
         </Block>
+        {guidesFor(`/shop/${id}`).length > 0 && (
+          <Block n={++n} title="Good to read" plain>
+            <GuideLinks items={guidesFor(`/shop/${id}`)} />
+          </Block>
+        )}
         <Block n={++n} title="More from the shop" plain>
           <ul className="grid gap-4 sm:grid-cols-3">
             {more.map((m) => (

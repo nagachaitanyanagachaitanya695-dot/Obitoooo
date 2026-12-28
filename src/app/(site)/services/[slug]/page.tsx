@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import Block, { Answers, Points, Wide } from "@/components/Block";
 import Crumbs from "@/components/Crumbs";
 import CtaBand from "@/components/CtaBand";
+import GuideLinks from "@/components/GuideLinks";
 import JsonLd from "@/components/JsonLd";
+import { guidesFor } from "@/content/guides";
 import { servicePages } from "@/content/services";
 import { adServices, packages, site } from "@/content/site";
 import { comparison, processSteps, studioServices } from "@/content/studio";
@@ -165,6 +167,12 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <Block n={++n} title="Questions">
         <Answers items={s.faq} />
       </Block>
+
+      {guidesFor(`/services/${s.slug}`).length > 0 && (
+        <Block n={++n} title="Good to read" plain>
+          <GuideLinks items={guidesFor(`/services/${s.slug}`)} />
+        </Block>
+      )}
 
       <Block n={++n} title="Other services" plain>
         <ul className="flex flex-wrap gap-3">

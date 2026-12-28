@@ -94,3 +94,7 @@ Visual tuning:
 ## Deploy
 
 Zero-config on Vercel: import this repo, or run `vercel`.
+
+## Guides
+
+`src/content/guides.ts` holds the pages under `/guides`: one question people search for, answered in full. A new entry there is a new page; sitemap, text version and links from service and product pages follow. Only facts that can be checked, no invented numbers.
