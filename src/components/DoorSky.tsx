@@ -111,9 +111,9 @@ export default function DoorSky({ open }: { open: boolean }) {
         } else {
           if (!p.white && near > 0.55) {
             // a soft glow only on the nearest embers
-            ctx.fillStyle = `rgba(255,43,63,${alpha * 0.18})`;
+            ctx.fillStyle = `rgba(255,43,63,${alpha * 0.1})`;
             ctx.beginPath();
-            ctx.arc(sx, sy, size * 3.2, 0, Math.PI * 2);
+            ctx.arc(sx, sy, size * 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.fillStyle = color;
