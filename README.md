@@ -98,3 +98,7 @@ Zero-config on Vercel: import this repo, or run `vercel`.
 ## Guides
 
 `src/content/guides.ts` holds the pages under `/guides`: one question people search for, answered in full. A new entry there is a new page; sitemap, text version and links from service and product pages follow. Only facts that can be checked, no invented numbers.
+
+## Sound
+
+`src/lib/sound.ts` plays our own sounds from `public/sound/1/`: the boom under the intro, the castle's music and the sword. They were made with code (`scripts/sound/`), without samples, so the rights are ours. Everything is silent until a visitor turns it on. A changed sound gets a new folder number, because the files are cached for good.

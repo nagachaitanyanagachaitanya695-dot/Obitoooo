@@ -7,6 +7,7 @@ import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
 import Logo from "./Logo";
 import RollText from "./RollText";
+import SoundButton from "./SoundButton";
 import { cartStore, useCart } from "@/lib/cart";
 import CategoryBar from "./store/CategoryBar";
 import { sceneState } from "./three/sceneState";
@@ -74,7 +75,7 @@ export default function Nav() {
         className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-blood shadow-[0_0_12px_rgba(255,43,63,0.9)]"
       />
 
-      <header ref={header} className="fixed inset-x-0 top-0 z-50 px-5 pb-3 pt-4 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[122%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
+      <header ref={header} className="group/head fixed inset-x-0 top-0 z-50 px-5 pb-3 pt-4 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[122%] before:bg-linear-to-b before:from-[rgb(4_2_8/0.96)] before:via-[rgb(4_2_8/0.88)] before:via-60% before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 data-base:before:opacity-100 sm:px-10">
         <nav className="flex items-center justify-between">
           <a href="/" onClick={linkHandler(goTo, "/#top", close)} className="flex items-center gap-3" aria-label={`${site.domain}, home`}>
             <Logo size={34} />
@@ -99,6 +100,8 @@ export default function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
+            {/* no room for it in a phone's top row: there it hangs below, and stays while music plays */}
+            <SoundButton className="max-sm:absolute max-sm:right-5 max-sm:top-full max-sm:mt-1 max-sm:group-data-base/head:not-aria-pressed:hidden" />
             <button
               onClick={() => cartStore.setOpen(true)}
               className="relative flex h-11 items-center gap-2 rounded-full border border-bone/35 px-4 font-mono text-xs uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
@@ -148,6 +151,7 @@ export default function Nav() {
             </li>
           ))}
         </ul>
+        <SoundButton label className="self-start" />
         <a href={site.instagram} target="_blank" rel="noreferrer" className="font-mono text-sm uppercase tracking-[0.2em]">
           Instagram — @{site.handle}
         </a>

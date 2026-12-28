@@ -1,5 +1,6 @@
 "use client";
 
+import { hush } from "@/lib/sound";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { requestBooking } from "@/lib/booking";
@@ -36,7 +37,7 @@ function AdVideo() {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); hush(e.isIntersecting && !v.muted); }, { threshold: 0.35 });
     io.observe(v);
     return () => io.disconnect();
   }, []);
@@ -54,7 +55,10 @@ function AdVideo() {
         aria-label="KNC brand ad: Cut through the noise"
       />
       <button
-        onClick={() => setMuted((m) => !m)}
+        onClick={() => {
+          hush(muted);
+          setMuted(!muted);
+        }}
         data-cursor={muted ? "SOUND" : "MUTE"}
         className="absolute bottom-3 left-3 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-bone backdrop-blur"
         aria-label={muted ? "Turn sound on" : "Turn sound off"}

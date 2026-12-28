@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { introAt, preloadIntro, useSound } from "@/lib/sound";
+import { TapForSound } from "./SoundButton";
 import { appState, markIntroPlayed, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
 const DURATION = 6.6; // seconds
 const FADE_MS = 1000;
 const SCENE_WAIT_MS = 4000;
+/** At least so long the offer of sound stands there before the film starts without it. */
+const OFFER_MS = 2400;
 const TUNNEL_DEPTH = 16;
 const PORTAL_RADIUS = 3.1;
 const ARMS = 6;
@@ -132,6 +136,12 @@ function wordmarkTargets(count: number) {
 export default function CinematicIntro() {
   const [phase, setPhase] = useState<"idle" | "playing" | "exit" | "done">("idle");
   const mount = useRef<HTMLDivElement>(null);
+  const [offer, setOffer] = useState(false);
+  const loud = useSound();
+  const go = useRef(() => {});
+  useEffect(() => {
+    if (loud) go.current(); // no need to wait any longer
+  }, [loud]);
 
   // Wait for the homepage scene to compile its shaders first: that work would freeze the intro.
   useEffect(() => {
@@ -139,16 +149,35 @@ export default function CinematicIntro() {
       setIntro("done");
       return;
     }
+    preloadIntro();
+    const shown = requestAnimationFrame(() => setOffer(true));
+    let scene = appState.sceneReady;
+    let offered = false;
     const start = () => {
-      clearTimeout(timer);
-      window.removeEventListener(SCENE_READY_EVENT, start);
+      stop();
       if (shouldPlayIntro()) setPhase("playing");
     };
-    const timer = setTimeout(start, appState.sceneReady ? 0 : SCENE_WAIT_MS);
-    window.addEventListener(SCENE_READY_EVENT, start);
+    const next = () => scene && offered && start();
+    const ready = () => {
+      scene = true;
+      next();
+    };
+    go.current = () => {
+      offered = true;
+      next();
+    };
+    const wait = setTimeout(() => go.current(), OFFER_MS);
+    const late = setTimeout(start, SCENE_WAIT_MS);
+    const stop = () => {
+      clearTimeout(wait);
+      clearTimeout(late);
+      go.current = () => {};
+      window.removeEventListener(SCENE_READY_EVENT, ready);
+    };
+    window.addEventListener(SCENE_READY_EVENT, ready);
     return () => {
-      clearTimeout(timer);
-      window.removeEventListener(SCENE_READY_EVENT, start);
+      cancelAnimationFrame(shown);
+      stop();
     };
   }, []);
 
@@ -253,6 +282,7 @@ export default function CinematicIntro() {
       // A dropped frame slows the film for an instant instead of making it jump.
       time += Math.min(dt, 1 / 20);
       update(time);
+      introAt(time);
       renderer.render(scene, camera);
 
       slow += dt;
@@ -289,9 +319,11 @@ export default function CinematicIntro() {
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active) return offer && phase === "idle" ? <TapForSound /> : null;
 
   return (
+    <>
+    {phase === "playing" && <TapForSound />}
     <div
       aria-hidden
       data-intro
@@ -305,5 +337,6 @@ export default function CinematicIntro() {
     >
       <div ref={mount} className="absolute inset-0" />
     </div>
+    </>
   );
 }

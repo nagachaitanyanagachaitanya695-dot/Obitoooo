@@ -9,6 +9,7 @@ import { blendLooks, SectionTracker } from "./sections";
 import { useHands } from "./hands";
 import { cloudTexture } from "./noise";
 import { flame } from "./flame";
+import { strike } from "@/lib/sound";
 import { emberFragment, emberVertex, strokeFragment, strokeVertex } from "./slashShaders";
 
 const { damp, clamp, lerp, degToRad } = THREE.MathUtils;
@@ -280,6 +281,7 @@ export default function FireSlash() {
       const x = ((h.tap.x / window.innerWidth) * 2 - 1) * halfW * 1.12;
       const y = (1 - (h.tap.y / window.innerHeight) * 2) * halfH * 1.12;
       h.tap = null;
+      strike();
       S.kind = (S.kind + 1) % PAIRS.length;
       const a = Math.random() * 6.28;
       arc(x, y, wide ? 1.7 : 1.05, a, 1, 0.55);
