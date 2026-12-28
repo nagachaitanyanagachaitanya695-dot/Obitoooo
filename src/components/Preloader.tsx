@@ -2,9 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import EyeMark from "./EyeMark";
-import DoorScene from "./DoorScene";
-import DoorSky from "./DoorSky";
+import DoorArt from "./DoorArt";
 import { site } from "@/content/site";
 import { appState, DOOR_MS, enter, INTRO_EVENT, READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
@@ -68,15 +66,10 @@ export default function Preloader() {
   // until the film covers it.
   return (
     <div ref={root} className="fixed inset-0 z-[100] bg-ink" aria-hidden={!door}>
-      <DoorScene open={door === "open"} />
-      <DoorSky open={door === "open"} />
+      <DoorArt open={door === "open"} />
 
       <div className={`door-prompt transition-opacity duration-500 ${door === "closed" ? "opacity-100" : "opacity-0"}`}>
-        <div className="door-eye relative mb-5 inline-block">
-          <span aria-hidden className="door-ring absolute -inset-4 rounded-full border border-blood" />
-          <EyeMark spin="fast" className="h-11 w-11 drop-shadow-[0_0_22px_rgba(255,43,63,0.8)]" />
-        </div>
-        <p className="door-text font-display text-[clamp(2.2rem,10vw,4rem)] uppercase leading-none tracking-[0.04em] text-bone drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)]">
+        <p className="door-text font-display uppercase leading-none tracking-[0.04em] text-bone">
           <span className="pointer-fine:hidden">Tap</span>
           <span className="hidden pointer-fine:inline">Click</span> to enter
         </p>

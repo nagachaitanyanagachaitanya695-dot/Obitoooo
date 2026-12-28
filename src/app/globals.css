@@ -442,58 +442,28 @@ select option {
 .door-text { animation: door-text 1.8s ease-in-out infinite alternate; }
 @keyframes door-text { from { opacity: 0.65; } to { opacity: 1; } }
 
-/* The door scene: blood moon, gates, floating rocks and a cloaked figure, with depth */
-.door-scene { --mx: 0; --my: 0; }
-.ds-sky {
-  background:
-    radial-gradient(ellipse 70% 55% at var(--moon-x, 50%) 24%, rgba(160, 14, 36, 0.55), transparent 70%),
-    radial-gradient(ellipse 120% 60% at 50% 100%, rgba(90, 6, 20, 0.55), transparent 70%),
-    #030103;
+/* The door: the KNC artwork, brought to life by DoorArt's shader once it loads */
+.door-art { background: #08060e; }
+.da-img {
+  position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none;
+  transform: translateX(-46%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
 }
-.ds-layer { transform: translate3d(calc(var(--mx) * var(--d) * -28px), calc(var(--my) * var(--d) * -18px), 0); will-change: transform; }
-.ds-moon-wrap { position: absolute; left: var(--moon-x, 50%); top: 6%; width: min(84vw, 52vh); aspect-ratio: 1; margin-left: calc(min(84vw, 52vh) / -2); }
-.ds-moon {
-  position: absolute; inset: 0; border-radius: 9999px;
-  background: radial-gradient(circle at 42% 38%, #ffd2d6 0%, #ff5a6a 22%, #e0152b 48%, #8d0a1c 78%, #3e040c 100%);
-  box-shadow: 0 0 60px 12px rgba(255, 43, 63, 0.45), 0 0 160px 60px rgba(160, 10, 30, 0.35);
-  animation: ds-moon 5s ease-in-out infinite alternate;
-}
-@keyframes ds-moon { from { filter: brightness(0.92); } to { filter: brightness(1.12); } }
-.ds-torii { position: absolute; bottom: 4%; height: 34vh; width: 22vh; }
-.ds-torii-l { left: -4vh; }
-.ds-torii-r { right: -6vh; height: 28vh; }
-.ds-rock { position: absolute; transform: translate3d(calc(var(--mx) * var(--d) * -40px), calc(var(--my) * var(--d) * -26px), 0); }
-.ds-rock > svg { animation: ds-float var(--t) ease-in-out infinite alternate; transform: rotate(var(--r)); }
-@keyframes ds-float { from { transform: translateY(-8px) rotate(var(--r)); } to { transform: translateY(10px) rotate(calc(var(--r) + 8deg)); } }
-.ds-hero-wrap { position: absolute; bottom: 3%; height: 66vh; aspect-ratio: 400 / 720; left: 50%; margin-left: calc(66vh * 400 / 720 / -2 + 6vw); }
-.ds-hero { filter: drop-shadow(0 0 14px rgba(255, 43, 63, 0.35)); }
-.ds-hero .hero { animation: ds-breathe 4s ease-in-out infinite; transform-box: view-box; transform-origin: 200px 700px; }
-.ds-hero .hero-cape { animation: ds-cape 3.6s ease-in-out infinite; transform-box: view-box; transform-origin: 210px 170px; }
-.ds-hero .hero-arm { animation: ds-reach 4s ease-in-out infinite; transform-box: view-box; transform-origin: 152px 170px; }
-.ds-hero .hero-hair { animation: ds-hair 3.6s ease-in-out infinite; transform-box: view-box; transform-origin: 206px 100px; }
-.ds-hero .hero-glow { animation: ds-glow 2.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-.is-open .ds-hero .hero-glow { animation: ds-flare 0.9s ease-out forwards; }
-@keyframes ds-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes ds-cape { 0%, 100% { transform: skewX(0deg) rotate(0deg); } 50% { transform: skewX(-3deg) rotate(1.2deg); } }
-@keyframes ds-reach { 0%, 100% { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(-2.5deg) translateX(-4px); } }
-@keyframes ds-hair { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-2deg); } }
-@keyframes ds-glow { from { opacity: 0.55; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
-@keyframes ds-flare { to { opacity: 1; transform: scale(3); } }
-.ds-ground { height: 9vh; }
-.ds-scrim { background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 22%, transparent 45%); }
+.da-scrim { background: linear-gradient(to top, rgba(4, 2, 10, 0.75) 0%, rgba(4, 2, 10, 0.2) 22%, transparent 40%); }
 
-/* "Tap to enter": at the bottom on phones, beside the reaching hand on wide screens */
-.door-prompt { position: absolute; left: 0; right: 0; bottom: 12vh; text-align: center; pointer-events: none; }
-.door-prompt .door-eye { display: none; }
-@media (min-width: 900px) {
-  .door-scene { --moon-x: 62%; }
-  .ds-moon-wrap { width: 58vh; margin-left: -29vh; }
-  .ds-hero-wrap { height: 82vh; left: 62%; margin-left: calc(82vh * 400 / 720 / -2); }
-  .ds-torii { height: 44vh; width: 28vh; }
-  .door-prompt { left: 8%; right: auto; bottom: auto; top: 44%; text-align: left; }
-  .door-prompt .door-eye { display: inline-block; }
+/* "Tap to enter": low on phones, and on wide screens out to the left where his open hand reaches */
+.door-prompt { position: absolute; left: 0; right: 0; bottom: 11vh; text-align: center; pointer-events: none; }
+.door-prompt .door-text {
+  font-size: clamp(2.2rem, 10vw, 4rem);
+  text-shadow: 0 0 28px rgba(160, 130, 255, 0.75), 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+@media (min-aspect-ratio: 1/1) {
+  .da-img { left: auto; right: 3vw; transform: none; }
+  .door-prompt { left: 7vw; right: auto; bottom: auto; top: 24%; text-align: left; }
+  .door-prompt .door-text { font-size: clamp(2.4rem, 4.4vw, 4.6rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .door-scene *, .door-scene { animation: none !important; }
+  .door-prompt * { animation: none !important; }
 }
