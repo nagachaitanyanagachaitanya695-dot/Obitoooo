@@ -1,21 +1,17 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { appState, INTRO_EVENT, shouldPlayIntro } from "./state";
 
 /**
  * KNC404's own sounds (made with code, see README): the boom under the intro, the castle's music and the sword.
- * Browsers allow sound only after a tap, and nobody likes a shop that starts to play by itself: it is silent
- * until somebody turns it on. Nothing but the short intro file is loaded before that.
+ * The music is loaded only once sound is allowed to play.
  */
 const FILES = { knc: "/sound/2/knc.mp3", castle: "/sound/2/castle.mp3", slash: "/sound/2/slash.mp3" };
 type Name = keyof typeof FILES;
-const KEY = "knc-sound";
 /** The music file has a second more on both ends, so the jump back to its start can't be heard. */
 const LOOP = { from: 1, to: 81 };
 const VOLUME = 0.42;
 
-let on = false;
 let ctx: AudioContext | null = null;
 let master: GainNode;
 let music: GainNode;
@@ -24,7 +20,6 @@ let intro: AudioBufferSourceNode | null = null;
 /** Where the intro film is, in seconds. -1: it isn't running. */
 let film = -1;
 let quiet = false;
-const listeners = new Set<() => void>();
 const files = new Map<Name, Promise<ArrayBuffer>>();
 const sounds = new Map<Name, Promise<AudioBuffer>>();
 
@@ -46,17 +41,17 @@ function source(buffer: AudioBuffer, to: AudioNode) {
 }
 
 async function playIntro() {
-  if (!ctx || film < 0 || intro) return;
+  if (ctx?.state !== "running" || film < 0 || intro) return;
   const b = await sound("knc").catch(() => null);
-  if (!b || film < 0 || !on || intro) return;
+  if (!b || film < 0 || intro) return;
   intro = source(b, master);
   intro.start(0, Math.min(film, b.duration - 0.1));
 }
 
 async function playMusic() {
-  if (!ctx || playing || film >= 0 || appState.intro === "playing" || (!appState.ready && shouldPlayIntro())) return; // the film comes first
+  if (ctx?.state !== "running" || playing || film >= 0 || appState.intro === "playing" || (!appState.ready && shouldPlayIntro())) return; // the film comes first
   const b = await sound("castle").catch(() => null);
-  if (!b || playing || !on || film >= 0) return;
+  if (!b || playing || film >= 0) return;
   playing = source(b, music);
   playing.loop = true;
   playing.loopStart = LOOP.from;
@@ -72,51 +67,14 @@ async function playMusic() {
 export function introAt(seconds: number) {
   const starts = film < 0 && seconds >= 0;
   film = seconds;
-  if (starts && on) void playIntro();
-  if (seconds < 0 && on) void playMusic();
-}
-
-function start() {
-  const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!A) return false;
-  if (!ctx) {
-    ctx = new A();
-    master = ctx.createGain();
-    music = ctx.createGain();
-    music.connect(master);
-    master.connect(ctx.destination);
-    document.addEventListener("visibilitychange", () => void (document.hidden || !on ? ctx?.suspend() : ctx?.resume()));
-  }
-  void ctx.resume();
-  master.gain.cancelScheduledValues(ctx.currentTime);
-  master.gain.setTargetAtTime(1, ctx.currentTime, 0.05);
-  void playIntro();
-  void playMusic();
-  void sound("slash").catch(() => {});
-  return true;
-}
-
-/** Call it from a tap or a click: browsers don't allow it otherwise. */
-export function setSound(next: boolean) {
-  if (next && !start()) return;
-  on = next;
-  if (next) {
-    void playIntro();
-    void playMusic();
-  } else if (ctx) {
-    master.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
-    window.setTimeout(() => !on && ctx?.suspend(), 400);
-  }
-  try {
-    localStorage.setItem(KEY, next ? "1" : "0");
-  } catch {}
-  listeners.forEach((l) => l());
+  if (starts) void playIntro();
+  if (seconds < 0) void playMusic();
 }
 
 /** The sword. */
 let last = 0;
 export function strike() {
-  if (!on || !ctx || ctx.state !== "running" || performance.now() - last < 140) return;
+  if (ctx?.state !== "running" || performance.now() - last < 140) return;
   last = performance.now();
   void sound("slash").then((b) => {
     const g = ctx!.createGain();
@@ -134,29 +92,37 @@ export function hush(v: boolean) {
   if (ctx && playing) music.gain.setTargetAtTime(v ? 0.04 : VOLUME, ctx.currentTime, 0.25);
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener(INTRO_EVENT, () => appState.intro === "done" && introAt(-1));
-  // Who had the sound on last time gets it back with the first tap
-  let before = false;
-  try {
-    before = localStorage.getItem(KEY) === "1";
-  } catch {}
-  if (before) {
-    const again = (e: Event) => {
-      window.removeEventListener("click", again);
-      if (!on && !(e.target instanceof Element && e.target.closest("[data-sound]"))) setSound(true);
-    };
-    window.addEventListener("click", again);
+/**
+ * It starts by itself where the browser allows that. Most phones don't before the first touch: then that touch
+ * starts it, wherever it lands, and during the intro the sound joins at the right moment of the film.
+ */
+const TOUCHES = ["pointerup", "touchend", "click", "keydown"] as const;
+function wake() {
+  const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!A) return;
+  if (!ctx) {
+    ctx = new A();
+    master = ctx.createGain();
+    music = ctx.createGain();
+    music.connect(master);
+    master.connect(ctx.destination);
+    ctx.addEventListener("statechange", heard);
   }
+  if (ctx.state === "running") heard();
+  else void ctx.resume().catch(() => {});
+}
+function heard() {
+  if (ctx?.state !== "running") return;
+  TOUCHES.forEach((t) => window.removeEventListener(t, wake));
+  void playIntro();
+  void playMusic();
+  void sound("slash").catch(() => {});
 }
 
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => void listeners.delete(l);
-};
-export const useSound = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => on,
-    () => false,
-  );
+if (typeof window !== "undefined") {
+  window.addEventListener(INTRO_EVENT, () => appState.intro === "done" && introAt(-1));
+  TOUCHES.forEach((t) => window.addEventListener(t, wake, { passive: true }));
+  // silent while the page is in the background
+  document.addEventListener("visibilitychange", () => void (document.hidden ? ctx?.suspend() : ctx?.resume()));
+  wake();
+}

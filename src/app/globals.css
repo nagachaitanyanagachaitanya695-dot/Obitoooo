@@ -435,20 +435,3 @@ select option {
     animation: none;
   }
 }
-
-
-/* Four bars that dance while the music is on */
-.sound-bars i {
-  width: 2.5px;
-  height: 100%;
-  border-radius: 2px;
-  background: currentColor;
-  transform: scaleY(0.2);
-}
-.sound-bars.is-on i {
-  animation: bars 0.9s ease-in-out infinite alternate;
-}
-.sound-bars i:nth-child(2) { animation-duration: 0.62s; }
-.sound-bars i:nth-child(3) { animation-duration: 0.78s; }
-.sound-bars i:nth-child(4) { animation-duration: 0.55s; }
-@keyframes bars { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
