@@ -56,7 +56,7 @@ void main() {
   uv = orbUv + (uv - orbUv) / (1.0 + z * 3.0);
 
   // camera: follows the finger or cursor, and drifts on its own
-  vec2 cam = uMouse * 0.014 + vec2(sin(t * 0.13), sin(t * 0.097)) * 0.005;
+  vec2 cam = uMouse * 0.02 + vec2(sin(t * 0.13), sin(t * 0.097)) * 0.008;
 
   // parallax from the depth map (two steps, so edges hold together)
   float dep = texture2D(uDepth, uv).r;
@@ -70,8 +70,8 @@ void main() {
   if (id >= 0.0 && it.g > 0.01) {
     float ph = id * 1.913;
     vec2 off;
-    if (id >= 15.5) off = vec2(cos(t * 0.6 + ph), sin(t * 0.6 + ph)) * 3.5;
-    else off = vec2(sin(t * 0.37 + ph) * 1.5, sin(t * (0.55 + fract(id * 0.37) * 0.5) + ph) * 6.0);
+    if (id >= 15.5) off = vec2(cos(t * 0.6 + ph), sin(t * 0.6 + ph)) * 5.0;
+    else off = vec2(sin(t * 0.37 + ph) * 1.5, sin(t * (0.55 + fract(id * 0.37) * 0.5) + ph) * 9.0);
     p -= off / ART * it.g;
   }
 
@@ -96,7 +96,7 @@ void main() {
   float inner = smoothstep(58.0, 68.0, ri) * (1.0 - smoothstep(84.0, 94.0, ri));
   float g2 = exp(-pow(angDiff(atan(ic.y, ic.x), -t * 0.7) / 0.4, 2.0));
   float bright = smoothstep(0.3, 0.75, lum) * (1.0 - fig);
-  col += vec3(0.78, 0.7, 1.0) * (g1 * outer + g2 * inner) * bright * 0.75;
+  col += vec3(0.78, 0.7, 1.0) * (g1 * outer + g2 * inner) * bright * 1.05;
   // the four-point star breathes
   float star = smoothstep(0.62, 0.95, lum) * (1.0 - fig) * exp(-dot(ic, ic) / (130.0 * 130.0));
   col += col * star * (0.18 + 0.18 * sin(t * 1.6));
@@ -105,7 +105,7 @@ void main() {
   vec2 oc = q - vec2(295.0, 215.0);
   float od = length(oc);
   float pulse = 0.5 + 0.5 * sin(t * 2.2);
-  col += vec3(0.55, 0.38, 1.0) * exp(-max(od - 40.0, 0.0) / 26.0) * (0.18 + 0.22 * pulse) * step(38.0, od);
+  col += vec3(0.55, 0.38, 1.0) * exp(-max(od - 40.0, 0.0) / 26.0) * (0.2 + 0.35 * pulse) * step(38.0, od);
   float cs = cos(t * 0.8), sn = sin(t * 0.8);
   vec2 ro = mat2(cs, -sn, sn, cs) * oc / 16.0;
   float veins = pow(fbm(ro + vec2(t * 0.3, 0.0)), 3.0);
@@ -125,8 +125,8 @@ void main() {
 
   // a slow sheen sweeps across the white trims and light ribbons
   float sweep = dot(q, normalize(vec2(1.0, 0.55)));
-  float band = exp(-pow((sweep - (mod(t * 230.0, 2600.0) - 500.0)) / 80.0, 2.0));
-  col += vec3(0.72, 0.62, 1.0) * band * smoothstep(0.55, 0.92, lum) * 0.5;
+  float band = exp(-pow((sweep - (mod(t * 300.0, 2600.0) - 500.0)) / 80.0, 2.0));
+  col += vec3(0.72, 0.62, 1.0) * band * smoothstep(0.5, 0.92, lum) * 0.65;
 
   // stars twinkle in the dark sky
   vec2 cell = floor(q / 16.0);
@@ -148,9 +148,23 @@ void main() {
   vec2 sp = frag / uRes.y;
   float n = fbm(sp * 2.4 + vec2(t * 0.035, t * 0.012) + cam * 4.0);
   float smoke = smoothstep(0.42, 0.85, n) * (0.25 + 0.55 * smoothstep(0.65, 0.0, frag.y / uRes.y));
-  col = mix(col, vec3(0.62, 0.54, 0.86) * (0.45 + 0.6 * n), smoke * 0.2 * (1.0 - fig * 0.55));
+  col = mix(col, vec3(0.62, 0.54, 0.86) * (0.45 + 0.6 * n), smoke * 0.26 * (1.0 - fig * 0.55));
   float n2 = fbm(sp * 1.2 - vec2(t * 0.06, -t * 0.01) + cam * 9.0);
   col = mix(col, vec3(0.5, 0.42, 0.75), smoothstep(0.55, 0.9, n2) * 0.12 * smoothstep(0.5, 0.0, frag.y / uRes.y));
+
+  // dust and sparks drift up through the whole screen
+  vec2 dp = frag / uRes.y * 900.0;
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float sz = 46.0 + fk * 30.0;
+    vec2 g = dp + vec2(sin(t * 0.3 + fk) * 20.0, -t * (22.0 + fk * 14.0));
+    vec2 c = floor(g / sz);
+    float hh = hash(c + fk * 13.0);
+    vec2 pp = (c + 0.15 + 0.7 * vec2(hash(c + 1.3 + fk), hash(c + 5.1 + fk))) * sz;
+    float tw2 = 0.5 + 0.5 * sin(t * (1.0 + hh * 2.0) + hh * 30.0);
+    float d2 = dot(g - pp, g - pp);
+    col += vec3(0.75, 0.62, 1.0) * step(0.72, hh) * exp(-d2 / (1.2 + fk * 1.6)) * tw2 * (0.55 + fk * 0.35);
+  }
 
   // the flash as the door opens
   col += vec3(0.62, 0.48, 1.0) * uOpen * 0.85;
@@ -214,6 +228,7 @@ export default function DoorArt({ open }: { open: boolean }) {
       for (const x of tex) {
         x.colorSpace = THREE.NoColorSpace; // colours pass straight through, as in the picture
         x.generateMipmaps = false;
+        x.flipY = false; // the shader reads the picture top-down
         x.minFilter = THREE.LinearFilter;
         x.wrapS = x.wrapT = THREE.ClampToEdgeWrapping;
       }
