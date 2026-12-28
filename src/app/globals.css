@@ -436,8 +436,85 @@ select option {
   }
 }
 
-/* The door in front of the intro: a ring that calls for a tap */
-.door-ring { opacity: 0.6; animation: door-ring 1.8s ease-out infinite; }
-@keyframes door-ring { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
-.door-text { animation: door-text 1.8s ease-in-out infinite alternate; }
-@keyframes door-text { from { opacity: 0.65; } to { opacity: 1; } }
+/* The door in front of the intro: the boy with the orb. Only transform and opacity move */
+.door-frame {
+  /* the orb is at 30.9% / 20.35% of the picture: everything turns round that point */
+  --high: 92svh;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: var(--high);
+  aspect-ratio: 1080 / 1252;
+  margin-left: calc(var(--high) * -0.4313);
+  background-size: 100% 100%;
+  transform-origin: 30.9% 20.35%;
+  will-change: transform;
+  animation: door-in 0.9s ease-out;
+}
+@keyframes door-in { from { opacity: 0; transform: scale(1.06); } }
+.door-drift {
+  position: absolute;
+  inset: 0;
+  animation: door-drift 9s ease-in-out infinite alternate;
+}
+@keyframes door-drift { from { transform: scale(1.015); } to { transform: translate3d(0, 0.6%, 0) scale(1.055); } }
+.door-drift :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.door-drift video { transition: opacity 0.7s; }
+/* rings that go out from the orb: here is where to tap */
+.door-orb {
+  position: absolute;
+  left: 30.9%;
+  top: 20.35%;
+  width: 9%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.door-orb i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #e9e0ff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: door-ring 2.6s ease-out infinite;
+}
+.door-orb i:last-child { animation-delay: 0.55s; }
+@keyframes door-ring { 0% { transform: scale(1); opacity: 0; } 12% { opacity: 0.85; } 70%, 100% { transform: scale(2.9); opacity: 0; } }
+/* dark behind the words and at the sides, so the picture has no edges */
+.door-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, #000 7%, rgb(0 0 0 / 0.82) 17%, rgb(0 0 0 / 0.3) 27%, #0000 36%),
+    linear-gradient(to right, #000 calc(50% - 39.7svh), #0000 calc(50% - 25svh), #0000 calc(50% + 25svh), #000 calc(50% + 39.7svh));
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+.door-words {
+  position: absolute;
+  inset: auto 0 max(4.5svh, 1.4rem);
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 26px rgb(150 110 255 / 0.95), 0 2px 10px #000;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.door-finger {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 auto 0.35rem;
+  filter: drop-shadow(0 0 10px rgb(160 120 255 / 0.9));
+  animation: door-tap 1.7s ease-in-out infinite;
+}
+@keyframes door-tap { 0%, 55%, 100% { transform: translateY(-4px); } 30% { transform: translateY(4px) scale(0.9); } }
+/* the tap: into the orb, until its dark inside is all there is */
+.door.is-open .door-frame {
+  transform: translate3d(15.8svh, 31.3svh, 0) scale(26);
+  transition: transform 0.86s cubic-bezier(0.72, 0.02, 0.86, 0.32);
+}
+.door.is-open :is(.door-shade, .door-words, .door-orb) { opacity: 0; }

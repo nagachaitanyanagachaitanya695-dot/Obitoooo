@@ -61,6 +61,7 @@ const nextConfig: NextConfig = {
       },
       // Never changes: a new castle gets a new folder
       { source: "/castle/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/door/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/sound/:version/:file", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/ads/:file*", headers: media },
       { source: "/products/:file*", headers: media },

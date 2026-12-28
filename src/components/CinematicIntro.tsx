@@ -164,7 +164,7 @@ export default function CinematicIntro() {
       next();
     };
     const late = setTimeout(ready, SCENE_WAIT_MS);
-    const door = setTimeout(come, DOOR_MS);
+    const door = setTimeout(come, DOOR_MS + 3000); // the door opens by itself before that
     window.addEventListener(SCENE_READY_EVENT, ready);
     window.addEventListener(ENTER_EVENT, come);
     const now = requestAnimationFrame(next);

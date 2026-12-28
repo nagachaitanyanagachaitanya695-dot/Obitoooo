@@ -102,3 +102,7 @@ Zero-config on Vercel: import this repo, or run `vercel`.
 ## Sound
 
 `src/lib/sound.ts` plays our own sounds from `public/sound/2/`: the boom under the intro, the castle's music and the sword. They were made with code (`scripts/sound/`), without samples, so the rights are ours. They start by themselves where the browser allows it, otherwise with the visitor's first touch; there is no button. A changed sound gets a new folder number, because the files are cached for good.
+
+## The door
+
+A first visit to the home page starts with `src/components/Door.tsx`: the boy with the orb (the owner's own picture) as a five-second film that loops without a seam, `public/door/1/`. It was made from the picture itself by bending and lighting it (`scripts/door/`), nothing is redrawn. A tap dives into the orb and starts the intro with sound; after `DOOR_MS` (`src/lib/state.ts`) it opens by itself. A new picture needs a new folder number.

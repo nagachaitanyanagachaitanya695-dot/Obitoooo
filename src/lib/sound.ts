@@ -6,7 +6,7 @@ import { appState, INTRO_EVENT, shouldPlayIntro } from "./state";
  * KNC404's own sounds (made with code, see README): the boom under the intro, the castle's music and the sword.
  * The music is loaded only once sound is allowed to play.
  */
-const FILES = { knc: "/sound/2/knc.mp3", castle: "/sound/2/castle.mp3", slash: "/sound/2/slash.mp3" };
+const FILES = { knc: "/sound/2/knc.mp3", castle: "/sound/2/castle.mp3", slash: "/sound/2/slash.mp3", orb: "/sound/2/orb.mp3" };
 type Name = keyof typeof FILES;
 /** The music file has a second more on both ends, so the jump back to its start can't be heard. */
 const LOOP = { from: 1, to: 81 };
@@ -31,7 +31,15 @@ const sound = (n: Name) => {
   if (!sounds.has(n)) sounds.set(n, get(n).then((b) => ctx!.decodeAudioData(b.slice(0))));
   return sounds.get(n)!;
 };
-export const preloadIntro = () => void get("knc").catch(() => {});
+export function preloadIntro() {
+  void get("knc").catch(() => {});
+  void (ctx ? sound("orb") : get("orb")).catch(() => {});
+}
+
+/** The dive into the orb, with the tap that opens the door. */
+export function dive() {
+  if (ctx) void sound("orb").then((b) => source(b, master).start(), () => {});
+}
 
 function source(buffer: AudioBuffer, to: AudioNode) {
   const s = ctx!.createBufferSource();
