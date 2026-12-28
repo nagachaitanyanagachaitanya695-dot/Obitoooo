@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import EyeMark from "./EyeMark";
+import DoorBoy from "./DoorBoy";
+import DoorSky from "./DoorSky";
 import { site } from "@/content/site";
 import { appState, DOOR_MS, enter, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
@@ -111,13 +113,22 @@ export default function Preloader() {
       <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-ink" />
       <div className="pl-line absolute inset-x-0 top-1/2 h-px -translate-y-1/2 scale-x-0 bg-blood shadow-[0_0_30px_4px_rgba(255,43,63,0.8)]" />
 
+      {door && <DoorSky open={door === "open"} />}
+
       <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-6">
         <div className={`relative transition-transform duration-700 ${door === "open" ? "scale-150" : door ? "scale-125" : ""}`}>
           {door === "closed" && <span aria-hidden className="door-ring absolute -inset-5 rounded-full border border-blood" />}
+          {door && (
+            <span aria-hidden className={`door-orbits transition-opacity duration-300 ${door === "open" ? "opacity-0" : ""}`}>
+              <span className="door-orbit door-orbit-a" />
+              <span className="door-orbit door-orbit-b" />
+            </span>
+          )}
           <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
         </div>
         {door && (
-          <div className={`mt-6 text-center transition-opacity duration-300 ${door === "open" ? "opacity-0" : ""}`}>
+          <div className={`relative mt-6 text-center transition-opacity duration-300 ${door === "open" ? "opacity-0" : ""}`}>
+            <DoorBoy className="door-boy-place" />
             <p className="door-text font-display text-[clamp(2rem,9vw,3.4rem)] uppercase leading-none tracking-[0.04em] text-bone">
               <span className="pointer-fine:hidden">Tap</span>
               <span className="hidden pointer-fine:inline">Click</span> to enter

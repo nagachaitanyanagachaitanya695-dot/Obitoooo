@@ -441,3 +441,57 @@ select option {
 @keyframes door-ring { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
 .door-text { animation: door-text 1.8s ease-in-out infinite alternate; }
 @keyframes door-text { from { opacity: 0.65; } to { opacity: 1; } }
+
+/* Two tilted 3D rings orbit the eye on the door */
+.door-orbits { position: absolute; inset: -34px; perspective: 520px; pointer-events: none; }
+.door-orbit {
+  position: absolute; inset: 0; border-radius: 9999px;
+  border: 1px dashed rgba(255, 74, 90, 0.55);
+  box-shadow: 0 0 18px rgba(255, 43, 63, 0.25);
+  transform-style: preserve-3d;
+}
+.door-orbit::after {
+  content: ""; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 9999px; background: var(--color-blood); box-shadow: 0 0 10px 2px rgba(255, 43, 63, 0.9);
+}
+.door-orbit-a { animation: door-orbit-a 7s linear infinite; }
+.door-orbit-b { inset: 10px; border-style: solid; border-color: rgba(255, 74, 90, 0.3); animation: door-orbit-b 9s linear infinite; }
+@keyframes door-orbit-a { from { transform: rotateX(72deg) rotateY(-14deg) rotateZ(0deg); } to { transform: rotateX(72deg) rotateY(-14deg) rotateZ(360deg); } }
+@keyframes door-orbit-b { from { transform: rotateY(68deg) rotateX(18deg) rotateZ(360deg); } to { transform: rotateY(68deg) rotateX(18deg) rotateZ(0deg); } }
+
+/* The anime boy who points at "tap to enter" */
+.door-boy-place {
+  position: absolute; pointer-events: none;
+  /* phones: below the words, finger up toward them */
+  width: 150px; top: calc(100% + 0.25rem); right: 46%;
+  --arm: 0deg;
+}
+@media (min-width: 768px) {
+  /* wider screens: to the left of the words, finger toward them */
+  .door-boy-place { width: 200px; top: -40%; right: calc(100% + 0.5rem); --arm: 26deg; }
+}
+@media (max-height: 560px) { .door-boy-place { display: none; } }
+.door-boy { overflow: visible; animation: db-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.35s both; }
+.door-boy .db-body { animation: db-bob 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 270px; }
+.door-boy .db-head { animation: db-tilt 5.2s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 140px; }
+.door-boy .db-hair { animation: db-hair 2.6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 90px; }
+.door-boy .db-eyes { animation: db-blink 4.6s infinite; transform-box: view-box; transform-origin: 100px 102px; }
+.door-boy .db-arm { transform-box: view-box; transform-origin: 126px 160px; transform: rotate(var(--arm)); animation: db-poke 1.4s ease-in-out infinite; }
+.door-boy .db-spark { animation: db-spark 1.4s ease-out infinite; }
+@keyframes db-in { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes db-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes db-tilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+@keyframes db-hair { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.5deg); } }
+@keyframes db-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes db-poke {
+  0%, 100% { transform: rotate(var(--arm)) translate(0, 0); }
+  30% { transform: rotate(calc(var(--arm) - 3deg)) translate(5px, -4px); }
+  45% { transform: rotate(var(--arm)) translate(0, 0); }
+  60% { transform: rotate(calc(var(--arm) - 3deg)) translate(5px, -4px); }
+}
+@keyframes db-spark { 0%, 25% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.15); } }
+.door-boy .db-spark { transform-box: fill-box; transform-origin: 0 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .door-orbit, .door-boy, .door-boy * { animation: none !important; }
+}
