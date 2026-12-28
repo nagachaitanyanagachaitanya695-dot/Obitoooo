@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/lenis";
+import { linkHandler, useGo } from "@/lib/nav";
 import { useNewYear } from "@/lib/season";
 import { appState, READY_EVENT } from "@/lib/state";
 import { site } from "@/content/site";
@@ -31,6 +33,7 @@ const Hint = ({ className }: { className: string }) => (
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const party = useNewYear();
+  const go = useGo();
   useEffect(() => sideways(root.current!), []); // turns the castle
 
   useEffect(() => {
@@ -99,13 +102,13 @@ export default function Hero() {
 
       <div className="h-top absolute inset-x-0 top-0 px-5 pt-[8.6rem] sm:px-10 sm:pt-[9.6rem] group-data-party/hero:max-sm:pt-[8.1rem]">
         {party ? (
-          <div className="h-fade mb-4 max-w-[30rem] lg:absolute lg:right-10 lg:top-[8.7rem] lg:mb-0 lg:w-[min(29.5vw,33rem)] lg:max-w-none">
+          <div className="h-fade mb-4 w-[52vw] sm:w-[17rem] lg:absolute lg:right-10 lg:top-[8.7rem] lg:mb-0 lg:w-[min(19vw,18rem)]">
             <NewYearCard />
           </div>
         ) : (
           <DealLink className="h-fade mb-5 flex min-h-10 w-fit lg:hidden" />
         )}
-        <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85 sm:text-xs group-data-party/hero:max-lg:[@media(max-height:780px)]:hidden">
+        <div className="h-fade flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone/85 sm:text-xs">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blood shadow-[0_0_10px_#ff2b3f]" />
           <span className="hidden sm:inline">status:</span>
           <span className="h-type inline-block whitespace-nowrap text-bone">
@@ -119,10 +122,10 @@ export default function Hero() {
           aria-label="Crafting the extraordinary."
         >
           <span className="block overflow-hidden">
-            <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88] group-data-party/hero:max-sm:[@media(max-height:780px)]:text-[clamp(2.9rem,14.5vw,3.3rem)]">Crafting</span>
+            <span className="h-line block font-display text-[clamp(3.6rem,10vw,10.5rem)] uppercase leading-[0.88]">Crafting</span>
           </span>
           <span className="block overflow-hidden">
-            <span className="h-line block pb-[0.2em] font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90 group-data-party/hero:max-sm:[@media(max-height:780px)]:text-[clamp(3.1rem,15.4vw,3.5rem)]">
+            <span className="h-line block pb-[0.2em] font-serif text-[clamp(3.8rem,10.5vw,11rem)] italic leading-[0.9] text-bone/90">
               the <span data-coat="extraordinary." className="text-gradient -ml-[0.1em] pl-[0.1em] pr-[0.08em]">extraordinary.</span>
             </span>
           </span>
@@ -132,8 +135,8 @@ export default function Hero() {
       <div className="h-bottom absolute inset-x-0 bottom-0 flex flex-col gap-8 px-5 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
           {/* What the 3D answers to: above the words, well away from the buttons */}
-          <Hint className="mb-9 ml-auto text-right lg:hidden [@media(max-height:700px)]:hidden group-data-party/hero:[@media(max-height:800px)]:hidden" />
-          <p className="h-fade rounded-3xl bg-black/45 text-base leading-relaxed text-bone shadow-[0_0_28px_22px_rgb(0_0_0/0.45)] sm:text-lg group-data-party/hero:max-sm:[@media(max-height:780px)]:text-[0.94rem] group-data-party/hero:max-sm:[@media(max-height:780px)]:leading-normal">
+          <Hint className="mb-9 ml-auto text-right lg:hidden [@media(max-height:700px)]:hidden" />
+          <p className="h-fade rounded-3xl bg-black/45 text-base leading-relaxed text-bone shadow-[0_0_28px_22px_rgb(0_0_0/0.45)] sm:text-lg">
             A creative technology studio. Cinematic 3D websites, e-commerce, branding and ads that stop the scroll — designed &amp; built by {site.name}.
           </p>
           <div className="h-fade mt-6 flex flex-wrap items-center gap-3">
@@ -149,31 +152,24 @@ export default function Hero() {
                 Start a project →
               </a>
             </Magnetic>
-            <a
-              href="#store"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTarget("#store");
-              }}
+            <Link
+              href="/store"
               className="btn-shine whitespace-nowrap rounded-full border border-ember bg-ember px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.12em] max-[374px]:px-4 max-[374px]:tracking-[0.05em] text-ink sm:px-6 sm:tracking-[0.18em] shadow-[0_0_40px_rgba(255,154,69,0.45)]"
             >
               Visit shop
-            </a>
+            </Link>
           </div>
         </div>
 
         <div className="hidden gap-3 lg:flex">
           {[
             { k: "Pricing", v: `From ${money(priceNow(offer("web-launch")!, party)).replace("₹", "₹\u200a")}`, d: "Fixed quotes, clear terms", href: "#pricing" },
-            { k: "Store", v: "One cart", d: "Buy anything, order on WhatsApp", href: "#store" },
+            { k: "Store", v: "One cart", d: "Buy anything, order on WhatsApp", href: "/store" },
           ].map((c) => (
             <a
               key={c.k}
               href={c.href}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToTarget(c.href);
-              }}
+              onClick={linkHandler(go, c.href)}
               data-cursor="GO"
               className="h-card glass group w-44 rounded-2xl p-4 transition-transform duration-500 hover:-translate-y-2"
             >

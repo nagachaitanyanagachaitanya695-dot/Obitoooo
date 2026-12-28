@@ -141,7 +141,7 @@
 /* on phones he has a lane of his own, between the headline and the text at the bottom */
 @media (max-width: 767px) {
   .ny-flight {
-    --lane: calc(100svh - 176px - 34vw);
+    --lane: calc(100svh - 194px - 34vw);
     transform: translate3d(30vw, var(--lane), 0) scale(0.95);
   }
   .ny-go {
