@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { dive } from "@/lib/sound";
 import { DOOR_MS, DOOR_SCRIPT } from "@/lib/state";
 
-const AT = "/door/1/boy";
+const AT = "/door/2/boy";
 export const doorPicture = {
   srcSet: [720, 1080, 1440].map((w) => `${AT}-${w}.avif ${w}w`).join(", "),
   sizes: "80vh",
@@ -68,7 +68,7 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
             </picture>
             {moving && (
               <video ref={film} className={alive ? "opacity-100" : "opacity-0"} muted loop playsInline autoPlay preload="auto" disablePictureInPicture aria-hidden tabIndex={-1} onPlaying={() => setAlive(true)}>
-                <source src={`${AT}.mp4`} type="video/mp4" />
+                <source src={`${AT}.mp4`} type='video/mp4; codecs="avc1.640028"' />
                 <source src={`${AT}.webm`} type="video/webm" />
               </video>
             )}

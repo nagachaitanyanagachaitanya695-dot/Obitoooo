@@ -15,7 +15,7 @@ export default function Preloader() {
   const pathname = usePathname();
   // A visit that starts on an inner page opens at once, without this curtain
   const [inner] = useState(pathname !== "/");
-  if (!inner) preload("/door/1/boy-1080.avif", { as: "image", type: "image/avif", imageSrcSet: doorPicture.srcSet, imageSizes: doorPicture.sizes, fetchPriority: "high" });
+  if (!inner) preload("/door/2/boy-1080.avif", { as: "image", type: "image/avif", imageSrcSet: doorPicture.srcSet, imageSizes: doorPicture.sizes, fetchPriority: "high" });
   const [done, setDone] = useState(inner);
   // "wait": sent by the server, until it is known whether this visit gets the intro at all
   const [door, setDoor] = useState<"wait" | "closed" | "none">(() => (appState.ready || appState.intro !== "pending" ? "none" : "wait"));
