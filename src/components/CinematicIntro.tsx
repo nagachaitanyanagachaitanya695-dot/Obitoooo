@@ -133,6 +133,8 @@ function wordmarkTargets(count: number) {
 export default function CinematicIntro() {
   const [phase, setPhase] = useState<"idle" | "playing" | "exit" | "done">("idle");
   const mount = useRef<HTMLDivElement>(null);
+  // Stay see-through until the first frame is drawn, so the door scene shows instead of a black wait
+  const [drawn, setDrawn] = useState(false);
 
   // Wait for the homepage scene to compile its shaders first: that work would freeze the intro.
   useEffect(() => {
@@ -296,6 +298,7 @@ export default function CinematicIntro() {
       renderer.render(scene, camera);
       update(0);
       renderer.render(scene, camera);
+      setDrawn(true);
       raf = requestAnimationFrame((now) => {
         last = now;
         loop(now);
@@ -318,9 +321,9 @@ export default function CinematicIntro() {
     <div
       aria-hidden
       data-intro
-      className="fixed inset-0 z-[300] touch-none bg-black"
+      className={`fixed inset-0 z-[300] touch-none ${drawn ? "bg-black" : ""}`}
       style={{
-        opacity: phase === "exit" ? 0 : 1,
+        opacity: phase === "exit" || !drawn ? 0 : 1,
         transition: `opacity ${FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
         pointerEvents: phase === "exit" ? "none" : "auto",
         willChange: "opacity",

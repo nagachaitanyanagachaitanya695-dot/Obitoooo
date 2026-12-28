@@ -35,7 +35,7 @@ export default function DoorSky({ open }: { open: boolean }) {
     window.addEventListener("resize", resize);
 
     // Fewer embers on small screens
-    const count = w < 640 ? 70 : 110;
+    const count = w < 640 ? 45 : 80;
     const DEPTH = 1000;
     type P = { x: number; y: number; z: number; r: number; white: boolean; px: number; py: number };
     const spawn = (p: Partial<P> = {}, far = false): P => ({
@@ -49,6 +49,27 @@ export default function DoorSky({ open }: { open: boolean }) {
       ...p,
     });
     const ps = Array.from({ length: count }, () => spawn());
+
+    // Slow crimson smoke: one soft sprite, drawn a dozen times at different sizes and speeds
+    const puff = document.createElement("canvas");
+    puff.width = puff.height = 128;
+    const pc = puff.getContext("2d");
+    if (pc) {
+      const g = pc.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(200,20,45,0.55)");
+      g.addColorStop(0.45, "rgba(120,8,28,0.28)");
+      g.addColorStop(1, "rgba(60,0,12,0)");
+      pc.fillStyle = g;
+      pc.fillRect(0, 0, 128, 128);
+    }
+    const smoke = Array.from({ length: w < 640 ? 9 : 14 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.35 + Math.random() * 0.65,
+      s: 0.35 + Math.random() * 0.45,
+      v: (0.00012 + Math.random() * 0.00028) * (i % 2 ? 1 : -1),
+      a: 0.35 + Math.random() * 0.45,
+      d: 0.3 + Math.random() * 0.9,
+    }));
 
     // The field leans a little toward the finger or cursor
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -73,6 +94,16 @@ export default function DoorSky({ open }: { open: boolean }) {
       tilt.y += (tilt.ty - tilt.y) * 0.04 * dt;
 
       ctx.clearRect(0, 0, w, h);
+      const unit = Math.max(w, h);
+      for (const m of smoke) {
+        m.x += m.v * dt;
+        if (m.x > 1.3) m.x = -0.3;
+        if (m.x < -0.3) m.x = 1.3;
+        const size = m.s * unit;
+        ctx.globalAlpha = m.a * (openRef.current ? Math.max(0, 1 - speed / 26) : 1);
+        ctx.drawImage(puff, m.x * w - size / 2 - tilt.x * m.d * 30, m.y * h - size / 2 - tilt.y * m.d * 20, size, size * 0.6);
+      }
+      ctx.globalAlpha = 1;
       const cx = w / 2 - tilt.x * w * 0.06;
       const cy = h / 2 - tilt.y * h * 0.06;
       const focal = Math.max(w, h) * 0.55;
