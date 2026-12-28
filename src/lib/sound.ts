@@ -8,7 +8,7 @@ import { appState, INTRO_EVENT, shouldPlayIntro } from "./state";
  * Browsers allow sound only after a tap, and nobody likes a shop that starts to play by itself: it is silent
  * until somebody turns it on. Nothing but the short intro file is loaded before that.
  */
-const FILES = { knc: "/sound/1/knc.mp3", castle: "/sound/1/castle.mp3", slash: "/sound/1/slash.mp3" };
+const FILES = { knc: "/sound/2/knc.mp3", castle: "/sound/2/castle.mp3", slash: "/sound/2/slash.mp3" };
 type Name = keyof typeof FILES;
 const KEY = "knc-sound";
 /** The music file has a second more on both ends, so the jump back to its start can't be heard. */

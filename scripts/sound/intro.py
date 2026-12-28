@@ -20,7 +20,13 @@ m.add('blade',shing(2.6,2780,.02),C,.20)
 m.add('wind',sweep(1.75,[(0,300,0),(.45,1700,.8),(.62,2600,1),(1,240,0)],.55),5.02,.075); m.add('sub',np.sin(TAU*np.cumsum(np.linspace(62,29,int(1.5*SR)))/SR)*env(int(1.5*SR),.5,.8),5.15,.24)
 ir=room(4.2); send=dict(wind=.10,low=0,rise=.25,koto=.45,blade=.5,drum=.22,brass=.28,sub=0,choir=.45); N=int(8.4*SR); out=np.zeros((2,N))
 for k,b in m.b.items(): out+=b[:,:N]+(wet(filt(b,180,'high'),ir)[:,:N]*send[k]*1.15 if send[k] else 0)
+
+# the hard part: a long distorted 808 dive and a slammed kick on the C, small ones on K and N
+for at,g,d in ((A,.55,.20),(B,.60,.30),(C,1.5,3.4)):
+    t=T(d); x=np.tanh(5*np.sin(TAU*np.cumsum(36.7*(1+3.2*np.exp(-t*11)))/SR))*np.exp(-t*(.85 if d>1 else 5))*env(len(t),.001,min(.6,d/2)); x=x+filt(x,[160,1200],'band')*.6
+    k=np.tanh(4*np.sin(TAU*np.cumsum(52*(1+6*np.exp(-T(.3)*60)))/SR)*np.exp(-T(.3)*9)+filt(noise(int(.3*SR)),1800,'high')*np.exp(-T(.3)*150)*1.4)
+    for y,q in((x,.9),(k,1.1)): i=int(at*SR); e=min(N,i+len(y)); out[:,i:e]+=y[:e-i]*g*q
 out=filt(out,26,'high'); out*=1/np.abs(out).max(); duck=np.ones(N); i=int((A-.09)*SR); duck[i:int(A*SR)]=np.linspace(1,.08,int(A*SR)-i)   # a moment of silence makes the hit bigger
-out*=duck; out=limit(out,2.1,.93)*env(N,.02,1.3); write('intro.wav',out); print('intro',N/SR,'s, loudest at',round(np.abs(out).max(0).argmax()/SR,2))
+out*=duck; out=limit(out,2.6,.95)*env(N,.02,1.3); write('intro.wav',out); print('intro',N/SR,'s, loudest at',round(np.abs(out).max(0).argmax()/SR,2))
 # the sword, for taps
 s=sweep(.42,[(0,700,.1),(.35,3600,1),(1,900,0)],.45)*.5; z=shing(1.1,3100,.03)*.55; y=np.zeros((2,int(1.25*SR))); y[:,:s.shape[1]]+=s; o=int(.07*SR); y[:,o:o+z.shape[1]]+=z; y+=wet(y,room(1.6))[:,:y.shape[1]]*.35; y*=.6/np.abs(y).max(); write('slash.wav',y*env(y.shape[1],.002,.3))
