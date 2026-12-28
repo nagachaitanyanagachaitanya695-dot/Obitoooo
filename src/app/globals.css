@@ -484,12 +484,14 @@ select option {
 
 /* "Tap to enter": at the bottom on phones, beside the reaching hand on wide screens */
 .door-prompt { position: absolute; left: 0; right: 0; bottom: 12vh; text-align: center; pointer-events: none; }
+.door-prompt .door-eye { display: none; }
 @media (min-width: 900px) {
   .door-scene { --moon-x: 62%; }
   .ds-moon-wrap { width: 58vh; margin-left: -29vh; }
   .ds-hero-wrap { height: 82vh; left: 62%; margin-left: calc(82vh * 400 / 720 / -2); }
   .ds-torii { height: 44vh; width: 28vh; }
   .door-prompt { left: 8%; right: auto; bottom: auto; top: 44%; text-align: left; }
+  .door-prompt .door-eye { display: inline-block; }
 }
 
 @media (prefers-reduced-motion: reduce) {

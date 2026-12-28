@@ -72,7 +72,7 @@ export default function Preloader() {
       <DoorSky open={door === "open"} />
 
       <div className={`door-prompt transition-opacity duration-500 ${door === "closed" ? "opacity-100" : "opacity-0"}`}>
-        <div className="relative mb-5 inline-block">
+        <div className="door-eye relative mb-5 inline-block">
           <span aria-hidden className="door-ring absolute -inset-4 rounded-full border border-blood" />
           <EyeMark spin="fast" className="h-11 w-11 drop-shadow-[0_0_22px_rgba(255,43,63,0.8)]" />
         </div>
