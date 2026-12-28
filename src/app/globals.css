@@ -435,3 +435,9 @@ select option {
     animation: none;
   }
 }
+
+/* The door in front of the intro: a ring that calls for a tap */
+.door-ring { opacity: 0.6; animation: door-ring 1.8s ease-out infinite; }
+@keyframes door-ring { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+.door-text { animation: door-text 1.8s ease-in-out infinite alternate; }
+@keyframes door-text { from { opacity: 0.65; } to { opacity: 1; } }

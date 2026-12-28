@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import EyeMark from "./EyeMark";
 import { site } from "@/content/site";
-import { appState, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
+import { appState, DOOR_MS, enter, INTRO_EVENT, READY_EVENT, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -13,6 +13,7 @@ export default function Preloader() {
   // A visit that starts on an inner page opens at once, without this curtain
   const [inner] = useState(pathname !== "/");
   const [done, setDone] = useState(inner);
+  const [door, setDoor] = useState<"" | "closed" | "open">("");
 
   useEffect(() => {
     if (inner && !appState.ready) {
@@ -48,8 +49,10 @@ export default function Preloader() {
       };
       window.addEventListener(INTRO_EVENT, onIntro);
       // If the intro chunk never loads, don't hold the site hostage.
-      const bail = setTimeout(() => appState.intro === "pending" && setIntro("done"), 8000);
+      const bail = setTimeout(() => appState.intro === "pending" && setIntro("done"), DOOR_MS + 6000);
+      const shown = requestAnimationFrame(() => setDoor(appState.entered ? "open" : "closed"));
       return () => {
+        cancelAnimationFrame(shown);
         clearTimeout(bail);
         window.removeEventListener(INTRO_EVENT, onIntro);
       };
@@ -103,17 +106,40 @@ export default function Preloader() {
   if (done) return null;
 
   return (
-    <div ref={root} className="fixed inset-0 z-[100]" aria-hidden>
+    <div ref={root} className="fixed inset-0 z-[100]" aria-hidden={!door}>
       <div className="pl-top absolute inset-x-0 top-0 h-1/2 bg-ink" />
       <div className="pl-bottom absolute inset-x-0 bottom-0 h-1/2 bg-ink" />
       <div className="pl-line absolute inset-x-0 top-1/2 h-px -translate-y-1/2 scale-x-0 bg-blood shadow-[0_0_30px_4px_rgba(255,43,63,0.8)]" />
 
       <div className="pl-center absolute inset-0 flex flex-col items-center justify-center gap-6">
-        <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
-        <div className="font-mono text-[11px] tracking-[0.5em] text-bone/80">LOADING</div>
+        <div className={`relative transition-transform duration-700 ${door === "open" ? "scale-150" : door ? "scale-125" : ""}`}>
+          {door === "closed" && <span aria-hidden className="door-ring absolute -inset-5 rounded-full border border-blood" />}
+          <EyeMark spin="fast" className="h-16 w-16 drop-shadow-[0_0_25px_rgba(255,43,63,0.7)]" />
+        </div>
+        {door && (
+          <div className={`mt-6 text-center transition-opacity duration-300 ${door === "open" ? "opacity-0" : ""}`}>
+            <p className="door-text font-display text-[clamp(2rem,9vw,3.4rem)] uppercase leading-none tracking-[0.04em] text-bone">
+              <span className="pointer-fine:hidden">Tap</span>
+              <span className="hidden pointer-fine:inline">Click</span> to enter
+            </p>
+            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em] text-bone/80">Best with sound</p>
+          </div>
+        )}
       </div>
 
-      <div className="absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-[0.3em] text-bone/75 sm:left-10">
+      {door === "closed" && (
+        <button
+          autoFocus
+          aria-label="Enter the site"
+          onClick={() => {
+            enter();
+            setDoor("open");
+          }}
+          className="absolute inset-0 cursor-pointer outline-none"
+        />
+      )}
+
+      <div className="pointer-events-none absolute bottom-6 left-6 font-mono text-[11px] uppercase tracking-[0.3em] text-bone/75 sm:left-10">
         {site.domain}
       </div>
     </div>

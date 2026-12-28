@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { introAt, preloadIntro } from "@/lib/sound";
-import { appState, markIntroPlayed, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
+import { appState, DOOR_MS, ENTER_EVENT, markIntroPlayed, SCENE_READY_EVENT, setIntro, shouldPlayIntro } from "@/lib/state";
 
 const DURATION = 6.6; // seconds
 const FADE_MS = 1000;
@@ -141,16 +141,36 @@ export default function CinematicIntro() {
       return;
     }
     preloadIntro();
-    const start = () => {
-      clearTimeout(timer);
-      window.removeEventListener(SCENE_READY_EVENT, start);
+    // it starts when the visitor has come in and the scene is there (or takes too long)
+    let scene = appState.sceneReady;
+    let inside = !!appState.entered;
+    const stop = () => {
+      clearTimeout(late);
+      clearTimeout(door);
+      window.removeEventListener(SCENE_READY_EVENT, ready);
+      window.removeEventListener(ENTER_EVENT, come);
+    };
+    const next = () => {
+      if (!scene || !inside) return;
+      stop();
       if (shouldPlayIntro()) setPhase("playing");
     };
-    const timer = setTimeout(start, appState.sceneReady ? 0 : SCENE_WAIT_MS);
-    window.addEventListener(SCENE_READY_EVENT, start);
+    const ready = () => {
+      scene = true;
+      next();
+    };
+    const come = () => {
+      inside = true;
+      next();
+    };
+    const late = setTimeout(ready, SCENE_WAIT_MS);
+    const door = setTimeout(come, DOOR_MS);
+    window.addEventListener(SCENE_READY_EVENT, ready);
+    window.addEventListener(ENTER_EVENT, come);
+    const now = requestAnimationFrame(next);
     return () => {
-      clearTimeout(timer);
-      window.removeEventListener(SCENE_READY_EVENT, start);
+      cancelAnimationFrame(now);
+      stop();
     };
   }, []);
 
