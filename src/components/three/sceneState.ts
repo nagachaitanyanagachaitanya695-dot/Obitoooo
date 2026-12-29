@@ -17,6 +17,7 @@ export const sceneState = {
   lite: false, // true once a device has shown it can't keep up: the scene drops what costs most
   covered: false, // true while the menu or the cart hides the whole page: nobody sees the scene then
   sub: false, // true on inner pages (case studies, policies): calm ambient scene
+  warm: false, // true once the graphics chip has built every shader: nothing is drawn before that
 };
 
 export const smoothstep = (a: number, b: number, x: number) => {

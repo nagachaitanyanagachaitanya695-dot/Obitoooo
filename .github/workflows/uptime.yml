@@ -1,5 +1,6 @@
-# Checks the live site every 10 minutes. When it is down, opens an issue (GitHub emails the owner);
-# when it is back, closes it. Set the repository variable SITE_URL after moving to a new domain.
+# Checks the live site. When it is down, opens an issue (GitHub emails the owner); when it is back, closes it.
+# Asked for every 10 minutes, but GitHub starts free checks when it has time: in practice every few hours.
+# The repository variable SITE_URL can name another address.
 name: Uptime
 
 on:
@@ -18,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SITE: ${{ vars.SITE_URL || 'https://obito-dev.vercel.app' }}
+      SITE: ${{ vars.SITE_URL || 'https://knc404.com' }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       OWNER: ${{ github.repository_owner }}

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { fetchFile } from "@/lib/retry";
 
 /** One building block, as three models: close up, middle distance, far away. */
 export type Kind = {
@@ -22,8 +23,7 @@ const AT = "/castle/1/";
 
 async function picture(name: string, srgb: boolean, signal: AbortSignal) {
   const get = async (file: string) => {
-    const res = await fetch(AT + file, { signal });
-    if (!res.ok) throw new Error(`${file} ${res.status}`);
+    const res = await fetchFile(AT + file, { signal });
     return createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
   };
   // Older browsers can't open the smaller format
@@ -42,8 +42,8 @@ async function picture(name: string, srgb: boolean, signal: AbortSignal) {
 }
 
 async function shapes(signal: AbortSignal) {
-  const res = await fetch(`${AT}castle.bin`, { signal });
-  if (!res.ok || !res.body) throw new Error(`castle ${res.status}`);
+  const res = await fetchFile(`${AT}castle.bin`, { signal });
+  if (!res.body) throw new Error("castle: empty");
   const data = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const size = new DataView(data).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size))) as {

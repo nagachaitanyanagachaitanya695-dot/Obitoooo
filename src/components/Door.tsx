@@ -25,6 +25,10 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
   const [open, setOpen] = useState(false);
   const [moving, setMoving] = useState(false);
   const [alive, setAlive] = useState(false);
+  // While the site is being updated a file can be missing for a second, and browsers remember that: ask again by another name
+  const [again, setAgain] = useState("");
+  const missed = () => setAgain("?again");
+  const picture = useRef<HTMLImageElement>(null);
   const film = useRef<HTMLVideoElement>(null);
   const eye = useRef<HTMLSpanElement>(null);
   const gone = useRef(0);
@@ -45,6 +49,8 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
     const first = requestAnimationFrame(() => {
       if (window.kncTap) latest.current(true); // pressed before anything could answer
       window.kncTap = 0;
+      if (picture.current?.complete && !picture.current.naturalWidth) setAgain("?again");
+      for (const file of ["eye.webp", "blades.svg", "shine.webp"]) Object.assign(new Image(), { onerror: () => setAgain("?again"), src: `${AT}/${file}` });
       const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       setMoving(!line?.saveData && !/2g/.test(line?.effectiveType ?? ""));
     });
@@ -78,13 +84,13 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
         <div className="door-stage">
           <div className="door-boy">
             <picture>
-              <source type="image/avif" srcSet={doorPicture.srcSet} sizes={doorPicture.sizes} />
-              <img src={`${AT}/boy-1120.webp`} alt="" width={1120} height={1424} fetchPriority="high" />
+              <source type="image/avif" srcSet={again ? doorPicture.src + again : doorPicture.srcSet} sizes={doorPicture.sizes} />
+              <img ref={picture} src={`${AT}/boy-1120.webp${again}`} alt="" width={1120} height={1424} fetchPriority="high" onError={missed} />
             </picture>
             {moving && (
-              <video ref={film} className={alive ? "opacity-100" : "opacity-0"} muted loop playsInline autoPlay preload="auto" disablePictureInPicture aria-hidden tabIndex={-1} onPlaying={() => setAlive(true)}>
-                <source src={`${AT}/boy.mp4`} type='video/mp4; codecs="avc1.640028"' />
-                <source src={`${AT}/boy.webm`} type="video/webm" />
+              <video key={again} ref={film} className={alive ? "opacity-100" : "opacity-0"} muted loop playsInline autoPlay preload="auto" disablePictureInPicture aria-hidden tabIndex={-1} onPlaying={() => setAlive(true)}>
+                <source src={`${AT}/boy.mp4${again}`} type='video/mp4; codecs="avc1.640028"' />
+                <source src={`${AT}/boy.webm${again}`} type="video/webm" onError={missed} />
               </video>
             )}
           </div>
@@ -93,13 +99,13 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
             <i className="door-ring" />
             <i className="door-ring" />
             <span className="door-ball">
-              <i style={layer("eye.webp")} />
+              <i style={layer("eye.webp" + again)} />
               <span className="door-look">
                 <span className="door-kick">
-                  <i className="door-blades" style={layer("blades.svg")} />
+                  <i className="door-blades" style={layer("blades.svg" + again)} />
                 </span>
               </span>
-              <i style={layer("shine.webp")} />
+              <i style={layer("shine.webp" + again)} />
             </span>
           </span>
           <p className="door-title font-display uppercase">

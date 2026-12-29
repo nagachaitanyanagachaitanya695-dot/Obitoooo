@@ -32,6 +32,22 @@ export async function withRetry<T>(fn: (attempt: number) => Promise<T>, { tries 
 }
 
 /**
+ * For our own files that browsers keep for good (/castle, /door, /sound). While a new version of the site goes live,
+ * a file can be "not found" for a second, and the browser would remember that answer just as long. So every further
+ * try goes past the browser's memory and replaces what it holds.
+ */
+export function fetchFile(url: string, init: RequestInit = {}) {
+  return withRetry(
+    async (attempt) => {
+      const res = await fetch(url, attempt ? { ...init, cache: "reload" } : init);
+      if (!res.ok) throw new Error(`${url} ${res.status}`);
+      return res;
+    },
+    { tries: 4, base: 600, shouldRetry: () => !init.signal?.aborted },
+  );
+}
+
+/**
  * fetch() that retries dropped connections and "busy" answers. Only use it for requests that are safe
  * to repeat (reads, or writes that carry an idempotency key). A Retry-After longer than `cap` is not
  * worth waiting for, so that response is handed back as it is.

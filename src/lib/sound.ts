@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchFile } from "./retry";
 import { appState, INTRO_EVENT, shouldPlayIntro } from "./state";
 
 /**
@@ -24,7 +25,7 @@ const files = new Map<Name, Promise<ArrayBuffer>>();
 const sounds = new Map<Name, Promise<AudioBuffer>>();
 
 const get = (n: Name) => {
-  if (!files.has(n)) files.set(n, fetch(FILES[n]).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(n)))));
+  if (!files.has(n)) files.set(n, fetchFile(FILES[n]).then((r) => r.arrayBuffer()));
   return files.get(n)!;
 };
 const sound = (n: Name) => {

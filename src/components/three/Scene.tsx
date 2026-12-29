@@ -108,10 +108,25 @@ function Rig() {
 }
 
 /** Draws the scene and gives it its last coat: full sharpness, glow, a darker rim. */
-function Coat({ quality }: { quality: Quality }) {
+function Coat({ quality, whole }: { quality: Quality; whole: boolean }) {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   const coat = useMemo(() => new Finish(gl), [gl]);
   useEffect(() => () => coat.dispose(), [coat]);
+  useEffect(() => {
+    if (!whole) return;
+    let on = true;
+    const go = () => {
+      if (on) sceneState.warm = true;
+    };
+    coat.warm(scene, camera).then(go, go);
+    const late = setTimeout(go, 5000);
+    return () => {
+      on = sceneState.warm = false;
+      clearTimeout(late);
+    };
+  }, [coat, scene, camera, whole]);
   useFrame(({ scene, camera, size }) => {
     const s = sceneState;
     const { px, smooth } = quality;
@@ -151,6 +166,7 @@ function Pace({ paused, quality }: { paused: boolean; quality: Quality }) {
         quality.refresh(gaps[4]);
         gaps.length = 0;
       }
+      if (!sceneState.warm) return;
       if (sceneState.covered) {
         if (now - shown < 400) return;
         shown = now;
@@ -182,6 +198,13 @@ export default function Scene() {
     window.addEventListener(INTRO_EVENT, on);
     return () => window.removeEventListener(INTRO_EVENT, on);
   }, []);
+  // Put together in three steps, so the page can answer a finger in between
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step > 1) return;
+    const id = setTimeout(() => setStep(step + 1), 30);
+    return () => clearTimeout(id);
+  }, [step]);
   return (
     <Canvas
       frameloop="never"
@@ -192,18 +215,29 @@ export default function Scene() {
       eventSource={document.body}
       eventPrefix="client"
       resize={{ scroll: false }}
-      onCreated={({ gl }) => gl.setClearColor("#000000")}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#000000");
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking makes the page wait for the graphics chip
+      }}
     >
       <ScrollSampler />
       <Pace paused={paused} quality={quality} />
       <Rig />
       <Castle />
-      <FireSlash />
-      <Katana />
-      <Eye />
-      <WorkGallery />
-      {snow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && <Snowfall />}
-      <Coat quality={quality} />
+      {step > 0 && (
+        <>
+          <FireSlash />
+          <Katana />
+          <Eye />
+        </>
+      )}
+      {step > 1 && (
+        <>
+          <WorkGallery />
+          {snow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && <Snowfall />}
+        </>
+      )}
+      <Coat quality={quality} whole={step > 1} />
     </Canvas>
   );
 }

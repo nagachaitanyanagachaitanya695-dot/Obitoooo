@@ -198,6 +198,25 @@ export class Finish {
     (this.sharp.uniforms.uSize.value as THREE.Vector2).set(w, h);
   }
 
+  /**
+   * Has the graphics chip build all shaders, the scene's and these, while the page goes on. Whoever draws with one
+   * that isn't ready stops the whole page until all of them are: on a slow phone that was more than a second.
+   */
+  warm(scene: THREE.Scene, camera: THREE.Camera) {
+    const { gl, main, downs, ups, sheet } = this;
+    const before = gl.getRenderTarget();
+    gl.setRenderTarget(main); // what a shader looks like depends on where it draws
+    const jobs = [gl.compileAsync(scene, camera)];
+    const passes: [THREE.ShaderMaterial, THREE.WebGLRenderTarget | null][] = [[this.first, downs[0]], [this.down, downs[1]], [this.up, ups[0]], [this.plain, null], [this.sharp, null]];
+    for (const [m, to] of passes) {
+      sheet.material = m;
+      gl.setRenderTarget(to);
+      jobs.push(gl.compileAsync(this.scene, this.camera));
+    }
+    gl.setRenderTarget(before);
+    return Promise.all(jobs);
+  }
+
   private pass(m: THREE.ShaderMaterial, from: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget | null, step = 1) {
     m.uniforms.uPicture.value = from.texture;
     (m.uniforms.uTexel.value as THREE.Vector2).set(step / from.width, step / from.height);

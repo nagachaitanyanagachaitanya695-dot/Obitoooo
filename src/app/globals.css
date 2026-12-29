@@ -21,6 +21,11 @@
   color-scheme: dark;
 }
 
+/* The small red labels are a little brighter, so they can be read in the sun */
+.font-mono {
+  --color-blood: #ff7580;
+}
+
 html {
   background: var(--color-ink);
 }

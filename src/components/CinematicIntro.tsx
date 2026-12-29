@@ -200,6 +200,7 @@ export default function CinematicIntro() {
       const id = requestAnimationFrame(() => setPhase("exit"));
       return () => cancelAnimationFrame(id);
     }
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking makes the page wait for the graphics chip
     const mobile = window.innerWidth < 768;
     let dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     renderer.setPixelRatio(dpr);
