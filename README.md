@@ -105,4 +105,12 @@ Zero-config on Vercel: import this repo, or run `vercel`.
 
 ## The door
 
-A first visit to the home page starts with `src/components/Door.tsx`: the boy with the orb (the owner's own picture) as a five-second film that loops without a seam, `public/door/2/`. It was made from the picture itself by bending and lighting it (`scripts/door/`), nothing is redrawn. A tap dives into the orb and starts the intro with sound; after `DOOR_MS` (`src/lib/state.ts`) it opens by itself. A new picture needs a new folder number. The door is part of the page as the server sends it, so it stands there at the first paint; `DOOR_SCRIPT` hides it from who has already seen the intro in this tab and keeps a tap that comes before React does.
+A first visit to the home page starts with `src/components/Door.tsx`: only the boy, on black. He points at a red eye, and the eye is the button (a press anywhere counts). Then the light on him goes out, the eye shuts and the intro starts with sound; after `DOOR_MS` (`src/lib/state.ts`) it opens by itself. Nothing is scaled up, so all of it stays sharp. The door is part of the page as the server sends it, so it stands there at the first paint; `DOOR_SCRIPT` hides it from who has already seen the intro in this tab and keeps a press that comes before React does.
+
+He comes from the owner's own picture (`scripts/door/`, files in `public/door/3/`; a changed file needs a new folder number):
+
+- `up.py` sharpens the picture, `cut.py` cuts out what is drawn (ToonOut, MIT), `boy.py` keeps only him
+- `hand.py`, `one.py`: the pointing glove, an open 3D hand (WebXR input profiles, MIT) posed and rendered in Blender
+- `gloss.py`, `eye.py`: the eye, KNC404's own design: four blades and a dial, gloss from Blender
+- `comp.py`, `parts.py`, `film.py`, `encode.sh`: light, wind and the five-second film that runs into its own start
+

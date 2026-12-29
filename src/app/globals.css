@@ -436,92 +436,111 @@ select option {
   }
 }
 
-/* The door in front of the intro: the boy with the orb. Only transform and opacity move */
+/* The door in front of the intro: the boy points at the eye, the eye is the button. Nothing is scaled up, so all of it stays sharp */
 html[data-door="off"] .door { display: none; }
-.door-frame {
-  /* the orb is at 30.9% / 20.35% of the picture: everything turns round that point */
-  --high: 92svh;
+.door-stage {
+  /* his picture is 1120 x 1424; on a phone the words stand above it (0.36 of its width), on a wide screen beside it */
+  --w: min(100vw, 59svh);
   position: absolute;
   left: 50%;
-  top: 0;
-  height: var(--high);
-  aspect-ratio: 1080 / 1252;
-  margin-left: calc(var(--high) * -0.4313);
-  background-size: 100% 100%;
-  transform-origin: 30.9% 20.35%;
-  will-change: transform;
-  animation: door-in 0.9s ease-out;
+  top: 50%;
+  width: var(--w);
+  aspect-ratio: 1120 / 1424;
+  margin: calc(var(--w) * -0.456) 0 0 calc(var(--w) * -0.5);
+  pointer-events: none;
 }
-@keyframes door-in { from { opacity: 0; transform: scale(1.06); } }
-.door-drift {
+.door-boy {
   position: absolute;
   inset: 0;
-  animation: door-drift 9s ease-in-out infinite alternate;
+  animation: door-in 0.8s ease-out;
+  transition: opacity 0.4s 0.16s;
 }
-@keyframes door-drift { from { transform: scale(1.015); } to { transform: translate3d(0, 0.6%, 0) scale(1.055); } }
-.door-drift :is(img, video) {
+@keyframes door-in { from { opacity: 0; } }
+.door-boy :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.door-drift video { transition: opacity 0.7s; }
-/* rings that go out from the orb: here is where to tap */
-.door-orb {
+/* the eye over his finger */
+.door-eye {
+  --x: 0%;
+  --y: 0%;
   position: absolute;
-  left: 30.9%;
-  top: 20.35%;
-  width: 9%;
+  left: 24.6%;
+  top: 7.87%;
+  width: 22%;
   aspect-ratio: 1;
   translate: -50% -50%;
 }
-.door-orb i {
+.door-eye :is(i, span) {
   position: absolute;
   inset: 0;
-  border: 1.5px solid #e9e0ff;
+  background-size: 100% 100%;
+}
+.door-ball { animation: door-lift 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes door-lift { from { transform: scaleY(0.02); opacity: 0; } 20% { opacity: 1; } }
+.door-eye .door-glow {
+  inset: -75%;
+  background: radial-gradient(closest-side, rgb(255 34 46 / 0.42) 36%, rgb(255 24 38 / 0.13) 62%, #0000);
+  opacity: 0.75;
+  animation: door-glow 2.5s ease-in-out infinite alternate;
+}
+@keyframes door-glow { from { opacity: 0.55; } to { opacity: 1; } }
+/* two soft rings go out, like two knocks of his finger */
+.door-ring {
+  border: 1.5px solid #ff4a55;
   border-radius: 50%;
   opacity: 0;
-  animation: door-ring 2.6s ease-out infinite;
+  animation: door-ring 2.5s 0.42s ease-out infinite;
 }
-.door-orb i:last-child { animation-delay: 0.55s; }
-@keyframes door-ring { 0% { transform: scale(1); opacity: 0; } 12% { opacity: 0.85; } 70%, 100% { transform: scale(2.9); opacity: 0; } }
-/* dark behind the words and at the sides, so the picture has no edges */
-.door-shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, #000 7%, rgb(0 0 0 / 0.82) 17%, rgb(0 0 0 / 0.3) 27%, #0000 36%),
-    linear-gradient(to right, #000 calc(50% - 39.7svh), #0000 calc(50% - 25svh), #0000 calc(50% + 25svh), #000 calc(50% + 39.7svh));
-  pointer-events: none;
-  transition: opacity 0.45s;
+.door-ring + .door-ring { animation-delay: 0.92s; }
+@keyframes door-ring { 0% { transform: scale(1); opacity: 0; } 8% { opacity: 0.8; } 55%, 100% { transform: scale(1.62); opacity: 0; } }
+.door-look { animation: door-look 7s ease-in-out infinite; }
+@keyframes door-look { 0%, 22%, 100% { transform: none; } 30%, 46% { transform: translate(5%, 2%); } 54%, 70% { transform: translate(-3%, 5%); } 78%, 90% { transform: translate(0, -4%); } }
+@media (pointer: fine) {
+  .door-look { animation: none; transform: translate(var(--x), var(--y)); transition: transform 0.35s ease-out; }
 }
-.door-words {
+.door-blades { animation: door-spin 11s linear infinite; }
+@keyframes door-spin { to { transform: rotate(360deg); } }
+.door-title {
   position: absolute;
-  inset: auto 0 max(4.5svh, 1.4rem);
-  text-align: center;
+  left: 5.5%;
+  bottom: 100%;
+  margin-bottom: calc(var(--w) * 0.04);
   color: #fff;
-  text-shadow: 0 0 26px rgb(150 110 255 / 0.95), 0 2px 10px #000;
-  pointer-events: none;
-  transition: opacity 0.25s;
+  font-size: calc(var(--w) * 0.158);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: opacity 0.2s;
 }
-.door-finger {
-  width: 2.5rem;
-  height: 2.5rem;
-  margin: 0 auto 0.35rem;
-  filter: drop-shadow(0 0 10px rgb(160 120 255 / 0.9));
-  animation: door-tap 1.7s ease-in-out infinite;
+.door-sound {
+  position: absolute;
+  right: 5.5%;
+  bottom: 100%;
+  margin-bottom: calc(var(--w) * 0.055);
+  color: #ff9aa0;
+  font-size: max(9px, calc(var(--w) * 0.024));
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  transition: opacity 0.2s;
 }
-@keyframes door-tap { 0%, 55%, 100% { transform: translateY(-4px); } 30% { transform: translateY(4px) scale(0.9); } }
-/* the tap: into the orb, until its dark inside is all there is */
-.door.is-open .door-frame {
-  transform: translate3d(15.8svh, 31.3svh, 0) scale(26);
-  transition: transform 0.86s cubic-bezier(0.72, 0.02, 0.86, 0.32);
+@media (min-aspect-ratio: 1/1) {
+  .door-stage { --w: min(68svh, 52vw); margin: calc(var(--w) * -0.6357 + 1.6svh) 0 0 calc(var(--w) * -0.5 + 8vw); }
+  .door-title { left: auto; right: 91%; bottom: auto; top: -3.6%; margin: 0; text-align: right; font-size: calc(var(--w) * 0.17); }
+  .door-sound { right: 91%; bottom: auto; top: 24.5%; margin: 0; }
 }
-.door.is-open :is(.door-shade, .door-words, .door-orb) { opacity: 0; }
-/* tapped while the page was still loading: the orb answers at once */
-.door.is-tapped .door-words { opacity: 0.25; }
-.door.is-tapped .door-orb i { animation-duration: 0.9s; }
+/* the press: the eye spins, the light on him goes out, the eye shuts */
+.door.is-open :is(.door-title, .door-sound, .door-boy) { opacity: 0; }
+.door-kick { transition: transform 0.86s cubic-bezier(0.5, 0, 0.85, 0.4); }
+.door.is-open .door-kick { transform: rotate(900deg); }
+.door.is-open .door-ball { animation: door-shut 0.26s 0.58s ease-in forwards; }
+@keyframes door-shut { 85% { transform: scaleY(0.025); opacity: 1; } 100% { transform: scaleY(0); opacity: 0; } }
+.door.is-open :is(.door-glow, .door-ring) { animation: none; opacity: 0; transition: opacity 0.3s 0.5s; }
+/* pressed while the page was still loading: the eye answers at once */
+.door.is-tapped .door-title { opacity: 0.25; }
+.door.is-tapped .door-kick { transform: rotate(180deg); }
 /* a slow phone still has to get the film ready: a quiet light in the dark until then */
 .door.is-open::after {
   content: "";
@@ -531,7 +550,7 @@ html[data-door="off"] .door { display: none; }
   width: 3.4rem;
   aspect-ratio: 1;
   margin: -1.7rem;
-  border: 1.5px solid #b79cff;
+  border: 1.5px solid #ff4a55;
   border-radius: 50%;
   opacity: 0;
   animation: door-wait 1.6s ease-out 1.2s infinite;

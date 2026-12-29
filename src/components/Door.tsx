@@ -1,36 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { dive } from "@/lib/sound";
 import { DOOR_MS, DOOR_SCRIPT } from "@/lib/state";
 
-const AT = "/door/2/boy";
+const AT = "/door/3";
 export const doorPicture = {
-  srcSet: [720, 1080, 1440].map((w) => `${AT}-${w}.avif ${w}w`).join(", "),
-  sizes: "80vh",
+  src: `${AT}/boy-1120.avif`,
+  srcSet: [800, 1120, 1600].map((w) => `${AT}/boy-${w}.avif ${w}w`).join(", "),
+  /** The same numbers as --w of .door-stage in globals.css. */
+  sizes: "(min-aspect-ratio: 1/1) 68vh, min(100vw, 59vh)",
 };
-/** What stands there until the picture has arrived. */
-const TINY = "data:image/webp;base64,UklGRgIBAABXRUJQVlA4IPYAAACwBQCdASoUABcAPu1sq1EppaOiqAqpMB2JZQDO7YsYXfZ8jmwrcit3ys3X5IwWyao9VJ9Z5gAA/vDgc7bCxmIE/FgSUgl9p2FdPVKa3aOuN+MDXX6Eq7cQj6Rq4qSOXxptWyIvhUb9zwlsjYuOc97xzN/swu8j6ZDF1sKOn/yrtLgk0dJTaRBbEiPx05EYuxnC7GN7y9zNbZX0f+D+bC1VhA/juDazNrOHj7CGxt/mrfpgopzhrhymZbP/bR9t/lsu7F3N1fb197m8Rxx9Q3lFnd+5pFpQ4fY6XDZIpMbs/O4Gq/E8fEk3ZSCOH2kT3YRBuSvOAAA=";
-/** How long the way into the orb takes (door-dive in globals.css). */
-const DIVE_MS = 860;
+const layer = (file: string) => ({ backgroundImage: `url(${AT}/${file})` });
+/** From the press until the eye is shut (.door.is-open in globals.css). */
+const SHUT_MS = 860;
 
 /**
- * The start of a first visit: the boy with the orb, brought to life (a five-second film made from the picture itself).
- * A tap anywhere dives into the orb. Browsers allow sound from that tap on, so the intro behind it can be loud.
- * It is part of the page as the server sends it, so it stands there at the first paint; the film joins once it is `ready`.
+ * The start of a first visit: the boy points at the red eye, and the eye is the button (a press anywhere counts).
+ * Then it spins, the light on him goes out and the eye shuts. Browsers allow sound from that press on, so the intro
+ * behind it can be loud. It is part of the page as the server sends it, so it stands there at the first paint; the
+ * film of him, which starts with the very same picture, joins once it is `ready`.
  */
 export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const [moving, setMoving] = useState(false);
   const [alive, setAlive] = useState(false);
   const film = useRef<HTMLVideoElement>(null);
+  const eye = useRef<HTMLSpanElement>(null);
   const gone = useRef(0);
 
-  const go = (tapped: boolean) => {
+  const go = (pressed: boolean) => {
     if (gone.current) return;
-    if (tapped) dive();
+    if (pressed) dive();
     setOpen(true);
-    gone.current = window.setTimeout(onOpen, DIVE_MS);
+    gone.current = window.setTimeout(onOpen, SHUT_MS);
   };
   const latest = useRef(go);
   useEffect(() => {
@@ -40,7 +43,7 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
   useEffect(() => {
     if (!ready) return;
     const first = requestAnimationFrame(() => {
-      if (window.kncTap) latest.current(true); // tapped before anything could answer
+      if (window.kncTap) latest.current(true); // pressed before anything could answer
       window.kncTap = 0;
       const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       setMoving(!line?.saveData && !/2g/.test(line?.effectiveType ?? ""));
@@ -56,40 +59,57 @@ export default function Door({ ready, onOpen }: { ready: boolean; onOpen: () => 
     if (moving) film.current?.play().catch(() => {}); // then the picture stays: it is the same one
   }, [moving]);
 
+  /** The eye looks at the mouse. */
+  const look = (e: PointerEvent) => {
+    const el = eye.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2;
+    const y = e.clientY - r.top - r.height / 2;
+    const far = Math.max(Math.hypot(x, y), r.width * 2);
+    el.style.setProperty("--x", `${((x / far) * 6).toFixed(2)}%`);
+    el.style.setProperty("--y", `${((y / far) * 6).toFixed(2)}%`);
+  };
+
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: DOOR_SCRIPT }} />
       <div data-nosnippet className={`door absolute inset-0 overflow-hidden bg-black ${open ? "is-open" : ""}`}>
-        <div className="door-frame" style={{ backgroundImage: `url(${TINY})` }}>
-          <div className="door-drift">
+        <div className="door-stage">
+          <div className="door-boy">
             <picture>
               <source type="image/avif" srcSet={doorPicture.srcSet} sizes={doorPicture.sizes} />
-              <img src={`${AT}-1080.webp`} alt="" width={1080} height={1252} fetchPriority="high" />
+              <img src={`${AT}/boy-1120.webp`} alt="" width={1120} height={1424} fetchPriority="high" />
             </picture>
             {moving && (
               <video ref={film} className={alive ? "opacity-100" : "opacity-0"} muted loop playsInline autoPlay preload="auto" disablePictureInPicture aria-hidden tabIndex={-1} onPlaying={() => setAlive(true)}>
-                <source src={`${AT}.mp4`} type='video/mp4; codecs="avc1.640028"' />
-                <source src={`${AT}.webm`} type="video/webm" />
+                <source src={`${AT}/boy.mp4`} type='video/mp4; codecs="avc1.640028"' />
+                <source src={`${AT}/boy.webm`} type="video/webm" />
               </video>
             )}
-            <span className="door-orb">
-              <i />
-              <i />
-            </span>
           </div>
-        </div>
-        <div className="door-shade" />
-        <div className="door-words">
-          <svg viewBox="0 0 24 24" className="door-finger" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M9.2 13.6V5.7a1.6 1.6 0 0 1 3.2 0v5.1l4.9 1a2.6 2.6 0 0 1 2.1 2.9l-.5 3.6a3.6 3.6 0 0 1-3.6 3.1h-2.6a4 4 0 0 1-3.1-1.5l-3.9-4.8a1.5 1.5 0 0 1 2.2-2z" />
-          </svg>
-          <p className="font-display text-[clamp(2.1rem,9.5vw,3.6rem)] uppercase leading-none tracking-[0.05em]">
-            <span className="pointer-fine:hidden">Tap</span>
-            <span className="hidden pointer-fine:inline">Click</span> to enter
+          <span ref={eye} className="door-eye">
+            <i className="door-glow" />
+            <i className="door-ring" />
+            <i className="door-ring" />
+            <span className="door-ball">
+              <i style={layer("eye.webp")} />
+              <span className="door-look">
+                <span className="door-kick">
+                  <i className="door-blades" style={layer("blades.svg")} />
+                </span>
+              </span>
+              <i style={layer("shine.webp")} />
+            </span>
+          </span>
+          <p className="door-title font-display uppercase">
+            Press
+            <br />
+            to enter
           </p>
-          <p className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.3em] text-[#d9ceff]">Best with sound</p>
+          <p className="door-sound font-mono uppercase">Best with sound</p>
         </div>
-        <button autoFocus aria-label="Enter the site" onClick={() => go(true)} className="absolute inset-0 cursor-pointer outline-none" />
+        <button autoFocus aria-label="Enter the site" onPointerMove={look} onClick={() => go(true)} className="absolute inset-0 cursor-pointer outline-none" />
       </div>
     </>
   );
