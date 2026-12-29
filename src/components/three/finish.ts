@@ -32,7 +32,7 @@ varying vec2 vUv;
 vec3 at(float x, float y) {
   vec3 c = texture2D(uPicture, vUv + vec2(x, y) * uTexel).rgb;
 #ifdef FIRST
-  c *= smoothstep(.55, .8, dot(c, vec3(.2126, .7152, .0722)));
+  c *= smoothstep(.62, .92, dot(c, vec3(.2126, .7152, .0722)));
 #endif
   return c;
 }
@@ -112,7 +112,7 @@ vec3 rebuilt() {
   TAP(-1., 0., d) TAP(2., 0., h) TAP(-1., 1., i) TAP(2., 1., l) TAP(0., 2., n) TAP(1., 2., q)
   vec3 r = sum / all;
   // and a little more bite: away from the mean of what lies around
-  r += (r - (e + g + j + k + b + c + d + h + i + l + n + q) / 12.) * .35;
+  r += (r - (e + g + j + k + b + c + d + h + i + l + n + q) / 12.) * .6;
   vec3 room = (hi - lo) * .042;
   return clamp(r, lo - room, hi + room);
 }
@@ -128,7 +128,7 @@ void main() {
     c.b = seen(texture2D(uPicture, vUv - s).rgb).b;
   }
   c *= c;
-  vec3 glow = texture2D(uGlow, vUv).rgb * 1.1;
+  vec3 glow = texture2D(uGlow, vUv).rgb * .72;
   c += glow - min(c * glow, 1.);
   c *= smoothstep(.8, .1598, distance(vUv, vec2(.5)) * .92);
   gl_FragColor = vec4(c, 1.);

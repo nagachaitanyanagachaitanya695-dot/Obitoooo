@@ -11,7 +11,7 @@ const TABS: { id: Tab; label: string; colour: string }[] = [{ id: "all", label: 
 /** The store, right after the first screen. No sideways rows on phones: they catch the thumb that wants to scroll the page. */
 export default function Shelf() {
   const tab = useTab();
-  const shown: Offer[] = tab === "all" ? picks : offersIn(tab);
+  const shown: Offer[] = tab === "all" ? picks.slice(0, 4) : offersIn(tab);
 
   return (
     <section id="store" className="relative scroll-mt-28 pb-16 pt-14 sm:pb-24 sm:pt-20" aria-labelledby="store-title">
@@ -51,7 +51,7 @@ export default function Shelf() {
       </div>
 
       <div className="mt-6 flex flex-col gap-5 px-5 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
-        <ol className="glass grid gap-x-8 gap-y-3 rounded-3xl p-5 text-sm sm:grid-cols-3 lg:max-w-4xl">
+        <ol className="glass hidden sm:grid gap-x-8 gap-y-3 rounded-3xl p-5 text-sm sm:grid-cols-3 lg:max-w-4xl">
           {buySteps.map((s, i) => (
             <li key={s.title} className="flex gap-3">
               <span className="w-3.5 shrink-0 font-display text-2xl leading-none text-ember">{i + 1}</span>

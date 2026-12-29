@@ -53,7 +53,7 @@ export default function Work() {
   const right = active % 2 === 0; // screen on the right → text on the left, and vice versa
 
   return (
-    <section ref={root} id="work" className="relative h-[calc(var(--n)*62svh+100svh)] md:h-[calc(var(--n)*100svh+100svh)]" style={{ "--n": n } as CSSProperties}>
+    <section ref={root} id="work" className="relative h-[calc(var(--n)*88svh+100svh)] md:h-[calc(var(--n)*100svh+100svh)]" style={{ "--n": n } as CSSProperties}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-8 pt-28 sm:px-10">
         <div className="flex items-start justify-between gap-6">
           <Chapter n={2} name="Concepts" />

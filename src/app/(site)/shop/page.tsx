@@ -4,6 +4,8 @@ import Link from "next/link";
 import Block, { Answers, Wide } from "@/components/Block";
 import Crumbs from "@/components/Crumbs";
 import JsonLd from "@/components/JsonLd";
+import OfferCard from "@/components/store/OfferCard";
+import { offersIn } from "@/content/store";
 import { products, site } from "@/content/site";
 import { money } from "@/lib/cart-text";
 import { abs, crumbList, listed, lowest, priceText, shopFaq } from "@/lib/seo";
@@ -28,7 +30,7 @@ export default function ShopPage() {
           { "@type": "ItemList", name: "KNC404 Shop", numberOfItems: listed.length, itemListElement: listed.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/shop/${p.id}`) })) },
         ]}
       />
-      <header className="px-5 pt-40 sm:px-10 sm:pt-48">
+      <header className="px-5 pt-36 sm:px-10 sm:pt-44">
         <Crumbs items={[{ name: "Shop" }]} />
         <h1 className="reveal readable mt-8 font-display text-[clamp(3rem,9vw,8rem)] uppercase leading-[0.86]" style={{ animationDelay: "60ms" }}>
           Hacking &amp; <span className="block pb-[0.1em] font-serif normal-case italic text-gradient -ml-[0.1em] pl-[0.1em]">maker gadgets.</span>
@@ -39,28 +41,11 @@ export default function ShopPage() {
         </p>
       </header>
 
-      <ul className="mt-12 grid gap-5 px-5 sm:grid-cols-2 sm:px-10 lg:grid-cols-3">
-        {products.map((p, i) => (
-          <li key={p.id} className="reveal" style={{ animationDelay: `${160 + (i % 3) * 70}ms` }}>
-            <Link href={`/shop/${p.id}`} className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-1.5">
-              <span className="relative block aspect-[5/6] overflow-hidden bg-white">
-                <Image src={p.image} alt={p.name} fill priority={i < 3} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                {p.badge && <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-bone">{p.badge}</span>}
-              </span>
-              <span className="flex flex-1 flex-col p-6">
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-blood">{p.kind}</span>
-                <h2 className="mt-2 font-serif text-3xl italic leading-none group-hover:text-blood">{p.name}</h2>
-                <span className="mt-3 flex-1 text-sm leading-relaxed text-bone/90 first-letter:uppercase">
-                  {p.short}.{p.ships && <span className="mt-2 block text-ember">{p.ships}</span>}
-                </span>
-                <span className="mt-5 flex items-center justify-between font-mono text-sm">
-                  {priceText(p)}
-                  <span aria-hidden className="text-blood transition-transform duration-500 group-hover:translate-x-1.5">
-                    →
-                  </span>
-                </span>
-              </span>
-            </Link>
+      <h2 className="sr-only">All gadgets</h2>
+      <ul className="mt-10 grid grid-cols-2 gap-3 px-5 sm:gap-4 sm:px-10 md:grid-cols-3 xl:grid-cols-4">
+        {offersIn("gadgets").map((o, i) => (
+          <li key={o.id} className="reveal" style={{ animationDelay: `${120 + (i % 4) * 60}ms` }}>
+            <OfferCard o={o} eager={i < 4} small />
           </li>
         ))}
       </ul>

@@ -15,6 +15,8 @@ export type Kit = {
   index: Uint16Array;
   wood: THREE.Texture;
   light: THREE.Texture;
+  /** What polished things reflect: a look all round, rendered in Blender. */
+  shine: THREE.Texture;
   dispose: () => void;
 };
 
@@ -71,20 +73,31 @@ async function shapes(signal: AbortSignal) {
 
 /** Loads the castle's shapes, its painted wood and the light worked out for it in advance. */
 export async function loadKit(small: boolean, signal: AbortSignal): Promise<Kit> {
-  const size = small ? "1k" : "2k";
-  const [shape, wood, light] = await Promise.all([
+  const size = "2k"; // sharp on phones too
+  const [shape, wood, light, shine] = await Promise.all([
     shapes(signal),
     picture(`wood-${size}`, true, signal),
     picture(`light-${size}`, false, signal),
+    fetchFile(`${AT}shine.webp`, { signal })
+      .then(async (r) => createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }))
+      .then((image) => new THREE.Texture(image)),
   ]);
-  wood.anisotropy = small ? 4 : 8; // boards and paper walls are mostly seen at a slant
+  shine.flipY = false;
+  shine.colorSpace = THREE.NoColorSpace;
+  shine.wrapS = THREE.RepeatWrapping;
+  shine.generateMipmaps = true;
+  shine.minFilter = THREE.LinearMipmapLinearFilter;
+  shine.needsUpdate = true;
+  wood.anisotropy = small ? 6 : 12; // boards and paper walls are mostly seen at a slant
   return {
     ...shape,
     wood,
     light,
+    shine,
     dispose: () => {
       wood.dispose();
       light.dispose();
+      shine.dispose();
     },
   };
 }

@@ -16,7 +16,7 @@ const LEVELS: Level[] = [
   { px: 2, smooth: true },
 ];
 /** The lowest entry that still looks crisp. Slow phones get fewer pictures before they get fewer pixels. */
-const CRISP = 3;
+const CRISP = 4;
 const work = (l: Level) => l.px * l.px * (l.smooth ? 1.3 : 1);
 const WINDOW = 45; // pictures, or
 const LONG = 0.85; // seconds, whichever is over first
@@ -208,6 +208,6 @@ export function sharpness(): { start: number; most: number; screen: number } {
   const android = /Android/.test(navigator.userAgent);
   const strong = !android || ((deviceMemory ?? 4) >= 8 && hardwareConcurrency >= 8);
   const weak = android && ((deviceMemory ?? 4) <= 3 || hardwareConcurrency <= 4);
-  const most = upTo(Math.min(real, strong ? 2 : weak ? 1.5 : 1.75));
-  return { start: Math.min(most, strong ? 6 : weak ? 4 : 5), most, screen: Math.min(real, strong ? 3 : weak ? 2 : 2.25) };
+  const most = upTo(Math.min(real, weak ? 1.5 : 2));
+  return { start: Math.min(most, strong ? 7 : weak ? 5 : 6), most, screen: Math.min(real, strong ? 3 : weak ? 2 : 2.5) };
 }

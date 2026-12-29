@@ -136,6 +136,23 @@ flat varying vec3 vUp;
 varying float vOver;
 #endif
 
+#ifdef NEAR
+uniform sampler2D uShine; // the castle all round, as polished things see it
+uniform mat3 uEye;
+vec3 shine(vec3 d, float rough) {
+  vec3 s = textureLod(uShine, vec2(atan(d.x, -d.z) * .15915 + .5, .5 - asin(clamp(d.y, -1., 1.)) * .31831), rough).rgb;
+  return s * s;
+}
+float tall(vec3 c) { return dot(c, vec3(.45, .4, .15)); }
+/** Joints and grain stand out: the painted wood tells how high it is. */
+vec3 relief(vec3 n, float h) {
+  float hx = tall(texture2D(uWood, vMap.xy + dFdx(vMap.xy), uBias).rgb) - h, hy = tall(texture2D(uWood, vMap.xy + dFdy(vMap.xy), uBias).rgb) - h;
+  vec3 sx = dFdx(vView), sy = dFdy(vView), a = cross(sy, n), b = cross(n, sx);
+  float det = dot(sx, a);
+  return normalize(abs(det) * n - sign(det) * (hx * a + hy * b) * .035);
+}
+#endif
+
 /** Lamplight on old wood: ember red where it is faint, gold where it is strong. */
 vec3 warm(float l) { return l * mix(vDim, vBright, smoothstep(0., 1.1, l)); }
 
@@ -163,6 +180,7 @@ void main() {
     light += paper * vBright * vLife.y * uPaper * (.55 + .45 * smoothstep(0., .5, lamp));
 #ifdef NEAR
     vec3 n = normalize(vFace);
+    if (vLife.w < .5) n = relief(n, tall(wood));
     float air = l.b * .75 + .25;
     for (int i = 0; i < 2; i++) {
       vec3 d = uFire[i] - vView;
@@ -172,6 +190,13 @@ void main() {
 #endif
     c = wood * light;
 #ifdef NEAR
+    if (vLife.w < .5) {
+      // lacquer, gold and waxed wood mirror the lamps around them, the more the flatter we look at them
+      vec3 v = normalize(vView);
+      float flat_ = pow(1. - clamp(abs(dot(n, v)), 0., 1.), 4.);
+      vec3 s = shine(reflect(v, n) * uEye, mix(5., 1.4, vLife.z));
+      c += s * (.03 + .55 * flat_) * (.22 + .95 * vLife.z) * (.4 + .8 * min(lamp, 1.)) * vLife.y * mix(vec3(1.), min(wood * 4., 1.4), .55);
+    }
     if (vLife.z > .5 && vUp.y > .9) {
       // polished boards: the paper wall and the lanterns stand on their heads in them
       vec3 d = normalize(vec3(vRay.x, -vRay.y, vRay.z));

@@ -17,15 +17,15 @@ const vertex = /* glsl */ `
   varying float vNear;
   void main() {
     float near = aSeed.w * aSeed.w;
-    float z = mix(-6.0, 2.5, near);
+    float z = mix(-6.0, 0.8, near);
     float reach = uReach * (6.0 - z) / 6.0; // as wide as the screen at that depth, whichever way is down
     float t = fract(aSeed.y + uTime * (0.03 + 0.035 * aSeed.z + 0.05 * near) - uScroll * (0.06 + 0.2 * near));
     vec3 p = vec3((aSeed.x * 2.0 - 1.0) * reach, (1.0 - 2.0 * t) * reach, z);
     p.x += sin(uTime * (0.35 + 0.6 * aSeed.z) + aSeed.x * 40.0) * (0.12 + 0.2 * near);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = max(2.0, uPx * (0.022 + 0.05 * aSeed.z * aSeed.z) / -mv.z);
+    gl_PointSize = max(2.0, uPx * (0.014 + 0.024 * aSeed.z * aSeed.z) / -mv.z);
     vPower = uFade * mix(0.72, 1.0, aSeed.z) * smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.92, t);
-    vEdge = mix(0.35, 0.05, near); // close flakes are out of focus
+    vEdge = 0.55;
     vNear = near;
     gl_Position = projectionMatrix * mv;
   }

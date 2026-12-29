@@ -63,6 +63,9 @@ const PHONE = WIDE.map((l, i) =>
   i === 0 ? [-14, -7, 4, -0.15, 79, 0, 0, 1.2, 0, 0.95, 0.4] : [l[0] * 0.8, l[1], l[2], l[3], 74, 0, 0, l[7] * 0.95, 0.5, 3, 0.4],
 );
 
+/** What the view does when nobody touches it, one after another: turns of gravity (half circles), a look up or down, a look aside (degrees). */
+const TURNS = [[0.5, 0, 0], [0, -20, 24], [2, 0, 0], [0, 15, -28], [1, 0, 0], [0.5, 10, 16], [0, -26, -12]];
+
 type Batch = { mesh: THREE.Mesh; data: Float32Array; buffer: THREE.InstancedInterleavedBuffer; n: number; max: number; order: number };
 
 /** Something small that floats past: a paper lantern, a painted door or a parasol. */
@@ -92,7 +95,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
   const hands = useHands();
   const R = wide ? 14.4 : 7.4;
   const horizon = wide ? 108 : 74;
-  const near = wide ? 16 : 7;
+  const near = wide ? 21 : 9;
   const mid = wide ? 32 : 14.5;
   const deep = wide ? 56 : 32;
 
@@ -105,6 +108,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const shared = {
       uWood: { value: kit.wood },
       uLight: { value: kit.light },
+      uShine: { value: kit.shine },
       uBias: { value: 0 },
       uEye: { value: new THREE.Matrix3() },
       uLens: { value: new THREE.Vector4() },
@@ -120,7 +124,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
       uMistFar: { value: new THREE.Vector3(0.006, 0.05, 0.19) },
       uMistLamp: { value: new THREE.Vector3(0.22, 0.072, 0.013) },
       uShaft: { value: new THREE.Vector4(0, 1, 0, 0) },
-      uThick: { value: wide ? 0.0135 : 0.0165 },
+      uThick: { value: wide ? 0.0118 : 0.0142 },
       uLamp: { value: 4.6 },
       uPaper: { value: wide ? 0.3 : 0.4 },
       uDark: { value: 0 },
@@ -314,6 +318,9 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     tip: 0,
     tipAt: 0,
     tipWay: 1,
+    tipKind: -1,
+    nod: 0,
+    swing: 0,
     idle: 0,
     kick: 0,
     tiltX: 0,
@@ -396,7 +403,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     // phones that can't keep up see less far, through thicker haze
     S.lite = damp(S.lite, s.lite ? 1 : 0, 2, dt);
     const reach = horizon * (1 - 0.34 * S.lite);
-    u.uThick.value = (wide ? 0.0135 : 0.0165) * (1 + 0.5 * S.lite);
+    u.uThick.value = (wide ? 0.0118 : 0.0142) * (1 + 0.5 * S.lite);
     S.frame++;
     const { width, height } = state.size;
     const aspect = width / height;
@@ -427,23 +434,29 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
 
     // left alone, the castle tips onto its side now and then, and rights itself again
     S.idle = h.down || h.active > 0 || S.calm || s.sub || S.lit < 4 ? 0 : S.idle + dt;
-    if (!S.tipAt && S.idle > 11) {
+    if (!S.tipAt && S.idle > 6.5) {
       S.tipAt = time;
-      S.tipWay = -S.tipWay;
+      S.tipKind = (S.tipKind + 1) % TURNS.length;
+      S.tipWay = Math.random() < 0.5 ? 1 : -1;
     }
     if (S.tipAt) {
       const k = time - S.tipAt;
-      S.tip = (S.tipWay * Math.PI * (ease(k / 2.4) - ease((k - 5.6) / 2.4))) / 2;
+      const [turns, nod, swing] = TURNS[S.tipKind];
+      const there = ease(k / 2.4) - ease((k - 5.6) / 2.4);
+      // once right round, or over and back again
+      S.tip = S.tipWay * Math.PI * (turns === 2 ? 2 * ease(k / 6.4) : turns * there);
+      S.nod = nod * there;
+      S.swing = S.tipWay * swing * there;
       if (h.down || k > 8.2) {
-        S.roll += S.tip;
-        S.tip = S.tipAt = S.idle = 0;
+        S.roll += S.tip % (Math.PI * 2);
+        S.tip = S.nod = S.swing = S.tipAt = S.idle = 0;
       }
     }
     S.kick *= Math.exp(-5 * dt);
 
     const sway = S.calm ? 0.2 : wide ? 1 : 1.5;
-    const yaw = degToRad(look[0] - S.px * (S.calm ? 1 : 5) + Math.sin(time * 0.31) * 3.1 * sway);
-    const pitch = degToRad(look[1] + S.py * 3.5 + Math.sin(time * 0.26 + 1) * 2.1 * sway + S.kick * 1.3);
+    const yaw = degToRad(look[0] - S.px * (S.calm ? 1 : 5) + Math.sin(time * 0.31) * 3.1 * sway + Math.sin(time * 0.117) * 4 * sway + S.swing);
+    const pitch = degToRad(look[1] + S.py * 3.5 + Math.sin(time * 0.26 + 1) * 2.1 * sway + S.kick * 1.3 + S.nod);
     s.turned = S.roll;
     const roll = degToRad(look[2] + Math.sin(time * 0.21 + 2) * 2.6) + S.roll + S.tip + (S.calm ? 0 : clamp(s.vel / 9000, -0.22, 0.22));
     T.e.set(pitch, yaw, roll);
@@ -451,8 +464,8 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     T.m.makeRotationFromQuaternion(T.q);
     T.m.extractBasis(T.right, T.up, T.back);
     const float = S.calm ? 0.2 : 1;
-    const cx = look[3] * R + S.px * 0.7 + Math.sin(time * 0.29) * 0.95 * float;
-    const cy = START - fallen(travel) + S.py * 0.5 + Math.sin(time * 0.37 + 0.6) * 0.8 * float;
+    const cx = look[3] * R + S.px * 0.7 + (Math.sin(time * 0.29) * 0.95 + Math.sin(time * 0.131 + 1) * 1.2) * float;
+    const cy = START - fallen(travel) + S.py * 0.5 + (Math.sin(time * 0.37 + 0.6) * 0.8 + Math.sin(time * 0.153) * 1.3) * float;
     const cz = -travel + Math.sin(time * 0.23 + 2) * 1.5 * float;
     u.uEye.value.setFromMatrix4(T.m).transpose();
     const fov = degToRad(look[4] + Math.min(Math.abs(s.vel) / 260, 12) + s.suck * 8 + S.kick * 2.5);
@@ -468,7 +481,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
     const px = s.px;
     u.uPixel.value = 1 / (ly * 0.5 * height * px);
     u.uScreen.value.set(width * px, height * px);
-    u.uDark.value = smoothstep(0, 0.6, S.lit) * (1 - s.workVis * 0.35) * (s.sub ? 0.4 : 1);
+    u.uDark.value = smoothstep(0, 0.6, S.lit) * (1 - s.workVis * 0.72) * (s.sub ? 0.4 : 1);
     u.uShade.value.set(look[8], look[9], look[10], look[7]);
     const top = 1 - smoothstep(0, 0.9, at);
     if (wide) u.uVeil.value.set(0.95, 0.72, 0.5 * top, 0.36); // the menu stands up there
@@ -793,7 +806,7 @@ function World({ kit, wide }: { kit: Kit; wide: boolean }) {
           x += gx * by;
           y += gy * by;
         }
-      } else push += close * 1.15;
+      } else push += close * 1.15 + (unit.role === "turn" || unit.role === "slide" ? life.roll(unit, y + cy, z + cz, time) : 0);
       // nothing slides into our face
       if (unit.role === "turn" || unit.role === "slide") push = Math.min(push, Math.max(0, Math.abs(x) - unit.parts[0].size * 2.7 - 4));
 

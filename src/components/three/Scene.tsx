@@ -11,6 +11,7 @@ import Castle from "./castle/Castle";
 import FireSlash from "./FireSlash";
 import WorkGallery from "./WorkGallery";
 import Katana from "./Katana";
+import Particles from "./Particles";
 import Snowfall from "./Snowfall";
 import { Finish } from "./finish";
 import { Quality, sharpness } from "./quality";
@@ -234,6 +235,7 @@ export default function Scene() {
       {step > 1 && (
         <>
           <WorkGallery />
+          <Particles />
           {snow && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && <Snowfall />}
         </>
       )}

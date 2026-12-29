@@ -114,3 +114,9 @@ He comes from the owner's own picture (`scripts/door/`, files in `public/door/3/
 - `gloss.py`, `eye.py`: the eye, KNC404's own design: four blades and a dial, gloss from Blender
 - `comp.py`, `parts.py`, `film.py`, `encode.sh`: light, wind and the five-second film that runs into its own start
 
+
+## The castle's shine, moods and music
+
+- `public/castle/1/shine.webp` is a look all round between lamp-lit rooms, rendered in Blender. Wood, lacquer and gold reflect it (`shine` in `castle/shader.ts`), and the painted wood gets relief from its own picture.
+- The castle has six moods that take turns (`Life` in `castle/life.ts`), and seven ways to turn the view when nobody touches it (`TURNS` in `castle/Castle.tsx`).
+- Music: `scripts/sound/night.py` makes `public/sound/3/castle.mp3`: 80 seconds, with a second more on both ends for the loop.

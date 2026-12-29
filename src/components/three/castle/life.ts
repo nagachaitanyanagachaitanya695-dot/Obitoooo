@@ -38,6 +38,32 @@ export class Life {
 
   private hanging: Unit[];
 
+  /**
+   * The castle has moods: walls that rise against each other, storeys that run like trains, a wave that rolls
+   * through the rooms, a spiral, a storm of doors, rings that come from afar. None lasts long or comes twice in a row.
+   */
+  private mood = 0;
+  private since = -99;
+  private coming: number[] = [];
+  private feel(time: number) {
+    if (time - this.since < 9.5) return;
+    this.since = time;
+    if (!this.coming.length) {
+      this.coming = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+      if (this.coming[0] === this.mood) this.coming.push(this.coming.shift()!);
+    }
+    this.mood = this.coming.shift()!;
+  }
+  /** How far the mood pushes a wall room out of its wall. */
+  roll(u: Unit, y: number, z: number, time: number) {
+    const k = time - this.since;
+    if (this.mood < 2 || this.mood === 4 || k > 9.5) return 0;
+    const side = (u.cell?.side ?? 1) > 0 ? 1 : 0;
+    const at = this.mood === 2 ? z * 0.21 + side * Math.PI + time * 2.3 : this.mood === 3 ? z * 0.12 + y * 0.26 * (side ? 1 : -1) + time * 2 : Math.hypot(y * 0.24, z * 0.17) + time * 2.6;
+    const up = Math.max(0, Math.sin(at));
+    return up * up * 3.4 * ease(k / 1.8) * (1 - ease((k - 7.6) / 1.8));
+  }
+
   /** `units` repeat for ever, `opening` hangs only in the first view. */
   constructor(
     private units: Unit[],
@@ -202,32 +228,34 @@ export class Life {
     }
 
     if (pace <= 0) return;
+    this.feel(time);
+    const { mood } = this;
     const wait = 1 / pace;
     // the walls never rest: slab after slab, now left, now right, some of them far
     if (time > this.next.slab) {
-      this.next.slab = time + (this.wide ? 0.26 : 0.32) * wait;
+      this.next.slab = time + (mood === 1 ? 0.2 : mood === 0 ? (this.wide ? 0.24 : 0.3) : 0.95) * wait;
       if (this.slabs.length < (this.wide ? 10 : 7)) {
         // the first ones that can move, a little ahead of us and not far above or below
         for (let k = 0, done = false; k < 6 && !done; k++) {
           const side = ++this.turn % 2 ? 1 : -1;
-          const way = Math.random() < 0.5 ? 1 : -1;
+          const way = mood === 0 ? side : Math.random() < 0.5 ? 1 : -1; // one wall rises, the other sinks
           const ahead = (this.wide ? 10 : 8) + Math.random() * (this.wide ? 52 : 40);
           const far = Math.random();
           done =
             // for a while a wall moves up and down, then its storeys run past each other like trains
-            Math.floor(time / 6.5 + (side > 0 ? 1.4 : 0)) % 3 < 2
+            mood === 0 || (mood !== 1 && Math.random() < 0.6)
               ? this.column(side, Math.floor((travel + ahead) / CELL), time, way * (far < 0.3 ? 1 : far < 0.68 ? 2 : far < 0.9 ? 3 : 4))
               : this.storey(side, Math.floor((eye + (Math.random() - 0.4) * 44) / CELL), time, way * (far < 0.6 ? 1 : 2));
         }
       }
     }
     if (time > this.next.run) {
-      this.next.run = time + (0.8 + Math.random() * 0.6) * wait;
+      this.next.run = time + (0.8 + Math.random() * 0.6) * (mood === 4 ? 0.5 : mood > 1 ? 1.8 : 1) * wait;
       const u = pick();
       if (u) this.run(u, time);
     }
     if (time > this.next.door) {
-      this.next.door = time + (0.45 + Math.random() * 0.4) * wait;
+      this.next.door = time + (0.45 + Math.random() * 0.4) * (mood === 4 ? 0.3 : 1) * wait;
       const u = pick();
       if (u) this.cascade(u, time);
     }

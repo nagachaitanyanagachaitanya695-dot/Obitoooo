@@ -145,7 +145,7 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    id: "flipper-zero", name: "Flipper Zero", kind: "Layer ZERO · pocket multi-tool", price: 60000, image: "/products/flipper-zero.jpg", hue: 12,
+    id: "flipper-zero", name: "Flipper Zero", kind: "Layer ZERO · pocket multi-tool", price: 61200, image: "/products/flipper-zero.jpg", hue: 12,
     brand: "Flipper Devices", short: "a pocket multi-tool for Sub-GHz radio, RFID, NFC, infrared and GPIO",
     desc: "Layer ZERO: the offline security and hardware tool. A pocket-sized multi-tool that reads, emulates and analyses everyday radio, RFID, NFC and infrared signals, with a huge community app library and a companion mobile app.",
     features: [
@@ -166,15 +166,15 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "flipper-one", name: "Flipper One", kind: "Layer ONE · network-connected Linux platform", price: 40776, image: "/products/flipper-one-clean.jpg", hue: 22, badge: "Coming 2027",
+    id: "flipper-one", name: "Flipper One", kind: "Layer ONE · network-connected Linux platform", price: 41976, image: "/products/flipper-one-clean.jpg", hue: 22, badge: "Coming 2027",
     brand: "Flipper Devices", short: "a pocket Linux computer with Wi-Fi 6E, two Ethernet ports and add-on 5G or SDR modules",
     ships: "Not shipping yet: Flipper Devices plans the first deliveries from July 2027.",
     variantLabel: "Bundle",
     variants: [
-      { id: "base", label: "Base unit", price: 40776 },
-      { id: "sdr", label: "SDR bundle", price: 53680 },
-      { id: "retail", label: "Standard retail", price: 54694 },
-      { id: "ultimate", label: "Ultimate bundle", price: 73957 },
+      { id: "base", label: "Base unit", price: 41976 },
+      { id: "sdr", label: "SDR bundle", price: 54880 },
+      { id: "retail", label: "Standard retail", price: 55894 },
+      { id: "ultimate", label: "Ultimate bundle", price: 75157 },
     ],
     desc: "Layer ONE: the network-connected Linux platform. Where Flipper Zero (Layer ZERO) is an offline hardware tool, Flipper One is a pocket Linux computer with fast networking, built for networking, radio and hardware work. 5G and SDR radio are add-on modules, so they depend on the bundle.",
     features: [
@@ -193,7 +193,7 @@ export const products: Product[] = [
   },
   // Stocked from RDH Robotics (rdhrobotics.in), with the maker's agreement. Prices and details are theirs.
   {
-    id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 1634, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
+    id: "tinny-hunter", name: "Tinny Hunter", kind: "2.4 GHz RF companion", price: 2834, image: "/products/tinny-hunter.jpg", hue: 8, badge: "New",
     brand: "RDH Robotics", short: "a 2.4 GHz scanner with an OLED screen and a robot eye",
     desc: "Scan. Hop. Chat. Play. A pocket-sized 2.4 GHz RF research tool and robot eye companion, all in 48 × 40 × 22 mm.",
     features: [
@@ -216,10 +216,10 @@ export const products: Product[] = [
     note: "For use only on networks and devices you own or have explicit written permission to test. Sold for educational and authorized RF research.",
   },
   {
-    id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 984, image: "/products/usb-d-byte.jpg", hue: 350,
+    id: "usb-d-byte", name: "USB D-Byte", kind: "RP2040 USB dev board", price: 2184, image: "/products/usb-d-byte.jpg", hue: 350,
     brand: "RDH Robotics", short: "a thumb-drive-sized RP2040 board for USB automation and learning",
     variantLabel: "Flash size",
-    variants: [{ id: "4mb", label: "4 MB", price: 984 }, { id: "8mb", label: "8 MB", price: 1134 }, { id: "16mb", label: "16 MB", price: 1234 }],
+    variants: [{ id: "4mb", label: "4 MB", price: 2184 }, { id: "8mb", label: "8 MB", price: 2334 }, { id: "16mb", label: "16 MB", price: 2434 }],
     desc: "A thumb-drive-sized RP2040 development board for HID automation, embedded prototyping, learning and lab experiments. Plugs straight into USB-A and can act as a keyboard, mass storage or other HID device depending on the firmware you load.",
     features: [
       "Rapid microcontroller projects, classroom demos and compact automation tools",
@@ -231,12 +231,12 @@ export const products: Product[] = [
       ["Mode switch", "2-position (Attack & Setup)"], ["Connector", "USB-A plug"], ["Controls", "Reset & Boot buttons"],
     ],
     inBox: ["USB D-Byte board", "Quick-start reference for setup and flashing"],
-    options: "Pick your flash size on the card: 4 MB ₹984, 8 MB ₹1,134, 16 MB ₹1,234.",
+    options: "Pick your flash size on the card: 4 MB ₹2,184, 8 MB ₹2,334, 16 MB ₹2,434.",
     maker: { name: "RDH Robotics", url: "https://rdhrobotics.in/products/usb-d-byte" },
     note: "Use only on systems you own or have permission to test. For education, research and authorized development.",
   },
   {
-    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 11299, image: "/products/t-embed-cc1101.jpg", hue: 348,
+    id: "t-embed-cc1101", name: "LILYGO T-Embed CC1101 Plus", kind: "ESP32-S3 wireless suite", price: 12499, image: "/products/t-embed-cc1101.jpg", hue: 348,
     brand: "LILYGO", short: "an ESP32-S3 wireless lab with Sub-GHz, 2.4 GHz, NFC and infrared",
     desc: "A compact all-in-one wireless lab built around the ESP32-S3. Wi-Fi and BLE sit alongside Sub-GHz, 2.4 GHz, NFC/RFID and infrared in a single desktop-and-pocket device with a rotary encoder and colour screen.",
     features: [
@@ -253,7 +253,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 4860, image: "/products/m5-cardputer-clean.jpg", hue: 200,
+    id: "m5-cardputer", name: "M5Stack Cardputer Kit", kind: "ESP32-S3 pocket computer", price: 6060, image: "/products/m5-cardputer-clean.jpg", hue: 200,
     brand: "M5Stack", short: "a card-sized ESP32-S3 computer with a real 56-key keyboard",
     desc: "A credit-card-sized pocket computer built on the M5StampS3 (ESP32-S3), with a real 56-key QWERTY keyboard so you can type, code and run tools without a phone or laptop.",
     features: [
@@ -270,7 +270,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 13499, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
+    id: "hak5-rubber-ducky", name: "Hak5 USB Rubber Ducky", kind: "USB keystroke injector", price: 14699, image: "/products/hak5-rubber-ducky.jpg", hue: 30,
     brand: "Hak5", short: "a USB keystroke injection tool scripted with DuckyScript",
     desc: "The well-known keystroke-injection tool. It looks like an ordinary flash drive but types a prepared script into the computer it is plugged into, which makes it a staple for IT and security teams testing endpoint controls and automating repetitive input.",
     features: [
@@ -285,7 +285,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "rp2040-usb-dongle", name: "Waveshare RP2040-One (4 MB)", kind: "RP2040 USB board", price: 599, image: "/products/rp2040-usb-dongle.jpg", hue: 340,
+    id: "rp2040-usb-dongle", name: "Waveshare RP2040-One (4 MB)", kind: "RP2040 USB board", price: 1799, image: "/products/rp2040-usb-dongle.jpg", hue: 340,
     brand: "Waveshare", short: "a small USB-A RP2040 board for CircuitPython, MicroPython or C",
     desc: "A small, low-cost USB-A board that uses the same RP2040 chip as the USB D-Byte. It is a bare board, so you flash open-source CircuitPython or Pico-Ducky firmware yourself and it acts as a keyboard or mouse automation tool.",
     features: [
@@ -300,7 +300,7 @@ export const products: Product[] = [
     note: "Independent reseller listing; brand and product names belong to their owners. Use only on networks, devices and systems you own or have written permission to test.",
   },
   {
-    id: "digispark-attiny85", name: "Digispark ATtiny85", kind: "Tiny USB dev board", price: 279, image: "/products/digispark-attiny85.jpg", hue: 60,
+    id: "digispark-attiny85", name: "Digispark ATtiny85", kind: "Tiny USB dev board", price: 1479, image: "/products/digispark-attiny85.jpg", hue: 60,
     short: "a tiny, very low-cost USB board programmed from the Arduino IDE",
     desc: "An ultra-compact, very low-cost microcontroller board that plugs straight into USB. A long-time favourite for simple Arduino-based USB HID scripting and macro automation.",
     features: [

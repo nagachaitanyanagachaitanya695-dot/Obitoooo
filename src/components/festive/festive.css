@@ -1,6 +1,14 @@
 /* New Year. Everything that moves only slides, turns or fades, so the graphics chip does it alone.
    No class here sets `display`: the utilities on the element decide that. Without motion every part rests in a good place. */
 
+/* the strip on the first screen */
+.ny-strip {
+  background: linear-gradient(100deg, #0a1140, #1a2170 55%, #2c2f8a);
+  box-shadow: 0 0 0 1px rgb(190 205 255 / 0.4), 0 14px 34px -14px #000;
+}
+.ny-strip picture {
+  mask-image: linear-gradient(to right, #0000, #000 32%);
+}
 .ny-card {
   isolation: isolate;
   overflow: hidden;
